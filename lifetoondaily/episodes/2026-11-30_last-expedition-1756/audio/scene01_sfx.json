@@ -1,0 +1,107 @@
+{
+ "duration": 7,
+ "beds": [
+  "beach"
+ ],
+ "events": [
+  {
+   "type": "step",
+   "t": 0.275,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "step",
+   "t": 0.825,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "step",
+   "t": 1.375,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "step",
+   "t": 1.925,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "step",
+   "t": 5.025,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "step",
+   "t": 5.575,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "step",
+   "t": 6.125,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "step",
+   "t": 6.675,
+   "surface": "hard",
+   "gain": 0.22
+  },
+  {
+   "type": "whoosh",
+   "t": 2.55,
+   "gain": 0.12
+  },
+  {
+   "type": "pop",
+   "t": 3.75,
+   "gain": 0.08
+  },
+  {
+   "type": "bird",
+   "t": 0.7,
+   "pan": -0.4,
+   "gain": 0.06
+  },
+  {
+   "type": "bird",
+   "t": 3.0,
+   "pan": 0.5,
+   "gain": 0.05
+  },
+  {
+   "type": "bird",
+   "t": 5.4,
+   "pan": 0.2,
+   "gain": 0.05
+  },
+  {
+   "type": "thud",
+   "t": 1.3,
+   "gain": 0.06
+  },
+  {
+   "type": "thud",
+   "t": 4.2,
+   "gain": 0.06
+  },
+  {
+   "type": "thud",
+   "t": 6.2,
+   "gain": 0.06
+  },
+  {
+   "type": "whoosh",
+   "t": 7.0,
+   "gain": 0.3
+  }
+ ],
+ "fade_in": 0.3,
+ "fade_out": 0.2,
+ "seed": 17
+}
