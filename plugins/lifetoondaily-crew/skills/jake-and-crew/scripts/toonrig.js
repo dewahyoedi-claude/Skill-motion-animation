@@ -120,6 +120,9 @@ function defs() {
     <rect x="0" y="14" width="40" height="12" fill="#43505E"/><rect x="14" y="0" width="12" height="40" fill="#43505E" opacity=".8"/>
     <path d="M0,20 L40,20 M20,0 L20,40" stroke="#B9A77A" stroke-width="2"/>
   </pattern>
+  <pattern id="pat-stripes" patternUnits="userSpaceOnUse" width="30" height="30">
+    <rect width="30" height="30" fill="#F4F1EA"/><rect y="0" width="30" height="14" fill="#1E1E24"/>
+  </pattern>
   <pattern id="pat-floral" patternUnits="userSpaceOnUse" width="34" height="34">
     <rect width="34" height="34" fill="#2E9C94"/>
     <g fill="#FFFFFF" opacity=".9"><circle cx="8" cy="8" r="3"/><circle cx="12" cy="8" r="3"/><circle cx="10" cy="4.5" r="3"/><circle cx="10" cy="11.5" r="3"/></g>
@@ -424,6 +427,7 @@ function faceFront(C, E, blink, t) {
   g += `<path d="M-46,${-24 + dl} Q-28,${-36 + dl + tl * 0.3} -8,${-26 + dl + tl}" fill="none" stroke="${C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A'}" stroke-width="${bw}" stroke-linecap="round"/>`;
   g += `<path d="M8,${-26 + dr + tr} Q28,${-36 + dr + tr * 0.3} 46,${-24 + dr}" fill="none" stroke="${C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A'}" stroke-width="${bw}" stroke-linecap="round"/>`;
   const L = E.look || [0, 0];
+  if (C.mask) g += `<path d="M-66,-4 Q-60,-14 -40,-12 Q0,-4 40,-12 Q60,-14 66,-4 L64,24 Q40,30 22,22 Q0,14 -22,22 Q-40,30 -64,24 Z" fill="${C.mask}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="-27" cy="9" rx="13" ry="12" fill="#fff"/><ellipse cx="27" cy="9" rx="13" ry="12" fill="#fff"/>`;
   for (const sx of [-1, 1]) {
     const x = sx * ex;
     if (blink || E.eyes === 'closed') g += `<path d="M${x - 10},${ey + 2} Q${x},${ey + 8} ${x + 10},${ey + 2}" stroke="${OUT}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
@@ -488,12 +492,17 @@ function hatBack(C, O, view) {
   if (view === 'front') return `<path d="M-86,20 C-100,90 -96,150 -72,176 L-28,168 C-44,130 -54,80 -56,30 Z M86,20 C100,90 96,150 72,176 L28,168 C44,130 54,80 56,30 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
   return `<path d="M-30,-90 C-96,-60 -104,60 -84,160 L-22,166 C-34,100 -30,40 -14,-10 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
 }
+function mixHex(c) { const n = parseInt(c.slice(1), 16), r = Math.min(255, (n >> 16) + 40), g = Math.min(255, ((n >> 8) & 255) + 40), b = Math.min(255, (n & 255) + 40); return '#' + ((r << 16) | (g << 8) | b).toString(16).padStart(6, '0'); }
 function hat(C, O, view) {
   const H = O.hat; if (!H) return '';
   const hc = O.hatColor || (H === 'deta' ? '#3A1F1A' : '#6B4E7A'), tr = O.hatTrim || '#D4A537';
   if (H === 'headcloth') {
     if (view === 'front') return `<path d="M-84,40 C-96,-50 -50,-106 0,-106 C50,-106 96,-50 84,40 L76,96 L60,96 C62,40 64,-12 50,-32 Q0,-58 -50,-32 C-64,-12 -62,40 -60,96 L-76,96 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-50,-32 Q0,-58 50,-32" stroke="${tr}" stroke-width="4" fill="none" opacity=".8"/>`;
     return `<path d="M-74,40 C-92,-40 -54,-104 6,-104 C52,-102 76,-72 74,-38 Q44,-54 14,-48 C-8,-42 -24,-22 -28,10 C-30,34 -44,50 -74,40 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M74,-38 Q44,-54 14,-48 C-8,-42 -24,-22 -28,10" stroke="${tr}" stroke-width="4" fill="none" opacity=".8"/>`;
+  }
+  if (H === 'beanie') {
+    if (view === 'front') return `<path d="M-70,-34 Q-74,-110 0,-114 Q74,-110 70,-34 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><rect x="-74" y="-52" width="148" height="26" rx="10" fill="${mixHex(hc)}" stroke="${OUT}" stroke-width="5"/>`;
+    return `<path d="M-64,-30 Q-70,-112 4,-114 Q70,-108 68,-34 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><rect x="-68" y="-50" width="140" height="26" rx="10" fill="${mixHex(hc)}" stroke="${OUT}" stroke-width="5"/>`;
   }
   if (H === 'deta') {
     if (view === 'front') return `<path d="M-68,-38 Q0,-60 68,-38 L64,-76 Q0,-98 -64,-76 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-82 L0,-122 L30,-82 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-66,-50 Q0,-70 66,-50 M-12,-96 L0,-112 L12,-96" stroke="${tr}" stroke-width="4" fill="none"/>`;
@@ -546,6 +555,7 @@ function headSide(C, O, E, blink, t) {
   else if (st === 'sidepart') g += `<path d="M-66,22 C-84,-44 -48,-90 6,-90 C48,-88 70,-66 70,-38 C56,-42 40,-46 24,-50 C4,-46 -20,-34 -36,-16 C-44,-2 -50,12 -54,24 C-58,30 -62,28 -66,22 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-20,-74 Q20,-84 54,-62" stroke="${C.hairHi}" stroke-width="3" fill="none"/>`;
   // eye, brow
   const ex = 44, ey = 8;
+  if (C.mask) g += `<path d="M-6,-8 Q30,-16 62,-10 L66,24 Q40,30 -4,22 Z" fill="${C.mask}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><ellipse cx="45" cy="9" rx="10" ry="12" fill="#fff"/>`;
   if (blink || E.eyes === 'closed') g += `<path d="M${ex - 8},${ey + 2} Q${ex},${ey + 8} ${ex + 8},${ey + 2}" stroke="${OUT}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   else if (E.eyes === 'happy') g += `<path d="M${ex - 8},${ey + 5} Q${ex},${ey - 6} ${ex + 8},${ey + 5}" stroke="${OUT}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
   else if (E.eyes === 'wide') g += `<ellipse cx="${ex}" cy="${ey}" rx="9" ry="12" fill="#fff" stroke="${OUT}" stroke-width="3"/><circle cx="${ex + 2}" cy="${ey}" r="5" fill="${C.eye}"/>`;

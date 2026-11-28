@@ -155,6 +155,15 @@ def fx_chew():
         n = int(0.07 * SR); tt = np.arange(n) / SR
         s = bp(noise(n), 300, 1800, 2) * np.sin(np.pi * tt / tt[-1]) ** 2; i = int(j * 0.16 * SR); out[i:i + n] += s
     return out
+def fx_cheer(d=3.0):
+    n = int(d * SR); tt = np.arange(n) / SR
+    crowd = bp(noise(n), 350, 3200, 2) * (0.75 + 0.25 * np.sin(2 * np.pi * 5.5 * tt) * np.sin(2 * np.pi * 0.7 * tt))
+    for _ in range(int(d * 6)):
+        dd = rng.uniform(0.25, 0.6); m = int(dd * SR); i = rng.integers(0, max(1, n - m)); f0 = rng.uniform(220, 420)
+        f = f0 * (1 + 0.25 * np.sin(np.linspace(0, np.pi, m))); v = bp(np.sign(np.sin(2 * np.pi * np.cumsum(f) / SR)), 300, 3000, 2)
+        crowd[i:i + m] += v * np.hanning(m) * 0.5
+    env = np.minimum(1, tt / 0.4) * np.minimum(1, (d - tt) / 0.8)
+    return crowd * env
 def fx_chime():
     n = int(1.2 * SR); tt = np.arange(n) / SR
     return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.4) / (k + 1) for k, f in enumerate([1320, 1760, 2640]))
@@ -169,7 +178,7 @@ if st:
             if ts < a: continue
             if ts > b or ts > DUR - 0.3: break
             add(fx_step(st.get('surface', 'leaves')), ts, st.get('pan', 0), 0.22 + rng.uniform(-0.04, 0.04))
-GAIN = {'step': 0.22, 'sniff': 0.25, 'whoosh': 0.5, 'pop': 0.35, 'boing': 0.3, 'thud': 0.45, 'toucan': 0.35, 'bird': 0.08, 'chime': 0.25, 'sizzle': 0.12, 'chew': 0.3}
+GAIN = {'step': 0.22, 'sniff': 0.25, 'whoosh': 0.5, 'pop': 0.35, 'boing': 0.3, 'thud': 0.45, 'toucan': 0.35, 'bird': 0.08, 'chime': 0.25, 'sizzle': 0.12, 'chew': 0.3, 'cheer': 0.35}
 for e in spec.get('events', []):
     ty, at, pan = e['type'], e['t'], e.get('pan', 0.0); g = e.get('gain', GAIN.get(ty, 0.3))
     if ty == 'step': add(fx_step(e.get('surface', 'leaves')), at, pan, g)
@@ -185,6 +194,7 @@ for e in spec.get('events', []):
     elif ty == 'chime': add(fx_chime(), at, pan, g)
     elif ty == 'sizzle': add(fx_sizzle(e.get('dur', 3.0)), at, pan, g)
     elif ty == 'chew': add(fx_chew(), at, pan, g)
+    elif ty == 'cheer': add(fx_cheer(e.get('dur', 3.0)), at, pan, g)
 
 # ------------------------------------------------------------------ master
 fade = np.ones(N)
