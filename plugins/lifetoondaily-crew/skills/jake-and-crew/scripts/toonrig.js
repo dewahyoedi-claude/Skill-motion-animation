@@ -61,6 +61,9 @@ const OUTFITS = {
   // Jake
   jake_explorer: { label: 'Explorer', top: { color: '#7D8F48', shade: '#66763A', sleeve: 'rolled', neck: 'collar', buttons: true, pocket: true },
     bottom: { type: 'pants', color: '#D2B97F', shade: '#B89F66', belt: '#5A3A20' }, shoes: { type: 'boots', color: '#6E4528' }, extras: ['backpack'] },
+  jake_1756: { label: '1756 explorer', top: { color: '#6B4A2E', shade: '#563A22', sleeve: 'long', neck: 'collar', coat: 92 },
+    vest: '#8C2F2A', bottom: { type: 'shorts', color: '#C9B48A', shade: '#AE9A72', knee: 1.0, stockings: '#EDE6D6' },
+    shoes: { type: 'boots', color: '#3A2618', tall: true }, hat: 'tricorne', hatColor: '#26211E', hatTrim: '#C9A24A', extras: ['cravat', 'satchel'] },
   jake_casual: { label: 'Casual', top: { color: '#3F7CC0', shade: '#2F63A0', sleeve: 'short', neck: 'tee' },
     bottom: { type: 'pants', color: '#33476B', shade: '#263752' }, shoes: { type: 'sneakers', color: '#E8E4DA' } },
   jake_formal: { label: 'Formal', top: { color: '#F4F2EC', shade: '#D9D5CB', sleeve: 'long', neck: 'collar', buttons: true },
@@ -394,7 +397,8 @@ function drawLeg(C, O, J, k, view) {
   const B = C.body, hipP = view === 'front' ? J['hip_' + k] : [0, 0], K = J['knee_' + k], A = J['ankle_' + k];
   const bt = O.bottom.type; let g = '';
   if (bt === 'pants') g += limb([hipP, K, along(K, A, 0.9)], B.w.thigh, botFill(O).startsWith('url') ? O.bottom.color : O.bottom.color);
-  else { g += O.bottom.cover ? limb([hipP, K, along(K, A, 0.92)], B.w.thigh - 2, O.bottom.color) : limb([hipP, K, A], B.w.shin - 4, C.skin); if (bt === 'shorts') g += limb([hipP, along(hipP, K, 0.85)], B.w.thigh + 4, O.bottom.color); }
+  else { g += O.bottom.cover ? limb([hipP, K, along(K, A, 0.92)], B.w.thigh - 2, O.bottom.color) : limb([hipP, K, A], B.w.shin - 4, O.bottom.stockings || C.skin); if (bt === 'shorts') g += limb([hipP, along(hipP, K, O.bottom.knee || 0.85)], B.w.thigh + 4, O.bottom.color); }
+  if (O.shoes.tall) g += limb([along(K, A, 0.12), A], B.w.shin + 2, O.shoes.color);
   g += view === 'front' ? shoe(C, O, A, 0, 'front', k === 'l' ? -1 : 1) : shoe(C, O, A, J['footA_' + k], 'side');
   return g;
 }
@@ -500,6 +504,10 @@ function hat(C, O, view) {
     if (view === 'front') return `<path d="M-84,40 C-96,-50 -50,-106 0,-106 C50,-106 96,-50 84,40 L76,96 L60,96 C62,40 64,-12 50,-32 Q0,-58 -50,-32 C-64,-12 -62,40 -60,96 L-76,96 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-50,-32 Q0,-58 50,-32" stroke="${tr}" stroke-width="4" fill="none" opacity=".8"/>`;
     return `<path d="M-74,40 C-92,-40 -54,-104 6,-104 C52,-102 76,-72 74,-38 Q44,-54 14,-48 C-8,-42 -24,-22 -28,10 C-30,34 -44,50 -74,40 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M74,-38 Q44,-54 14,-48 C-8,-42 -24,-22 -28,10" stroke="${tr}" stroke-width="4" fill="none" opacity=".8"/>`;
   }
+  if (H === 'tricorne') {
+    if (view === 'front') return `<path d="M-108,-52 Q-60,-70 0,-62 Q60,-70 108,-52 L84,-104 Q40,-92 0,-126 Q-40,-92 -84,-104 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-100,-56 Q-50,-72 0,-66 Q50,-72 100,-56" stroke="${O.hatTrim || '#D4A537'}" stroke-width="4" fill="none"/><circle cx="0" cy="-70" r="7" fill="${O.hatTrim || '#D4A537'}" stroke="${OUT}" stroke-width="2.5"/>`;
+    return `<path d="M-96,-50 Q-40,-74 20,-68 Q80,-70 112,-48 L92,-100 Q60,-96 30,-122 Q-10,-96 -40,-118 Q-70,-96 -80,-100 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-90,-54 Q0,-76 108,-52" stroke="${O.hatTrim || '#D4A537'}" stroke-width="4" fill="none"/>`;
+  }
   if (H === 'beanie') {
     if (view === 'front') return `<path d="M-70,-34 Q-74,-110 0,-114 Q74,-110 70,-34 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><rect x="-74" y="-52" width="148" height="26" rx="10" fill="${mixHex(hc)}" stroke="${OUT}" stroke-width="5"/>`;
     return `<path d="M-64,-30 Q-70,-112 4,-114 Q70,-108 68,-34 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><rect x="-68" y="-50" width="140" height="26" rx="10" fill="${mixHex(hc)}" stroke="${OUT}" stroke-width="5"/>`;
@@ -589,6 +597,7 @@ function torsoSide(C, O, J, P) {
   let body = `<path d="M${f(-30 * k)},${-Lt} Q${f(10 * k)},${-Lt - 12} ${f(34 * k)},${-Lt + 8} Q${f(42 * k)},-70 ${f(32 * k)},-6 L${f(-28 * k)},-6 Q${f(-36 * k)},-70 ${f(-30 * k)},${-Lt} Z" fill="${tf}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
   if (C.name === 'Emma') body += `<path d="M${f(30 * k)},${-Lt + 30} Q${f(44 * k)},${-Lt + 46} ${f(32 * k)},${-Lt + 62}" fill="none" stroke="${OUT}" stroke-width="3" opacity=".45"/>`;
   if (O.top.neck === 'collar') body += `<path d="M${f(-10 * k)},${-Lt - 6} L${f(10 * k)},${-Lt + 14} L${f(16 * k)},${-Lt - 6} Z" fill="${O.top.shade}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if (O.extras && O.extras.includes('cravat')) body += `<path d="M${f(10 * k)},${-Lt - 4} L${f(30 * k)},${-Lt + 4} L${f(26 * k)},${-Lt + 34} L${f(14 * k)},${-Lt + 30} Z" fill="#F7F3E8" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
   if (O.extras && O.extras.includes('tie')) body += `<path d="M${f(14 * k)},${-Lt + 10} L${f(26 * k)},${-Lt + 14} L${f(30 * k)},${-Lt + 70} L${f(22 * k)},${-Lt + 80} Z" fill="${O.tie}" stroke="${OUT}" stroke-width="3"/>`;
   if (O.extras && O.extras.includes('scarf')) body += `<path d="M${f(-26 * k)},${-Lt - 4} Q0,${-Lt + 12} ${f(30 * k)},${-Lt - 2} L${f(32 * k)},${-Lt + 14} Q0,${-Lt + 26} ${f(-26 * k)},${-Lt + 12} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="3.5"/><path d="M${f(24 * k)},${-Lt + 10} L${f(40 * k)},${-Lt + 60} L${f(28 * k)},${-Lt + 64} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="3.5"/>`;
   return `<g transform="rotate(${f(P.spine)})">${body}</g>`;
@@ -618,6 +627,11 @@ function backpackSide(C, O, P) {
    <path d="M${f(-84 * k)},${-Lt + 16} Q${f(-54 * k)},${-Lt - 6} ${f(-24 * k)},${-Lt + 16} L${f(-24 * k)},${-Lt + 52} L${f(-84 * k)},${-Lt + 52} Z" fill="#B08F52" stroke="${OUT}" stroke-width="4"/>
    <rect x="${f(-58 * k)}" y="${-Lt + 42}" width="10" height="26" rx="3" fill="#7A4E2A"/></g>`;
 }
+function satchelSide(C, O, P) {
+  if (!(O.extras && O.extras.includes('satchel'))) return '';
+  const k = C.body.side;
+  return `<g transform="rotate(${f(P.spine * 0.6)})"><rect x="${f(-58 * k)}" y="-40" width="${f(54 * k)}" height="58" rx="8" fill="#8A5A32" stroke="${OUT}" stroke-width="4.5"/><path d="M${f(-58 * k)},-26 L${f(-4 * k)},-26" stroke="#6E4528" stroke-width="4"/></g>`;
+}
 function backpackStrap(C, O, P) {
   if (!(O.extras && O.extras.includes('backpack'))) return '';
   const k = C.body.side, Lt = C.body.Lt;
@@ -636,6 +650,9 @@ function torsoFront(C, O, J, P) {
   if (O.top.buttons) g += `<path d="M0,${-Lt + 20} L0,-8" stroke="${O.top.shade}" stroke-width="3"/>`;
   if (O.top.pocket) g += `<rect x="${sw * 0.25}" y="${-Lt + 32}" width="26" height="24" rx="4" fill="${O.top.shade}" stroke="${OUT}" stroke-width="3"/>`;
   if (O.extras && O.extras.includes('tie')) g += `<path d="M-7,${-Lt + 14} L7,${-Lt + 14} L10,${-Lt + 84} L0,${-Lt + 96} L-10,${-Lt + 84} Z" fill="${O.tie}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if (O.vest) g += `<path d="M-22,${-Lt + 14} L22,${-Lt + 14} L26,-14 L0,-4 L-26,-14 Z" fill="${O.vest}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>${[0, 1, 2, 3].map(k => `<circle cx="0" cy="${-Lt + 34 + k * 24}" r="3.5" fill="#D4A537"/>`).join('')}`;
+  if (O.extras && O.extras.includes('cravat')) g += `<path d="M-16,${-Lt - 4} Q0,${-Lt + 8} 16,${-Lt - 4} L10,${-Lt + 30} Q0,${-Lt + 40} -10,${-Lt + 30} Z" fill="#F7F3E8" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if (O.extras && O.extras.includes('satchel')) g += `<path d="M${-sw + 10},${-Lt + 4} L${sw - 26},-30" stroke="#6E4528" stroke-width="10"/>`;
   if (O.extras && O.extras.includes('necklace')) g += `<path d="M-16,${-Lt + 2} Q0,${-Lt + 22} 16,${-Lt + 2}" stroke="#F2C230" stroke-width="3" fill="none"/><circle cx="0" cy="${-Lt + 14}" r="4" fill="#F2C230" stroke="${OUT}" stroke-width="2"/>`;
   if (O.extras && O.extras.includes('scarf')) g += `<path d="M-30,${-Lt - 6} Q0,${-Lt + 10} 30,${-Lt - 6} L30,${-Lt + 10} Q0,${-Lt + 26} -30,${-Lt + 10} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="4"/><path d="M8,${-Lt + 14} L24,${-Lt + 74} L10,${-Lt + 78} L0,${-Lt + 18} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="4"/>`;
   if (O.extras && O.extras.includes('backpack')) g += `<path d="M${-sw + 18},${-Lt + 2} L${-sw + 30},${-Lt + 2} L${-sw + 26},-30 L${-sw + 14},-30 Z M${sw - 18},${-Lt + 2} L${sw - 30},${-Lt + 2} L${sw - 26},-30 L${sw - 14},-30 Z" fill="#7A4E2A" stroke="${OUT}" stroke-width="3"/>`;
@@ -685,7 +702,7 @@ function draw(id, o) {
     g += waistSide(C, O, P);
     g += `<g transform="rotate(${f(P.spine)})"><rect x="${-6}" y="${-C.body.Lt - 24}" width="28" height="34" rx="6" fill="${C.skinS}" stroke="${OUT}" stroke-width="5"/></g>`;
     g += torsoSide(C, O, J, P);
-    g += backpackStrap(C, O, P);
+    g += backpackStrap(C, O, P) + satchelSide(C, O, P);
     g += `<g transform="translate(${f(J.head[0] + 8)},${f(J.head[1])}) rotate(${f(J.headRot)})">${headSide(C, O, E, o.blink, t)}</g>`;
     g += drawArm(C, O, J, 'f', 'side') + hand(C, J.wrist_f, J.foreA_f, P.arms.f.hand);
   }
