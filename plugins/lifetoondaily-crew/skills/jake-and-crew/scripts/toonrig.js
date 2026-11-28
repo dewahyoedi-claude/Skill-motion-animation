@@ -110,6 +110,16 @@ function defs() {
     <path d="M0,30 L10,20 L20,30 L30,20 L40,30" fill="none" stroke="#2E7D4F" stroke-width="4"/>
     <rect x="16" y="13" width="8" height="8" transform="rotate(45 20 17)" fill="#C0392B"/>
   </pattern>
+  <pattern id="pat-songket" patternUnits="userSpaceOnUse" width="30" height="30">
+    <rect width="30" height="30" fill="#5E1A24"/>
+    <path d="M15,3 L27,15 L15,27 L3,15 Z" fill="none" stroke="#D4A537" stroke-width="3"/>
+    <circle cx="15" cy="15" r="3" fill="#D4A537"/><circle cx="0" cy="0" r="2.5" fill="#D4A537"/><circle cx="30" cy="30" r="2.5" fill="#D4A537"/>
+  </pattern>
+  <pattern id="pat-plaid" patternUnits="userSpaceOnUse" width="40" height="40">
+    <rect width="40" height="40" fill="#5D6E7E"/>
+    <rect x="0" y="14" width="40" height="12" fill="#43505E"/><rect x="14" y="0" width="12" height="40" fill="#43505E" opacity=".8"/>
+    <path d="M0,20 L40,20 M20,0 L20,40" stroke="#B9A77A" stroke-width="2"/>
+  </pattern>
   <pattern id="pat-floral" patternUnits="userSpaceOnUse" width="34" height="34">
     <rect width="34" height="34" fill="#2E9C94"/>
     <g fill="#FFFFFF" opacity=".9"><circle cx="8" cy="8" r="3"/><circle cx="12" cy="8" r="3"/><circle cx="10" cy="4.5" r="3"/><circle cx="10" cy="11.5" r="3"/></g>
@@ -360,6 +370,7 @@ function shoe(C, O, a, fa, view, sg = 1) {
   let s = '';
   if (view === 'front') {
     const x = a[0], y = a[1];
+    if (t === 'barefoot') return `<ellipse cx="${f(x + sg * 4)}" cy="${f(y + 12)}" rx="19" ry="11" fill="${C.skin}" stroke="${OUT}" stroke-width="4"/>`;
     if (t === 'sandals') return `<ellipse cx="${f(x + sg * 4)}" cy="${f(y + 12)}" rx="20" ry="11" fill="${C.skin}" stroke="${OUT}" stroke-width="4"/><path d="M${f(x - 14 + sg * 4)},${f(y + 8)} L${f(x + 18 + sg * 4)},${f(y + 8)}" stroke="${col}" stroke-width="6"/><rect x="${f(x - 18 + sg * 4)}" y="${f(y + 18)}" width="40" height="6" rx="3" fill="${col}"/>`;
     const h = t === 'boots' ? 34 : t === 'sneakers' ? 22 : 18;
     s = `<path d="M${f(x - 18)},${f(y + 20 - h)} L${f(x + 18)},${f(y + 20 - h)} L${f(x + 20 + sg * 6)},${f(y + 16)} Q${f(x + sg * 4)},${f(y + 26)} ${f(x - 20 + sg * 6)},${f(y + 16)} Z" fill="${col}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/>`;
@@ -371,6 +382,7 @@ function shoe(C, O, a, fa, view, sg = 1) {
   if (t === 'boots') s = `<path d="M-16,-26 L16,-26 Q40,-18 44,4 L44,12 L-18,12 Z" fill="${col}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/><rect x="-20" y="10" width="68" height="9" rx="4" fill="#3B2614"/><path d="M-2,-14 L14,-14 M-2,-4 L16,-4" stroke="#D9B48A" stroke-width="3"/>`;
   else if (t === 'sneakers') s = `<path d="M-15,-14 L12,-14 Q38,-10 44,6 L44,10 L-16,10 Z" fill="${col}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/><rect x="-18" y="8" width="64" height="9" rx="4" fill="#FFFFFF" stroke="${OUT}" stroke-width="3"/><path d="M2,-8 L22,-8" stroke="${OUT}" stroke-width="2.5" opacity=".5"/>`;
   else if (t === 'formal') s = `<path d="M-14,-12 L10,-12 Q40,-6 46,8 L46,12 L-15,12 Z" fill="${col}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/><path d="M14,-4 Q26,-4 34,2" stroke="#ffffff" stroke-width="2.5" fill="none" opacity=".35"/>`;
+  else if (t === 'barefoot') s = `<path d="M-12,-10 L10,-10 Q34,-6 40,8 L-12,10 Z" fill="${C.skin}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><path d="M30,2 l0,6 M22,1 l0,7" stroke="${OUT}" stroke-width="2" opacity=".5"/>`;
   else if (t === 'sandals') s = `<path d="M-12,-10 L10,-10 Q34,-6 40,8 L-12,10 Z" fill="${C.skin}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><rect x="-16" y="8" width="60" height="7" rx="3" fill="${col}" stroke="${OUT}" stroke-width="2.5"/><path d="M6,-8 L18,8" stroke="${col}" stroke-width="6"/>`;
   else s = `<path d="M-12,-10 L10,-10 Q36,-6 42,8 L-12,10 Z" fill="${col}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><rect x="-14" y="8" width="58" height="6" rx="3" fill="#2A1A10"/>`;
   return `<g transform="${tr}">${s}</g>`;
@@ -379,7 +391,7 @@ function drawLeg(C, O, J, k, view) {
   const B = C.body, hipP = view === 'front' ? J['hip_' + k] : [0, 0], K = J['knee_' + k], A = J['ankle_' + k];
   const bt = O.bottom.type; let g = '';
   if (bt === 'pants') g += limb([hipP, K, along(K, A, 0.9)], B.w.thigh, botFill(O).startsWith('url') ? O.bottom.color : O.bottom.color);
-  else { g += limb([hipP, K, A], B.w.shin - 4, C.skin); if (bt === 'shorts') g += limb([hipP, along(hipP, K, 0.85)], B.w.thigh + 4, O.bottom.color); }
+  else { g += O.bottom.cover ? limb([hipP, K, along(K, A, 0.92)], B.w.thigh - 2, O.bottom.color) : limb([hipP, K, A], B.w.shin - 4, C.skin); if (bt === 'shorts') g += limb([hipP, along(hipP, K, 0.85)], B.w.thigh + 4, O.bottom.color); }
   g += view === 'front' ? shoe(C, O, A, 0, 'front', k === 'l' ? -1 : 1) : shoe(C, O, A, J['footA_' + k], 'side');
   return g;
 }
@@ -398,7 +410,12 @@ const EXPR = {
   determined: { brow: [2, 9, 2, 9], eyes: 'open', mouth: 'flatsmile' },
   dizzy: { brow: [-4, -10, -4, -10], eyes: 'spiral', mouth: 'wavy' },
   talkA: { brow: [-2, 0, -2, 0], eyes: 'open', mouth: 'talkA' },
-  talkO: { brow: [-2, 0, -2, 0], eyes: 'open', mouth: 'talkO' }
+  talkO: { brow: [-2, 0, -2, 0], eyes: 'open', mouth: 'talkO' },
+  cry: { brow: [0, -14, 0, -14], eyes: 'closed', mouth: 'frown', tears: true },
+  cryHappy: { brow: [-6, -8, -6, -8], eyes: 'happy', mouth: 'grin', tears: true },
+  ashamed: { brow: [4, 10, 4, 10], eyes: 'look', look: [-7, 3], mouth: 'flat' },
+  shout: { brow: [4, 18, 4, 18], eyes: 'open', mouth: 'shout' },
+  pray: { brow: [0, -10, 0, -10], eyes: 'closed', mouth: 'flat', tears: true }
 };
 function faceFront(C, E, blink, t) {
   const ex = 27, ey = 8; let g = '';
@@ -437,7 +454,10 @@ function faceFront(C, E, blink, t) {
   else if (m === 'side') g += `<path d="M2,54 L18,51" stroke="${OUT}" stroke-width="4.5" stroke-linecap="round"/>`;
   else if (m === 'talkA') g += `<path d="M-14,49 Q0,47 14,49 Q12,66 0,66 Q-12,66 -14,49 Z" fill="${lc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
   else if (m === 'talkO') g += `<ellipse cx="0" cy="55" rx="8" ry="8" fill="${lc}" stroke="${OUT}" stroke-width="4"/>`;
+  else if (m === 'shout') g += `<path d="M-20,46 L20,46 Q18,78 0,78 Q-18,78 -20,46 Z" fill="${lc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><path d="M-14,49 L14,49" stroke="#fff" stroke-width="4" stroke-linecap="round"/>`;
   else g += `<path d="M-14,50 Q0,60 14,50" stroke="${OUT}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
+  if (E.tears) for (const sx of [-1, 1]) g += `<path d="M${sx * 27},${ey + 12} Q${sx * 30},${ey + 34} ${sx * 26},${ey + 52}" stroke="#7CC4F2" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/><path d="M${sx * 26},${ey + 52} q-6,8 0,13 q6,-5 0,-13 Z" fill="#7CC4F2" stroke="#3F8FC4" stroke-width="2"/>`;
+  if (C.aged) g += `<path d="M-30,-42 Q0,-48 30,-42 M-22,-34 Q0,-38 22,-34" stroke="${C.skinS}" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M-38,22 Q-27,27 -16,22 M16,22 Q27,27 38,22" stroke="${C.skinS}" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M-26,36 Q-32,48 -24,60 M26,36 Q32,48 24,60" stroke="${C.skinS}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   // cheeks, freckles, mole
   g += `<ellipse cx="-44" cy="38" rx="10" ry="6" fill="${C.blush}" opacity=".4"/><ellipse cx="44" cy="38" rx="10" ry="6" fill="${C.blush}" opacity=".4"/>`;
   if (C.freckles) for (const [x, y] of [[-40, 26], [-34, 32], [-46, 32], [40, 26], [34, 32], [46, 32]]) g += `<circle cx="${x}" cy="${y}" r="1.8" fill="#B5703F" opacity=".8"/>`;
@@ -457,11 +477,28 @@ function hairFront(C, layer) {
     for (let i = 0; i < 26; i++) { const a = -160 + i * 5.4, r = 60 + (i % 3) * 9; const x = Math.cos(a * D) * r * 0.95, y = Math.sin(a * D) * r * 0.9 - 14; if (y < -36) g += `<path d="M${f(x - 4)},${f(y)} q4,-5 8,0" stroke="${hi}" stroke-width="2.5" fill="none"/>`; }
     return g;
   }
+  if (st === 'short') return `<path d="M-70,4 C-80,-52 -44,-90 2,-88 C50,-86 80,-50 70,4 C64,-22 54,-34 40,-38 L32,-24 L22,-40 L8,-26 L-4,-42 L-18,-27 L-30,-40 L-42,-29 C-54,-28 -64,-14 -70,4 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-34,-66 Q0,-80 36,-66" stroke="${hi}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  if (st === 'covered') return `<path d="M-50,-38 Q0,-56 50,-38 Q0,-46 -50,-38 Z" fill="${h}"/>`;
   if (st === 'sidepart') return `<path d="M-70,6 C-80,-52 -46,-88 0,-88 C50,-88 80,-52 70,6 C66,-16 60,-30 48,-38 C30,-46 4,-42 -16,-52 C-24,-36 -50,-34 -60,-22 C-66,-12 -68,-4 -70,6 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-16,-52 Q-10,-70 -4,-82" stroke="${hi}" stroke-width="3" fill="none"/><path d="M10,-66 Q40,-72 60,-50" stroke="${hi}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   return '';
 }
+function hatBack(C, O, view) {
+  if (O.hat !== 'headcloth') return '';
+  const c = O.hatColor || '#6B4E7A';
+  if (view === 'front') return `<path d="M-86,20 C-100,90 -96,150 -72,176 L-28,168 C-44,130 -54,80 -56,30 Z M86,20 C100,90 96,150 72,176 L28,168 C44,130 54,80 56,30 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+  return `<path d="M-30,-90 C-96,-60 -104,60 -84,160 L-22,166 C-34,100 -30,40 -14,-10 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+}
 function hat(C, O, view) {
   const H = O.hat; if (!H) return '';
+  const hc = O.hatColor || (H === 'deta' ? '#3A1F1A' : '#6B4E7A'), tr = O.hatTrim || '#D4A537';
+  if (H === 'headcloth') {
+    if (view === 'front') return `<path d="M-84,40 C-96,-50 -50,-106 0,-106 C50,-106 96,-50 84,40 L76,96 L60,96 C62,40 64,-12 50,-32 Q0,-58 -50,-32 C-64,-12 -62,40 -60,96 L-76,96 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-50,-32 Q0,-58 50,-32" stroke="${tr}" stroke-width="4" fill="none" opacity=".8"/>`;
+    return `<path d="M-74,40 C-92,-40 -54,-104 6,-104 C52,-102 76,-72 74,-38 Q44,-54 14,-48 C-8,-42 -24,-22 -28,10 C-30,34 -44,50 -74,40 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M74,-38 Q44,-54 14,-48 C-8,-42 -24,-22 -28,10" stroke="${tr}" stroke-width="4" fill="none" opacity=".8"/>`;
+  }
+  if (H === 'deta') {
+    if (view === 'front') return `<path d="M-68,-38 Q0,-60 68,-38 L64,-76 Q0,-98 -64,-76 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-82 L0,-122 L30,-82 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-66,-50 Q0,-70 66,-50 M-12,-96 L0,-112 L12,-96" stroke="${tr}" stroke-width="4" fill="none"/>`;
+    return `<path d="M-62,-42 Q10,-62 68,-40 L64,-78 Q0,-98 -58,-80 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M18,-86 L50,-122 L62,-80 Z" fill="${hc}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-60,-54 Q10,-72 66,-52" stroke="${tr}" stroke-width="4" fill="none"/>`;
+  }
   if (view === 'front') {
     if (H === 'peci') return `<path d="M-52,-62 L-48,-104 Q0,-112 48,-104 L52,-62 Q0,-70 -52,-62 Z" fill="#1A1A1E" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-46,-96 Q0,-103 46,-96" stroke="#3a3a42" stroke-width="3" fill="none"/>`;
     if (H === 'explorer') return `<ellipse cx="0" cy="-66" rx="104" ry="20" fill="#C9AE74" stroke="${OUT}" stroke-width="5"/><path d="M-58,-68 Q-56,-118 0,-122 Q56,-118 58,-68 Z" fill="#D8BE84" stroke="${OUT}" stroke-width="5"/><path d="M-56,-80 Q0,-90 56,-80" stroke="#6E4528" stroke-width="9" fill="none"/>`;
@@ -477,6 +514,7 @@ function hat(C, O, view) {
 }
 function headFront(C, O, E, blink, t) {
   const [rx, ry] = C.body.head; let g = '';
+  g += hatBack(C, O, 'front');
   g += hairFront(C, 'back');
   g += `<ellipse cx="${-rx + 2}" cy="6" rx="14" ry="18" fill="${C.skin}" stroke="${OUT}" stroke-width="5"/><ellipse cx="${rx - 2}" cy="6" rx="14" ry="18" fill="${C.skin}" stroke="${OUT}" stroke-width="5"/>`;
   if (C.earrings) g += `<circle cx="${-rx + 2}" cy="28" r="5" fill="${C.earrings}" stroke="${OUT}" stroke-width="2.5"/><circle cx="${rx - 2}" cy="28" r="5" fill="${C.earrings}" stroke="${OUT}" stroke-width="2.5"/>`;
@@ -489,6 +527,7 @@ function headFront(C, O, E, blink, t) {
 }
 function headSide(C, O, E, blink, t) {
   const [rx, ry] = C.body.head; const st = C.hairStyle, h = C.hair; let g = '';
+  g += hatBack(C, O, 'side');
   if (st === 'wavy') g += `<path d="M-40,-60 C-90,-30 -96,60 -78,120 C-66,140 -40,138 -30,118 C-24,80 -20,40 -16,10 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
   g += `<ellipse cx="0" cy="0" rx="${rx - 2}" ry="${ry}" fill="${C.skin}" stroke="${OUT}" stroke-width="5"/>`;
   g += `<path d="M${rx - 10},10 Q${rx + 14},24 ${rx - 6},36" fill="${C.skin}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
@@ -498,7 +537,9 @@ function headSide(C, O, E, blink, t) {
   g += `<ellipse cx="-20" cy="8" rx="13" ry="18" fill="${C.skin}" stroke="${OUT}" stroke-width="5"/><path d="M-24,2 Q-16,8 -24,16" fill="none" stroke="${OUT}" stroke-width="3"/>`;
   if (C.earrings) g += `<circle cx="-20" cy="30" r="5" fill="${C.earrings}" stroke="${OUT}" stroke-width="2.5"/>`;
   // hair cap
-  if (st === 'spiky') g += `<path d="M-70,30 C-90,-30 -64,-90 -10,-92 L-14,-114 L8,-98 L22,-118 L30,-94 L52,-104 C70,-80 72,-56 64,-40 C52,-44 40,-40 30,-52 C22,-38 4,-40 -2,-50 C-14,-30 -30,-22 -36,-14 C-44,-4 -50,14 -48,30 C-50,40 -62,42 -70,30 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+  if (st === 'short') g += `<path d="M-66,22 C-84,-44 -48,-90 6,-90 C48,-88 70,-66 70,-38 L60,-28 L54,-44 L44,-32 L36,-48 C20,-46 -10,-36 -30,-18 C-42,-4 -50,12 -54,24 C-58,30 -62,28 -66,22 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+  else if (st === 'covered') g += '';
+  else if (st === 'spiky') g += `<path d="M-70,30 C-90,-30 -64,-90 -10,-92 L-14,-114 L8,-98 L22,-118 L30,-94 L52,-104 C70,-80 72,-56 64,-40 C52,-44 40,-40 30,-52 C22,-38 4,-40 -2,-50 C-14,-30 -30,-22 -36,-14 C-44,-4 -50,14 -48,30 C-50,40 -62,42 -70,30 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
   else if (st === 'wavy') g += `<path d="M-64,20 C-84,-40 -50,-92 4,-90 C44,-88 68,-66 70,-34 C54,-44 34,-44 20,-52 C8,-36 -20,-30 -38,-16 C-46,-4 -52,10 -64,20 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-70 Q10,-84 40,-68" stroke="${C.hairHi}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   else if (st === 'coily') { g += `<path d="M-66,24 C-84,-40 -50,-92 4,-92 C46,-90 70,-64 68,-36 C54,-42 40,-42 26,-46 C6,-42 -18,-30 -36,-14 C-42,0 -48,14 -50,26 C-56,32 -62,30 -66,24 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
     for (let i = 0; i < 14; i++) { const x = -50 + i * 8, y = -70 + Math.abs(i - 6) * 3; g += `<path d="M${x},${y} q4,-5 8,0" stroke="${C.hairHi}" stroke-width="2.5" fill="none"/>`; } }
@@ -520,6 +561,9 @@ function headSide(C, O, E, blink, t) {
   else if (m === 'frown' || m === 'wavy') g += `<path d="M26,52 Q37,44 47,50" stroke="${OUT}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   else if (m === 'flat' || m === 'side') g += `<path d="M28,48 L47,46" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>`;
   else g += `<path d="M22,44 Q36,56 48,43" stroke="${OUT}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+  if (m === 'shout') g += `<path d="M28,44 L48,42 Q48,70 36,70 Q28,68 28,44 Z" fill="${lc}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
+  if (E.tears) g += `<path d="M44,22 Q40,44 46,64" stroke="#7CC4F2" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/><path d="M46,64 q-6,8 0,13 q6,-5 0,-13 Z" fill="#7CC4F2" stroke="#3F8FC4" stroke-width="2"/>`;
+  if (C.aged) g += `<path d="M22,30 Q16,44 24,56 M58,-2 l8,-4 M58,6 l9,0 M20,-40 Q40,-46 58,-40" stroke="${C.skinS}" stroke-width="3.5" fill="none" stroke-linecap="round"/>`;
   g += `<ellipse cx="30" cy="34" rx="10" ry="6" fill="${C.blush}" opacity=".45"/>`;
   if (C.freckles) for (const [x, y] of [[26, 24], [34, 28], [22, 30]]) g += `<circle cx="${x}" cy="${y}" r="1.8" fill="#B5703F" opacity=".8"/>`;
   if (C.glasses) g += `<ellipse cx="44" cy="8" rx="12" ry="22" fill="#ffffff" fill-opacity=".12" stroke="${OUT}" stroke-width="5"/><path d="M32,6 L-12,2" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>`;
@@ -544,11 +588,15 @@ function waistSide(C, O, P) { // pants top / belt / skirt / coat tail, drawn ove
   const avg = (P.legs.f.hip + P.legs.b.hip) / 2;
   if (O.bottom.type === 'skirt') {
     const a = avg * 0.6, spread = Math.abs(P.legs.f.hip - P.legs.b.hip) * 0.6;
-    g += `<g transform="rotate(${f(a)})"><path d="M${f(-30 * k)},-12 L${f(32 * k)},-12 L${f(48 * k + spread)},92 Q0,104 ${f(-46 * k - spread)},92 Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/></g>`;
+    const reach = Math.max(...['f', 'b'].map(k => { const l = P.legs[k]; return B.leg[0] * Math.cos(l.hip * D) + B.leg[1] * Math.cos((l.hip + l.knee) * D); }));
+    const L = Math.min(O.bottom.length || 92, Math.max(reach + 4, B.leg[0] * 0.9)), fl = O.bottom.flare === undefined ? 16 : O.bottom.flare;
+    g += `<g transform="rotate(${f(a)})"><path d="M${f(-30 * k)},-12 L${f(32 * k)},-12 L${f(32 * k + fl + spread)},${L} Q0,${L + 12} ${f(-30 * k - fl - spread)},${L} Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/></g>`;
   } else {
     g += `<g transform="rotate(${f(P.spine * 0.3)})"><path d="M${f(-30 * k)},-14 L${f(33 * k)},-14 L${f(30 * k)},22 Q0,30 ${f(-27 * k)},22 Z" fill="${O.bottom.color}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
     if (O.bottom.belt) g += `<rect x="${f(-31 * k)}" y="-18" width="${f(65 * k)}" height="14" rx="4" fill="${O.bottom.belt}" stroke="${OUT}" stroke-width="4"/>`;
     g += '</g>';
+    if (O.wrap) { const a = avg * 0.55, L = O.wrap.length || 70, sp = Math.abs(P.legs.f.hip - P.legs.b.hip) * 0.5;
+      g += `<g transform="rotate(${f(a)})"><path d="M${f(-33 * k)},-16 L${f(35 * k)},-16 L${f(44 * k + sp)},${L} Q0,${L + 8} ${f(-42 * k - sp)},${L} Z" fill="${O.wrap.pattern ? 'url(#pat-' + O.wrap.pattern + ')' : O.wrap.color}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/></g>`; }
   }
   if (O.top.coat) { const a = avg * 0.5; g += `<g transform="rotate(${f(a)})"><path d="M${f(-30 * k)},-20 L${f(34 * k)},-20 L${f(40 * k)},${O.top.coat} L${f(-34 * k)},${O.top.coat} Z" fill="${topFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/></g>`; }
   return g;
@@ -584,11 +632,13 @@ function torsoFront(C, O, J, P) {
   // waist
   if (O.bottom.type === 'skirt') {
     const sp = (P.legs.l.hip + P.legs.r.hip) * 0.6;
-    g += `<path d="M${f(-sw * wa)},-14 L${f(sw * wa)},-14 L${f(sw * wa + 18 + sp)},96 Q0,108 ${f(-sw * wa - 18 - sp)},96 Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+    const L = O.bottom.length ? O.bottom.length + 4 : 96, fl = O.bottom.flare === undefined ? 18 : O.bottom.flare + 2;
+    g += `<path d="M${f(-sw * wa)},-14 L${f(sw * wa)},-14 L${f(sw * wa + fl + sp)},${L} Q0,${L + 12} ${f(-sw * wa - fl - sp)},${L} Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
   } else {
     g += `<path d="M${f(-sw * wa - 2)},-14 L${f(sw * wa + 2)},-14 L${f(sw * wa + 4)},20 L${f(-sw * wa - 4)},20 Z" fill="${O.bottom.color}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
     g += `<path d="M0,-6 L0,20" stroke="${O.bottom.shade}" stroke-width="3"/>`;
     if (O.bottom.belt) g += `<rect x="${f(-sw * wa - 2)}" y="-20" width="${f(2 * sw * wa + 4)}" height="15" rx="4" fill="${O.bottom.belt}" stroke="${OUT}" stroke-width="4"/><rect x="-9" y="-22" width="18" height="18" rx="3" fill="none" stroke="#E2C27A" stroke-width="4"/>`;
+    if (O.wrap) { const L = O.wrap.length || 70; g += `<path d="M${f(-sw * wa - 6)},-18 L${f(sw * wa + 6)},-18 L${f(sw * wa + 14)},${L} Q0,${L + 8} ${f(-sw * wa - 14)},${L} Z" fill="${O.wrap.pattern ? 'url(#pat-' + O.wrap.pattern + ')' : O.wrap.color}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`; }
   }
   if (O.top.coat) g += `<path d="M${f(-sw * wa - 6)},-20 L${f(sw * wa + 6)},-20 L${f(sw * wa + 16)},${O.top.coat} L${f(-sw * wa - 16)},${O.top.coat} Z" fill="${tf}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M0,-20 L0,${O.top.coat}" stroke="${OUT}" stroke-width="3"/>`;
   return `<g transform="translate(0,${f(-(br - 1) * 150)}) rotate(${f(P.spine || 0)})">${g}</g>`;
