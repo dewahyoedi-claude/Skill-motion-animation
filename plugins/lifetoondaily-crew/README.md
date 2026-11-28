@@ -24,6 +24,7 @@ Requirements on the machine that renders: Node with Playwright, ffmpeg, Python 3
 | `scripts/sheet.js` | character and wardrobe reference sheet to PNG |
 | `templates/starter_scene.js` | simplest scene: a list of beats |
 | `templates/jungle_walk_scene.js` + `jungle_walk_sound.json` | the first episode (parallax jungle, animals, 5 camera moves) |
+| `templates/market_scene.js` + `market_sound.json` | street-market food adventure (Jake & Budi) |
 | `templates/move_test_scene.js` | every move and prop |
 | `references/*.md` | characters, moves and poses, outfits, scenes, camera and sound |
 

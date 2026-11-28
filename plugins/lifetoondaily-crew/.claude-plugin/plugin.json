@@ -1,6 +1,6 @@
 {
   "name": "lifetoondaily-crew",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Make LifeToonDaily cartoon Shorts with Jake, Emma, Kwame and Budi: a code-drawn character rig (walk, run, jump, crawl, climb, sit, dance and more), swappable outfits, scene templates, synthesized ambience/SFX, and an MP4 renderer. No AI image/video credits needed.",
   "author": { "name": "dewahyoedi-claude" },
   "repository": "https://github.com/dewahyoedi-claude/Skill-motion-animation",

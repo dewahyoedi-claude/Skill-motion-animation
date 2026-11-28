@@ -12,7 +12,8 @@ spec.json:
     {"type": "sniff", "t": 2.4, "pan": 0.4, "size": "small"},   # size small|big (big adds a grunt)
     {"type": "whoosh", "t": 5.0}, {"type": "pop", "t": 7.2}, {"type": "boing", "t": 9.1},
     {"type": "thud", "t": 11.0}, {"type": "toucan", "t": 12.4}, {"type": "bird", "t": 3.0},
-    {"type": "chime", "t": 20.0}, {"type": "step", "t": 1.0}
+    {"type": "chime", "t": 20.0}, {"type": "step", "t": 1.0},
+    {"type": "sizzle", "t": 11.0, "dur": 6}, {"type": "chew", "t": 13.2}
   ],
   "fade_in": 0.6, "fade_out": 1.0, "seed": 7
 }
@@ -140,6 +141,20 @@ def fx_toucan():
         n = int(0.09 * SR); tt = np.arange(n) / SR; saw = 2 * ((tt * 340) % 1) - 1
         s = bp(saw + 0.3 * noise(n), 300, 2400, 2) * np.hanning(n); i = int(j * 0.12 * SR); out[i:i + n] += s
     return out
+def fx_sizzle(d=3.0):
+    n = int(d * SR); tt = np.arange(n) / SR
+    hiss = hp(noise(n), 3500) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 0.7 * tt)))
+    crack = np.zeros(n)
+    for _ in range(int(d * 40)):
+        i = rng.integers(0, n - 400); crack[i:i + 400] += hp(noise(400), 2500) * np.exp(-np.arange(400) / 60)
+    env = np.ones(n); f = int(0.3 * SR); env[:f] = np.linspace(0, 1, f); env[-f:] = np.linspace(1, 0, f)
+    return (hiss * 0.5 + crack * 0.8) * env
+def fx_chew():
+    out = np.zeros(int(0.5 * SR))
+    for j in range(3):
+        n = int(0.07 * SR); tt = np.arange(n) / SR
+        s = bp(noise(n), 300, 1800, 2) * np.sin(np.pi * tt / tt[-1]) ** 2; i = int(j * 0.16 * SR); out[i:i + n] += s
+    return out
 def fx_chime():
     n = int(1.2 * SR); tt = np.arange(n) / SR
     return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.4) / (k + 1) for k, f in enumerate([1320, 1760, 2640]))
@@ -154,7 +169,7 @@ if st:
             if ts < a: continue
             if ts > b or ts > DUR - 0.3: break
             add(fx_step(st.get('surface', 'leaves')), ts, st.get('pan', 0), 0.22 + rng.uniform(-0.04, 0.04))
-GAIN = {'step': 0.22, 'sniff': 0.25, 'whoosh': 0.5, 'pop': 0.35, 'boing': 0.3, 'thud': 0.45, 'toucan': 0.35, 'bird': 0.08, 'chime': 0.25}
+GAIN = {'step': 0.22, 'sniff': 0.25, 'whoosh': 0.5, 'pop': 0.35, 'boing': 0.3, 'thud': 0.45, 'toucan': 0.35, 'bird': 0.08, 'chime': 0.25, 'sizzle': 0.12, 'chew': 0.3}
 for e in spec.get('events', []):
     ty, at, pan = e['type'], e['t'], e.get('pan', 0.0); g = e.get('gain', GAIN.get(ty, 0.3))
     if ty == 'step': add(fx_step(e.get('surface', 'leaves')), at, pan, g)
@@ -168,6 +183,8 @@ for e in spec.get('events', []):
     elif ty == 'toucan': add(fx_toucan(), at, pan, g)
     elif ty == 'bird': add(chirp(1900, 1100, 0.35, 0.1), at, pan, g)
     elif ty == 'chime': add(fx_chime(), at, pan, g)
+    elif ty == 'sizzle': add(fx_sizzle(e.get('dur', 3.0)), at, pan, g)
+    elif ty == 'chew': add(fx_chew(), at, pan, g)
 
 # ------------------------------------------------------------------ master
 fade = np.ones(N)
