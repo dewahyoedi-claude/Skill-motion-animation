@@ -43,7 +43,7 @@ Animals sniff on a shared event list (`EV.sniffs`) so the picture and the sound 
   "fade_in": 0.6, "fade_out": 1.0 }
 ```
 Beds: jungle, forest, beach, rain, night, city, market, room (combine several). Effects: step, sniff, whoosh, pop,
-boing, thud, toucan, bird, chime. Footsteps: use the walk period (1.1 s, so a step every 0.55 s) and only the time
+boing, thud, toucan, bird, chime, sizzle (with "dur"), chew. Footsteps: use the walk period (1.1 s, so a step every 0.55 s) and only the time
 ranges where someone walks on screen. `render.js --audio` loudness-normalises the final mix to −16 LUFS.
 
 Narration (only if the user asks): record or generate the voice, transcribe it for word times, drive the speaker's

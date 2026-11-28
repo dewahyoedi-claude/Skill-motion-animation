@@ -33,13 +33,14 @@ Check they exist before starting; install only what is missing.
    - `templates/starter_scene.js`: simple stage plus a list of beats. Best for most stories.
    - `templates/jungle_walk_scene.js`: full parallax forest episode (5 camera moves, leaf wipes, sniffing animals).
      Copy it for nature episodes; swap `CAST`/`OUTFIT`.
+   - `templates/market_scene.js`: street-market episode (stalls, crowd, cloth wipes, characters holding props).
    - `templates/move_test_scene.js`: every move and prop (table, ladder, chair, coconut, banana, puff, stars, notes).
 4. **Preview stills** of key moments and look at them yourself before rendering the whole clip:
    `node scripts/render.js scene.js --preview 1.5,6,12.4 --outdir preview`
    Check: feet on the floor, hands not covering faces, props lined up, nobody cropped, text inside the safe zone
    (not in the bottom 20% or at the right edge, where the Shorts UI sits).
 5. **Sound**: write a spec and run `python3 scripts/soundscape.py sound.json sound.wav`. Beds: `jungle forest beach rain
-   night city market room`; effects: `step sniff whoosh pop boing thud toucan bird chime`. Time every effect to the
+   night city market room`; effects: `step sniff whoosh pop boing thud toucan bird chime sizzle chew`. Time every effect to the
    scene (footsteps from the walk period, a whoosh on each wipe, a pop on outfit changes, a thud on landings).
    `templates/jungle_walk_sound.json` is a complete example.
 6. **Render**: `node scripts/render.js scene.js out.mp4 --audio sound.wav` (1080×1920, 30 fps, H.264, AAC,

@@ -7,7 +7,7 @@
       "name": "lifetoondaily-crew",
       "source": "./plugins/lifetoondaily-crew",
       "description": "Jake & Crew: code-drawn cartoon characters, moves, outfits, scenes and sound for LifeToonDaily Shorts.",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "category": "creative"
     }
   ]
