@@ -1,10 +1,20 @@
 # Skill motion animation
 
-Claude Code skills for this project.
+Claude Code skills and plugins for cartoon animation.
 
-- `.claude/skills/cartoon-motion/` — the **cartoon-motion** skill, copied from
+## Plugins (install from this repo)
+```
+/plugin marketplace add dewahyoedi-claude/Skill-motion-animation
+/plugin install lifetoondaily-crew@skill-motion-animation
+```
+- **`lifetoondaily-crew`** (`plugins/lifetoondaily-crew/`): Jake, Emma, Kwame and Budi, a code-drawn cartoon crew with a full
+  movement rig, swappable outfits, scene templates, synthesized sound and an MP4 renderer for LifeToonDaily Shorts.
+
+## Project skills
+- `.claude/skills/cartoon-motion/`: the **cartoon-motion** skill, copied from
   [Griff2325/cartoon-motion](https://github.com/Griff2325/cartoon-motion) (MIT license,
   see `.claude/skills/cartoon-motion/LICENSE`). It covers creating, rigging and animating
   cartoon characters with 2D art, Blender, or code-drawn SVG.
 
-Open this repository in Claude Code and invoke `/cartoon-motion`, or describe a matching task.
+## Archive
+- `lifetoondaily/`: the original Jake pack, the first episode, and the crew pack zips.

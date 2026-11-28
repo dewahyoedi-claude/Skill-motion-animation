@@ -1,0 +1,14 @@
+{
+  "name": "skill-motion-animation",
+  "owner": { "name": "dewahyoedi-claude" },
+  "metadata": { "description": "Cartoon animation skills and plugins for Claude Code." },
+  "plugins": [
+    {
+      "name": "lifetoondaily-crew",
+      "source": "./plugins/lifetoondaily-crew",
+      "description": "Jake & Crew: code-drawn cartoon characters, moves, outfits, scenes and sound for LifeToonDaily Shorts.",
+      "version": "1.0.0",
+      "category": "creative"
+    }
+  ]
+}

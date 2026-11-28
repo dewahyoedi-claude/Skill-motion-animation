@@ -1,0 +1,36 @@
+# LifeToonDaily Crew plugin
+
+![Jake & Crew](skills/jake-and-crew/assets/crew_wardrobe.png)
+
+A Claude Code plugin with one skill, **`jake-and-crew`**. Ask Claude for a Jake (or Jake & friends) video and it
+plans the shots, writes the scene, previews stills, synthesizes the sound and renders a 9:16 MP4, all in code.
+
+## Install
+```
+/plugin marketplace add dewahyoedi-claude/Skill-motion-animation
+/plugin install lifetoondaily-crew@skill-motion-animation
+```
+Then just ask, for example: *"Make a 30-second short: Jake and Budi explore a market in Yogyakarta, Budi in batik, market sounds, no narration."*
+
+Requirements on the machine that renders: Node with Playwright, ffmpeg, Python 3 with numpy and scipy.
+
+## What's inside
+| Path | What |
+|---|---|
+| `skills/jake-and-crew/SKILL.md` | the workflow Claude follows |
+| `scripts/toonrig.js` | the rig: 4 characters, skeleton, 21 moves, 13 expressions, 16 outfits |
+| `scripts/render.js` | scene to preview stills or MP4 (Playwright + ffmpeg) |
+| `scripts/soundscape.py` | ambience beds and timed sound effects to WAV |
+| `scripts/sheet.js` | character and wardrobe reference sheet to PNG |
+| `templates/starter_scene.js` | simplest scene: a list of beats |
+| `templates/jungle_walk_scene.js` + `jungle_walk_sound.json` | the first episode (parallax jungle, animals, 5 camera moves) |
+| `templates/move_test_scene.js` | every move and prop |
+| `references/*.md` | characters, moves and poses, outfits, scenes, camera and sound |
+
+Quick manual use:
+```
+cd skills/jake-and-crew
+node scripts/render.js templates/starter_scene.js --preview 1,5,9
+python3 scripts/soundscape.py templates/jungle_walk_sound.json jungle.wav
+node scripts/render.js templates/jungle_walk_scene.js jungle.mp4 --audio jungle.wav
+```

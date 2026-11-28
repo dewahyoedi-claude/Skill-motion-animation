@@ -1,0 +1,352 @@
+{
+ "duration": 25,
+ "beds": [
+  "jungle"
+ ],
+ "steps": {
+  "period": 1.1,
+  "ranges": [
+   [
+    0,
+    10
+   ],
+   [
+    15,
+    25
+   ]
+  ],
+  "surface": "leaves",
+  "pan": -0.1
+ },
+ "events": [
+  {
+   "type": "sniff",
+   "t": 0.4,
+   "pan": 0.5,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 0.6,
+   "pan": 0.5,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 0.8,
+   "pan": 0.5,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 1.6,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 1.8,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 2.6,
+   "pan": 0.3,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 2.75,
+   "pan": 0.3,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 2.9,
+   "pan": 0.3,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 4.6,
+   "pan": -0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 4.8,
+   "pan": -0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 5.6,
+   "pan": 0.5,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 5.75,
+   "pan": 0.5,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 5.9,
+   "pan": 0.5,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 6.6,
+   "pan": 0.4,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 6.75,
+   "pan": 0.4,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 7.4,
+   "pan": 0.2,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 7.55,
+   "pan": 0.2,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 7.7,
+   "pan": 0.2,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 8.5,
+   "pan": 0.0,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 8.65,
+   "pan": 0.0,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 11.0,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 11.15,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 11.3,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 11.9,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 12.05,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 13.4,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 13.55,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 13.7,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 14.3,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 14.45,
+   "pan": 0.4,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 15.6,
+   "pan": -0.1,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 15.75,
+   "pan": -0.1,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 16.4,
+   "pan": -0.2,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 16.55,
+   "pan": -0.2,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 16.7,
+   "pan": -0.2,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 17.3,
+   "pan": 0.5,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 17.45,
+   "pan": 0.5,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 18.0,
+   "pan": -0.4,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 18.15,
+   "pan": -0.4,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 18.3,
+   "pan": -0.4,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 18.9,
+   "pan": 0.3,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 19.05,
+   "pan": 0.3,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 19.5,
+   "pan": -0.6,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 19.65,
+   "pan": -0.6,
+   "size": "big"
+  },
+  {
+   "type": "sniff",
+   "t": 20.4,
+   "pan": 0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 20.55,
+   "pan": 0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 20.7,
+   "pan": 0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 21.3,
+   "pan": 0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 21.45,
+   "pan": 0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 24.0,
+   "pan": 0.2,
+   "size": "small"
+  },
+  {
+   "type": "sniff",
+   "t": 24.15,
+   "pan": 0.2,
+   "size": "small"
+  },
+  {
+   "type": "toucan",
+   "t": 12.45,
+   "pan": -0.5
+  },
+  {
+   "type": "whoosh",
+   "t": 5
+  },
+  {
+   "type": "whoosh",
+   "t": 10
+  },
+  {
+   "type": "whoosh",
+   "t": 15
+  },
+  {
+   "type": "whoosh",
+   "t": 20
+  }
+ ],
+ "fade_in": 0.6,
+ "fade_out": 1.1
+}
