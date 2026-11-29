@@ -1,7 +1,7 @@
 /* World Food Championship: full 120 s animation. Built as data_food.js + foods.js + this file (see make_food.sh). 0 credits. */
 const FD = window.FD, W = 1080, H = 1920, O = '#1A1210';
 window.DURATION = FD.DUR;
-window.EXTRA_DEFS = window.FOOD_DEFS + `
+window.EXTRA_DEFS = window.FOOD_DEFS + window.FLAG_DEFS + `
 <radialGradient id="red" cx=".3" cy=".3" r="1"><stop offset="0" stop-color="#FF5A4A"/><stop offset="1" stop-color="#5A0A0E"/></radialGradient>
 <radialGradient id="blue" cx=".7" cy=".3" r="1"><stop offset="0" stop-color="#4AA8FF"/><stop offset="1" stop-color="#08205A"/></radialGradient>
 <radialGradient id="spot" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6D0" stop-opacity=".5"/><stop offset="1" stop-color="#FFF6D0" stop-opacity="0"/></radialGradient>
@@ -21,7 +21,7 @@ const rn = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; r
 const cl = v => Math.max(0, Math.min(1, v)), ez = v => { v = cl(v); return v * v * (3 - 2 * v); }, lp = (a, b, u) => a + (b - a) * u;
 const back = v => { v = cl(v); const s = 1.9; return 1 + (s + 1) * Math.pow(v - 1, 3) + s * Math.pow(v - 1, 2); };
 const TT = (x, y, s, txt, fill, o = '') => `<text x="${f1(x)}" y="${f1(y)}" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="${s}" fill="${fill}" stroke="${O}" stroke-width="${s * 0.16}" paint-order="stroke" stroke-linejoin="round" ${o}>${txt}</text>`;
-const INFO = window.FOOD_INFO;
+const INFO = window.FOOD_INFO, FL = id => window.FLAG_OF[id];
 const food = (id, x, y, s = 1, rot = 0, R = 190) => `<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(rot)}) scale(${(s).toFixed(3)})"><g filter="url(#drop)">${window.FOOD[id](0, 0, R)}</g></g>`;
 
 /* ---------------------------------------------------------------- shared backgrounds */
@@ -47,6 +47,7 @@ function vsPhase(s, lt, d, t) {
   const p = ez(lt / Math.min(.6, d * .6));
   const title = s.kind === 'final' ? 'THE FINAL · FIGHT 14 OF 14' : `FIGHT ${s.n} OF 14`;
   g += TT(540, 150, 60, title, '#FFD93D');
+  g += window.waving(FL(s.champ), lp(-400, 660, p), 300, 300, t, { pole: 380 }) + window.waving(FL(s.chal), lp(1500, 110, p), 1000, 290, t, { pole: 380, phase: 2 });
   g += food(s.champ, lp(-300, 300, p), 600, 1.05) + food(s.chal, lp(1380, 780, p), 1080, 1.05);
   const [cn, cc, cf] = INFO[s.champ], [hn, hc, hf] = INFO[s.chal];
   if (p > .5) {
@@ -72,6 +73,7 @@ function meterPhase(s, lt, d, t) {
   g += `<circle cx="250" cy="700" r="${f1(320 + 20 * Math.sin(t * 6))}" fill="url(#glowR)"/><circle cx="830" cy="700" r="${f1(320 + 20 * Math.sin(t * 6 + 2))}" fill="url(#glowB)"/>`;
   if (Math.sin(t * 23) > .2) g += `<path d="M560,300 L500,560 L580,580 L490,860 L600,600 L520,580 L600,300 Z" fill="#FFF6C0" filter="url(#neon)" opacity=".9"/>`;
   g += TT(540, 140, 46, fin ? 'THE FINAL · FIGHT 14 OF 14' : `FIGHT ${s.n} OF 14`, '#FFD93D') + TT(540, 225, 84, 'TASTE METER', '#FFFFFF', 'letter-spacing="4"');
+  g += window.waving(FL(s.champ), 70, 300, 210, t, { pole: 300 }) + window.waving(FL(s.chal), 800, 300, 210, t, { pole: 300, phase: 1.5 });
   const lean = Math.sin(t * 5) * 4, push = needle * 30;
   g += food(s.champ, 250 + push * .5, 700, 1 + .03 * Math.sin(t * 7), 8 + lean) + food(s.chal, 830 + push * .5, 700, 1 + .03 * Math.sin(t * 7 + 1), -8 - lean);
   const [cn] = INFO[s.champ], [hn] = INFO[s.chal];
@@ -100,6 +102,8 @@ function resultPhase(s, lt, d, t) {
     if (winL) { rx = 680 + k * (KO ? 1400 : 300); ry = 1000 - (KO ? Math.sin(Math.min(k, 1) * Math.PI) * 400 : 0) + (KO ? 0 : Math.min(k * 300, 200)); rr = k * (KO ? 720 : 90); lx = lp(400, 540, ez(k / .5)); ly = 1000 - Math.abs(Math.sin(k * 6)) * 60 * Math.exp(-k * 1.5); rs = KO ? 1 : lp(1, .85, cl(k)); }
     else { lx = 400 - k * (KO ? 1400 : 300); ly = 1000 - (KO ? Math.sin(Math.min(k, 1) * Math.PI) * 400 : 0) + (KO ? 0 : Math.min(k * 300, 200)); lr = -k * (KO ? 720 : 90); rx = lp(680, 540, ez(k / .5)); ry = 1000 - Math.abs(Math.sin(k * 6)) * 60 * Math.exp(-k * 1.5); ls = KO ? 1 : lp(1, .85, cl(k)); }
   }
+  const after = lt > imp + .2;
+  g += window.waving(FL(s.champ), 42, 880, 230, t, { pole: 380, droop: after && !winL }) + window.waving(FL(s.chal), 800, 880, 230, t, { pole: 380, phase: 1.2, droop: after && winL });
   const winner = winL ? [s.champ, lx, ly, ls, lr] : [s.chal, rx, ry, rs, rr], loser = winL ? [s.chal, rx, ry, rs, rr] : [s.champ, lx, ly, ls, lr];
   if (lt > imp + .5) g += `<circle cx="${f1(winner[1])}" cy="${f1(winner[2])}" r="${f1(280 + 20 * Math.sin(t * 6))}" fill="url(#glowG)"/>`;
   g += food(loser[0], loser[1], loser[2], loser[3], loser[4]) + food(winner[0], winner[1], winner[2], winner[3], winner[4]);
@@ -129,6 +133,7 @@ function champion(lt, d, t) {
   let g = arena(t);
   for (let i = 0; i < 150; i++) { const x = (rn(i, 11) * W + Math.sin(t * 2 + i) * 30), y = ((rn(i, 12) * 1700 + lt * (180 + rn(i, 16) * 200)) % 1700) - 100; g += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(14 + rn(i, 13) * 12)}" height="${f1(8 + rn(i, 14) * 8)}" fill="${['#FFD93D', '#E8324A', '#3C9BFF', '#7DD87D', '#F25BA0'][i % 5]}" transform="rotate(${f1(rn(i, 15) * 180 + t * 200)},${f1(x)},${f1(y)})"/>`; }
   g += `<circle cx="540" cy="1000" r="${f1(420 + 20 * Math.sin(t * 4))}" fill="url(#glowG)"/>`;
+  g += window.waving('PY', 40, 760, 210, t, { pole: 420 }) + window.waving('PY', 830, 760, 210, t, { pole: 420, phase: 1 });
   g += food('vori', 540, 980 - Math.abs(Math.sin(t * 3)) * 40, 1.5 * back(lt / .6));
   if (lt > .8) g += belt(540, 1330, .95 * back((lt - .8) / .5), Math.cos(t * 2));
   if (lt > .3) g += withIn(lt - .3, TT(540, 230, 74, 'UNDISPUTED', '#FFD93D') + TT(540, 330, 74, 'WORLD FOOD CHAMPION', '#FFFFFF'));
