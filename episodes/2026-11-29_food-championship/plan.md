@@ -1,6 +1,6 @@
 # World Food Championship: winner stays in the ring (120 s, 9:16)
 
-**Format:** 14 dishes, 13 fights. Two dishes fight; the winner keeps the belt and faces the next challenger, drawn at random,
+**Format:** 15 dishes, 14 fights. Two dishes fight; the winner keeps the belt and faces the next challenger, drawn at random,
 until it loses. The last dish holding the belt is the champion.
 **Judge (so results aren't made up):** TasteAtlas Awards 2025/26 "100 Best Dishes in the World", built from ~450,000 ratings of
 11,781 dishes. Higher-rated dish wins. **KO** = clear gap (5+ places or 0.05+ stars). **TKO** = close fight.
@@ -16,23 +16,23 @@ until it loses. The last dish holding the belt is the champion.
 | 6 | Birria 🇲🇽 | Pizza Napoletana 🇮🇹 | **Pizza, KO** | #2 vs #9 |
 | 7 | Pizza 🇮🇹 | Arroz tapado 🇵🇪 | **Pizza, KO** | #2 vs #7 |
 | 8 | Pizza 🇮🇹 | Komplet lepinja 🇷🇸 | **Pizza, KO** | #2 vs #8 |
-| 9 | Pizza 🇮🇹 | Kontosouvli 🇬🇷 | **Pizza, TKO** | #2 vs #6 |
-| 10 | Pizza 🇮🇹 | Sate kambing 🇮🇩 | **Pizza, TKO** | #2 vs #4 |
-| 11 | Pizza 🇮🇹 | Cağ kebabı 🇹🇷 | **Pizza, TKO** | #2 vs #5 |
-| 12 | Pizza 🇮🇹 | Tajarin al tartufo 🇮🇹 | **Pizza, TKO** (Italian derby) | #2 vs #3 |
-| 13 | Pizza 🇮🇹 | **Vori-vori 🇵🇾** | **VORI-VORI, TKO! Upset!** | #1 vs #2 |
-
+| 9 | Pizza 🇮🇹 | **Beef rendang 🇮🇩** | **Pizza, KO** | #2 vs outside the top 20 (not in 2026's top 20)* |
+| 10 | Pizza 🇮🇹 | Kontosouvli 🇬🇷 | **Pizza, TKO** | #2 vs #6 |
+| 11 | Pizza 🇮🇹 | Sate kambing 🇮🇩 | **Pizza, TKO** | #2 vs #4 |
+| 12 | Pizza 🇮🇹 | Cağ kebabı 🇹🇷 | **Pizza, TKO** | #2 vs #5 |
+| 13 | Pizza 🇮🇹 | Tajarin al tartufo 🇮🇹 | **Pizza, TKO** (Italian derby) | #2 vs #3 |
+| 14 | Pizza 🇮🇹 | **Vori-vori 🇵🇾** | **VORI-VORI, TKO! Upset!** | #1 vs #2 |
 \* Ramen, sushi and phở aren't in the published top 10, so their order comes from their TasteAtlas star scores; butter chicken's
-place (#66) is from news coverage. Exact positions for these four should be double-checked on tasteatlas.com before posting.
+place (#66) is from news coverage. Rendang's exact 2026 rank wasn't found; coverage of the 2026 top 20 doesn't include it. Exact positions for these four should be double-checked on tasteatlas.com before posting.
 
 ## Timeline (120 s)
 | Time | Part | On screen |
 |---|---|---|
 | 0–8 s | Intro | Spotlights, ring, belt spins in; "WORLD FOOD CHAMPIONSHIP"; 14 dishes flash by |
 | 8–56 s | Fights 1–6 (8 s each) | VS screen (2.5 s) → clash: dishes slam together, stars, health bars drain (2.5 s) → KO/TKO stamp + winner raises the belt (3 s) |
-| 56–81 s | Fights 7–11, quick-fire (5 s each) | Pizza's winning streak counter: 1… 2… 3… 4… 5 |
-| 81–89 s | Fight 12: Italian derby | Pizza vs tajarin, slow-motion clash |
-| 89–106 s | Fight 13: the final | Lights dim, "ONE LAST CHALLENGER…", vori-vori walks in, huge clash, upset TKO |
+| 56–81 s | Fights 7–12, quick-fire (≈4 s each; rendang gets a short spotlight) | Pizza's winning streak counter: 1… 2… 3… 4… 5… 6 |
+| 81–89 s | Fight 13: Italian derby | Pizza vs tajarin, slow-motion clash |
+| 89–106 s | Fight 14: the final | Lights dim, "ONE LAST CHALLENGER…", vori-vori walks in, huge clash, upset TKO |
 | 106–120 s | Champion | Confetti, belt on vori-vori, "Disagree? Fight it out in the comments! 👇" |
 
 ## Announcer script (boxing-ring style)
@@ -43,9 +43,9 @@ place (#66) is from news coverage. Exact positions for these four should be doub
 - **4:** "From Mexico, birria tacos! Dip… dunk… KO! New champion!"
 - **5:** "Amritsari kulcha from India!… KO! Birria defends the belt!"
 - **6:** "Ohhh! It's PIZZA NAPOLETANA!… KO! Pizza takes the crown!"
-- **7–11 (quick-fire):** "Peru!… KO! Serbia!… KO! Greece!… TKO! Indonesia!… TKO! Turkey!… TKO! Pizza is unstoppable!"
-- **12:** "An Italian derby! Truffle pasta versus pizza!… TKO! Pizza by a whisker!"
-- **13:** "One… last… challenger. A little soup from Paraguay… VORI-VORI!… I can't believe it! TKO! The soup takes down the pizza!"
+- **7–12 (quick-fire):** "Peru!… KO! Serbia!… KO! From Indonesia, the king of slow-cooked beef… RENDANG!… KO! Greece!… TKO! Satay!… TKO! Turkey!… TKO! Pizza is unstoppable!"
+- **13:** "An Italian derby! Truffle pasta versus pizza!… TKO! Pizza by a whisker!"
+- **14:** "One… last… challenger. A little soup from Paraguay… VORI-VORI!… I can't believe it! TKO! The soup takes down the pizza!"
 - **Champion:** "Your undisputed world food champion… VORI-VORI, from PARAGUAY! Disagree? Fight it out in the comments!"
 
 ## Look
@@ -57,7 +57,7 @@ place (#66) is from news coverage. Exact positions for these four should be doub
 ## Credits: 0 (by request)
 | Tool | What | Credits |
 |---|---|---|
-| Code-drawn food (`foods.js`) | all 14 dishes, semi-real cartoon style | 0 |
+| Code-drawn food (`foods.js`) | all 15 dishes, semi-real cartoon style | 0 |
 | Piper (free, offline text-to-speech, runs on this machine) | announcer voice "Ryan", with arena echo, bass and compression added | 0 |
 | Code: ring, VS screens, effects, sound, render | everything else | 0 |
 | ElevenLabs / Higgsfield | not used | 0 |

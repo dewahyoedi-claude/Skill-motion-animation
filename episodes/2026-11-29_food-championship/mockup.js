@@ -54,8 +54,8 @@ function belt(cx, cy, s) { return `<g transform="translate(${cx},${cy}) scale(${
 function vsScreen() {
   let g = `<path d="M0,0 H${W} V${H * .5} L0,${H * .58} Z" fill="url(#red)"/><path d="M0,${H * .58} L${W},${H * .5} V${H} H0 Z" fill="url(#blue)"/>`;
   for (let i = 0; i < 30; i++) g += `<path d="M${-200 + i * 60},${H * .54 + (i % 2 ? -1 : 1) * 4} l1400,-${130}" stroke="#fff" stroke-width="2" opacity=".07"/>`;
-  g += T(540, 150, 64, 'FINAL FIGHT · 13 OF 13', '#FFD93D');
-  g += `<g transform="translate(70,240)"><rect width="340" height="72" rx="18" fill="#7A0F12" stroke="${O}" stroke-width="5"/>${T(170, 52, 40, '🏆 CHAMPION', '#fff')}</g>` + T(760, 290, 44, 'Win streak: 7 🔥', '#fff');
+  g += T(540, 150, 64, 'FINAL FIGHT · 14 OF 14', '#FFD93D');
+  g += `<g transform="translate(70,240)"><rect width="340" height="72" rx="18" fill="#7A0F12" stroke="${O}" stroke-width="5"/>${T(170, 52, 40, '🏆 CHAMPION', '#fff')}</g>` + T(760, 290, 44, 'Win streak: 8 🔥', '#fff');
   g += pizza(330, 660, 250) + T(330, 1010, 92, 'PIZZA', '#fff') + T(330, 1085, 56, 'NAPOLETANA 🇮🇹', '#FFE3A3');
   g += `<g transform="translate(800,700) rotate(-8)"><circle r="150" fill="#FFD93D" stroke="${O}" stroke-width="10"/>${T(0, 50, 150, 'VS', '#E8324A', 'stroke-width="18"')}</g>`;
   g += voriVori(750, 1290, 260) + T(750, 1640, 92, 'VORI-VORI', '#fff') + T(750, 1715, 56, 'PARAGUAY 🇵🇾', '#BDE6FF');

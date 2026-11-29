@@ -1,5 +1,5 @@
 /* 14 code-drawn dishes, semi-real cartoon style (gradients, highlights, thick outline). 0 credits.
- * FOOD[id](cx, cy, r) returns SVG. Needs FOOD_DEFS in <defs>. Ids: pho sushi ramen butter birria kulcha pizza arroz lepinja kontosouvli sate cag tajarin vori
+ * FOOD[id](cx, cy, r) returns SVG. Needs FOOD_DEFS in <defs>. Ids: pho sushi ramen butter birria kulcha pizza arroz lepinja kontosouvli rendang sate cag tajarin vori
  */
 const FO = '#1A1210';
 const frnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7 + 5.3) * 43758.5453; return x - Math.floor(x); };
@@ -21,6 +21,8 @@ window.FOOD_DEFS = `
 <linearGradient id="tortilla" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8A24A"/><stop offset="1" stop-color="#A8541E"/></linearGradient>
 <linearGradient id="riceMold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E2DCCB"/></linearGradient>
 <linearGradient id="pasta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FBE29A"/><stop offset="1" stop-color="#E2B44A"/></linearGradient>
+<radialGradient id="rendang" cx=".45" cy=".35" r=".7"><stop offset="0" stop-color="#7A3A16"/><stop offset=".6" stop-color="#4A1E0A"/><stop offset="1" stop-color="#2A1006"/></radialGradient>
+<linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5EB04A"/><stop offset="1" stop-color="#2E7A2A"/></linearGradient>
 <filter id="drop" x="-30%" y="-30%" width="160%" height="170%"><feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#000" flood-opacity=".5"/></filter>`;
 
 const steam = (cx, cy, r, n = 3) => { let g = ''; for (let i = 0; i < n; i++) g += `<path d="M${cx - r * .3 + i * r * .3},${cy - r * .35} q-${r * .1},-${r * .2} 0,-${r * .4} q${r * .1},-${r * .2} 0,-${r * .4}" fill="none" stroke="#fff" stroke-width="${r * .04}" opacity=".45" stroke-linecap="round"/>`; return g; };
@@ -159,6 +161,20 @@ const FOOD = {
     g += `<circle cx="${cx + r * .1}" cy="${cy - r * .5}" r="${r * .05}" fill="#3E8A2E"/>`;
     return g + shine(cx - r * .3, cy - r * .3, r * .16, r * .05, -15);
   },
+  rendang(cx, cy, r) {
+    let g = plate(cx, cy + r * .15, r);
+    g += `<path d="M${cx - r * .85},${cy + r * .1} Q${cx - r * .4},${cy - r * .45} ${cx + r * .3},${cy - r * .35} Q${cx + r * .9},${cy - r * .2} ${cx + r * .8},${cy + r * .15} Q${cx},${cy + r * .38} ${cx - r * .85},${cy + r * .1} Z" fill="url(#leaf)" stroke="${FO}" stroke-width="${r * .02}"/>`;
+    for (let i = 0; i < 7; i++) g += `<path d="M${cx - r * .7 + i * r * .2},${cy + r * .15} l${r * .12},-${r * .35}" stroke="#7AC85E" stroke-width="2" opacity=".6"/>`;
+    g += `<path d="M${cx - r * .62},${cy + r * .08} Q${cx - r * .55},${cy - r * .35} ${cx},${cy - r * .38} Q${cx + r * .6},${cy - r * .32} ${cx + r * .6},${cy + r * .06} Q${cx},${cy + r * .22} ${cx - r * .62},${cy + r * .08} Z" fill="#5A260C"/>`;
+    for (let i = 0; i < 11; i++) { const x = cx + (frnd(i, 90) - .5) * r * 1.0, y = cy - r * .12 + (frnd(i, 91) - .5) * r * .32, s = r * (.11 + frnd(i, 92) * .06);
+      g += `<path d="M${x - s},${y + s * .4} q-${s * .2},-${s} ${s * .6},-${s * 1.1} q${s * .9},-${s * .1} ${s * 1.3},${s * .5} q${s * .1},${s * .8} -${s * .7},${s} q-${s * .8},${s * .1} -${s * 1.2},-${s * .4} Z" fill="url(#rendang)" stroke="${FO}" stroke-width="${r * .012}"/>`;
+      g += `<path d="M${x - s * .5},${y - s * .3} q${s * .4},-${s * .3} ${s * .8},0" fill="none" stroke="#B8642A" stroke-width="${r * .012}" opacity=".8"/>`; }
+    for (let i = 0; i < 26; i++) g += `<circle cx="${cx + (frnd(i, 93) - .5) * r * 1.1}" cy="${cy - r * .1 + (frnd(i, 94) - .5) * r * .4}" r="${r * .012}" fill="#C8783A" opacity=".8"/>`;
+    [[.35, -.3], [-.4, -.25], [.1, -.4]].forEach(([dx, dy], i) => g += `<path d="M${cx + dx * r},${cy + dy * r} q${r * .1},-${r * .06} ${r * .2},${r * .02}" fill="none" stroke="#D8241E" stroke-width="${r * .035}" stroke-linecap="round"/>`);
+    g += `<path d="M${cx + r * .15},${cy - r * .42} q${r * .08},-${r * .1} ${r * .16},-${r * .02} q-${r * .08},${r * .06} -${r * .16},${r * .02} Z" fill="#3E8A2E"/>`;
+    g += shine(cx - r * .2, cy - r * .28, r * .14, r * .035, -10) + shine(cx + r * .2, cy - r * .15, r * .08, r * .025, -10);
+    return g;
+  },
   vori(cx, cy, r) {
     let g = bowl(cx, cy, r, 'bowlW', '#F4F1EA', '#2F6FC0') + `<ellipse cx="${cx}" cy="${cy + r * .02}" rx="${r * .9}" ry="${r * .26}" fill="url(#broth)"/>`;
     for (let i = 0; i < 16; i++) { const x = cx + (frnd(i, 5) - .5) * r * 1.5, y = cy + (frnd(i, 6) - .5) * r * .35, s = r * (.07 + frnd(i, 7) * .04); g += `<circle cx="${x}" cy="${y}" r="${s}" fill="#F2D06A" stroke="#B8862A" stroke-width="${r * .012}"/><circle cx="${x - s * .3}" cy="${y - s * .35}" r="${s * .3}" fill="#FFF3C0"/>`; }
@@ -171,5 +187,5 @@ window.FOOD_INFO = {
   pho: ['PHỞ BÒ', 'VIETNAM', '🇻🇳'], sushi: ['SUSHI', 'JAPAN', '🇯🇵'], ramen: ['RAMEN', 'JAPAN', '🇯🇵'], butter: ['BUTTER CHICKEN', 'INDIA', '🇮🇳'],
   birria: ['BIRRIA TACOS', 'MEXICO', '🇲🇽'], kulcha: ['AMRITSARI KULCHA', 'INDIA', '🇮🇳'], pizza: ['PIZZA NAPOLETANA', 'ITALY', '🇮🇹'], arroz: ['ARROZ TAPADO', 'PERU', '🇵🇪'],
   lepinja: ['KOMPLET LEPINJA', 'SERBIA', '🇷🇸'], kontosouvli: ['KONTOSOUVLI', 'GREECE', '🇬🇷'], sate: ['SATE KAMBING', 'INDONESIA', '🇮🇩'], cag: ['CAĞ KEBABI', 'TURKEY', '🇹🇷'],
-  tajarin: ['TAJARIN AL TARTUFO', 'ITALY', '🇮🇹'], vori: ['VORI-VORI', 'PARAGUAY', '🇵🇾']
+  tajarin: ['TAJARIN AL TARTUFO', 'ITALY', '🇮🇹'], rendang: ['BEEF RENDANG', 'INDONESIA', '🇮🇩'], vori: ['VORI-VORI', 'PARAGUAY', '🇵🇾']
 };
