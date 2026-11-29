@@ -10,4 +10,6 @@ offline Piper voice, shaped by code (ffmpeg: pitch, speed, EQ, compression, room
 | 3_old_resonant_storyteller | older, resonant audiobook voice (like the "Earl James Narrator" style) | en_US hfc_male | pitch ×0.86, slower ×1.22, bass +9 dB, soft top end, bigger echo |
 | 4_energetic_punchy_social | young, punchy Shorts voice (like the "Conversational, Energetic, Punchy" style) | en_US joe | normal pitch, faster ×0.92, presence +5 dB, heavy compression |
 
+**Chosen: voice 1.** Use `sh voice_lab/say_voice1.sh "text" out.wav [speed]`.
+
 Voices live in `~/piper/` (downloaded from the public rhasspy/piper-voices collection).
