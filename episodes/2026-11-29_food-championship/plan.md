@@ -29,7 +29,7 @@ place (#66) is from news coverage. Rendang's exact 2026 rank wasn't found; cover
 | Time | Part | On screen |
 |---|---|---|
 | 0–8 s | Intro | Spotlights, ring, belt spins in; "WORLD FOOD CHAMPIONSHIP"; 14 dishes flash by |
-| 8–56 s | Fights 1–6 (8 s each) | VS screen (2.5 s) → clash: dishes slam together, stars, health bars drain (2.5 s) → KO/TKO stamp + winner raises the belt (3 s) |
+| 8–56 s | Fights 1–6 (8 s each) | VS screen (1.5 s) → **TASTE METER face-off** (3 s): the dishes lean in face to face, the needle shakes and swings, the score boxes count up, the tug-of-war bar pushes → clash + KO/TKO stamp, winner raises the belt (3.5 s) |
 | 56–81 s | Fights 7–12, quick-fire (≈4 s each; rendang gets a short spotlight) | Pizza's winning streak counter: 1… 2… 3… 4… 5… 6 |
 | 81–89 s | Fight 13: Italian derby | Pizza vs tajarin, slow-motion clash |
 | 89–106 s | Fight 14: the final | Lights dim, "ONE LAST CHALLENGER…", vori-vori walks in, huge clash, upset TKO |
@@ -49,6 +49,7 @@ place (#66) is from news coverage. Rendang's exact 2026 rank wasn't found; cover
 - **Champion:** "Your undisputed world food champion… VORI-VORI, from PARAGUAY! Disagree? Fight it out in the comments!"
 
 ## Look
+- **Taste meter (every fight):** a neon speedometer between the two dishes (red corner left, blue corner right). The needle jitters with ghost trails, swings back and forth, then slams toward the winner: far for a KO, just past the middle for a TKO. Score boxes count up to the real TasteAtlas number (★ score, or #rank). A tug-of-war power bar pushes toward the winner, with a lightning bolt between the dishes. Quick-fire fights show a 1-second version. See `mock/0_taste_meter.jpg`.
 - **Food:** code-drawn semi-real cartoon dishes (`foods.js`, see `mock/4_fighters_lineup.jpg`), so they can bounce, squash and slam into each other.
 - **Ring:** code-drawn arena with ropes, spotlights, crowd silhouettes and camera flashes; VS screens split red/blue with flags.
 - **Effects:** health bars, impact stars, screen shake, KO/TKO stamps, winning-streak counter, belt, confetti.
