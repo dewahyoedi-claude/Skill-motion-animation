@@ -21,3 +21,7 @@ Free, offline, open-source (Apache-2.0) voice model, more natural than Piper. 0 
 - List voices: `python3 voice_lab/kokoro_say.py --list`
 - Male English voices: US `am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa`, UK `bm_daniel bm_fable bm_george bm_lewis`
 - Samples: `kokoro_am_michael.mp3`, `kokoro_am_fenrir.mp3`, `kokoro_am_onyx.mp3`, `kokoro_bm_george.mp3`, `kokoro_bm_fable.mp3`
+
+## Bahasa Indonesia
+- Free offline: Piper `id_ID-news_tts-medium` (in ~/piper). Sample: `indo_piper_news.mp3`.
+  `echo "Teks" | python3 -m piper -m ~/piper/id_ID-news_tts-medium.onnx -f out.wav`
