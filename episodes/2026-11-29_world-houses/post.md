@@ -1,9 +1,7 @@
 # YouTube upload kit: World Houses
 
-## Title (pick one)
-1. **Why Does Every House Look Different? 🌍🏠** ← recommended (41 characters)
-2. 7 Homes Around the World, and WHY They're Built That Way 🌍
-3. Why Are Santorini's Houses White? (and 6 More Home Secrets) 🏠
+## Title (chosen)
+**Why Are Santorini's Houses White? + 6 More Home Secrets 🏠** (57 characters)
 
 ## Description (copy-paste)
 Why does every house on Earth look so different? Because every house is an ANSWER! 🏠🌍
