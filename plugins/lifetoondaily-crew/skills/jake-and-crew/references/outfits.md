@@ -5,7 +5,7 @@ For an on-screen change, cover the swap with a `puff()` cloud (see `templates/mo
 
 | Character | Outfits |
 |---|---|
-| Jake | `jake_explorer` (approved default), `jake_casual`, `jake_rain`, `jake_formal` |
+| Jake | `jake_explorer` (approved default), `jake_casual`, `jake_rain`, `jake_formal`, `jake_thobe` (white Gulf thobe, red-white shemagh + black agal, sandals) |
 | Emma | `emma_casual`, `emma_dress` (floral sundress), `emma_explorer` (sun hat), `emma_winter` (coat + scarf) |
 | Kwame | `kwame_casual`, `kwame_print` (West-African-style printed shirt), `kwame_explorer`, `kwame_formal` |
 | Budi | `budi_casual`, `budi_batik` (batik shirt + peci), `budi_explorer` (cap), `budi_formal` |
@@ -15,10 +15,10 @@ For an on-screen change, cover the swap with a `puff()` cloud (see `templates/mo
 my_outfit: {
   label: 'Shown on sheets',
   top:    { color, shade, sleeve: 'short'|'rolled'|'long'|'none', neck: 'collar'|'tee'|'vneck'|'round',
-            buttons: bool, pocket: bool, pattern: 'batik'|'print'|'floral' (optional), coat: <length below the waist> },
+            buttons: bool, pocket: bool, pattern: 'batik'|'print'|'floral' (optional), coat: <length below the waist>, robe: bool (ankle-length one-piece, e.g. thobe) },
   bottom: { type: 'pants'|'shorts'|'skirt', color, shade, belt: <colour>, pattern (skirts) },
   shoes:  { type: 'boots'|'sneakers'|'sandals'|'flats'|'formal', color },
-  hat: 'peci'|'explorer'|'sunhat'|'cap' (optional), capColor,
+  hat: 'peci'|'explorer'|'sunhat'|'cap'|'ghutra' (optional), capColor,
   extras: ['backpack','tie','scarf','necklace'], tie: <colour>, scarf: <colour>
 }
 ```

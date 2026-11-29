@@ -55,7 +55,7 @@ const CHARACTERS = {
  * top:   {color, shade, sleeve:'short'|'rolled'|'long'|'none', neck:'collar'|'tee'|'vneck'|'round', buttons, pocket, pattern, coat:len}
  * bottom:{type:'pants'|'shorts'|'skirt', color, shade, belt}
  * shoes: {type:'boots'|'sneakers'|'sandals'|'flats'|'formal', color}
- * hat:   'peci'|'explorer'|'cap'|'sunhat'|null ; extras: ['backpack','tie','scarf','necklace']
+ * hat:   'peci'|'explorer'|'cap'|'sunhat'|'ghutra'|null ; top.robe: ankle-length coat with no front opening ; extras: ['backpack','tie','scarf','necklace']
  */
 const OUTFITS = {
   // Jake
@@ -67,6 +67,8 @@ const OUTFITS = {
     bottom: { type: 'pants', color: '#26304A', shade: '#1B2338', belt: '#1A1A1A' }, shoes: { type: 'formal', color: '#2A1B12' }, extras: ['tie'], tie: '#B23A3A' },
   jake_rain: { label: 'Raincoat', top: { color: '#F2C230', shade: '#D6A51C', sleeve: 'long', neck: 'collar', buttons: true, coat: 70 },
     bottom: { type: 'pants', color: '#33476B', shade: '#263752' }, shoes: { type: 'boots', color: '#2F5E3A' } },
+  jake_thobe: { label: 'Thobe + shemagh', top: { color: '#FAFAF6', shade: '#DEDCD3', sleeve: 'long', neck: 'collar', buttons: true, coat: 168, robe: true },
+    bottom: { type: 'pants', color: '#FAFAF6', shade: '#DEDCD3' }, shoes: { type: 'sandals', color: '#7A4E2A' }, hat: 'ghutra' },
   // Emma
   emma_casual: { label: 'Casual', top: { color: '#E9806B', shade: '#CF6753', sleeve: 'short', neck: 'vneck' },
     bottom: { type: 'pants', color: '#5C7FB0', shade: '#46679A' }, shoes: { type: 'sneakers', color: '#FFFFFF' }, extras: ['necklace'] },
@@ -115,6 +117,11 @@ function defs() {
     <g fill="#FFFFFF" opacity=".9"><circle cx="8" cy="8" r="3"/><circle cx="12" cy="8" r="3"/><circle cx="10" cy="4.5" r="3"/><circle cx="10" cy="11.5" r="3"/></g>
     <circle cx="10" cy="8" r="2" fill="#F2C230"/>
     <g fill="#F7B6C2"><circle cx="25" cy="24" r="2.6"/><circle cx="29" cy="24" r="2.6"/><circle cx="27" cy="21" r="2.6"/><circle cx="27" cy="27" r="2.6"/></g>
+  </pattern>
+  <pattern id="pat-shemagh" patternUnits="userSpaceOnUse" width="16" height="16" patternTransform="rotate(45)">
+    <rect width="16" height="16" fill="#FBF8F2"/>
+    <rect x="0" y="0" width="8" height="8" fill="#C8323A"/><rect x="8" y="8" width="8" height="8" fill="#C8323A"/>
+    <rect x="2.5" y="2.5" width="3" height="3" fill="#FBF8F2"/><rect x="10.5" y="10.5" width="3" height="3" fill="#FBF8F2"/>
   </pattern>`;
 }
 
@@ -466,11 +473,13 @@ function hat(C, O, view) {
     if (H === 'peci') return `<path d="M-52,-62 L-48,-104 Q0,-112 48,-104 L52,-62 Q0,-70 -52,-62 Z" fill="#1A1A1E" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-46,-96 Q0,-103 46,-96" stroke="#3a3a42" stroke-width="3" fill="none"/>`;
     if (H === 'explorer') return `<ellipse cx="0" cy="-66" rx="104" ry="20" fill="#C9AE74" stroke="${OUT}" stroke-width="5"/><path d="M-58,-68 Q-56,-118 0,-122 Q56,-118 58,-68 Z" fill="#D8BE84" stroke="${OUT}" stroke-width="5"/><path d="M-56,-80 Q0,-90 56,-80" stroke="#6E4528" stroke-width="9" fill="none"/>`;
     if (H === 'sunhat') return `<ellipse cx="0" cy="-60" rx="118" ry="24" fill="#F0DDA8" stroke="${OUT}" stroke-width="5"/><path d="M-56,-62 Q-52,-112 0,-114 Q52,-112 56,-62 Z" fill="#F4E3B4" stroke="${OUT}" stroke-width="5"/><path d="M-54,-74 Q0,-84 54,-74" stroke="#2E9C94" stroke-width="9" fill="none"/>`;
+    if (H === 'ghutra') return `<path d="M-66,-48 C-76,-102 -40,-126 0,-126 C40,-126 76,-102 66,-48 C80,-8 90,54 98,124 L58,132 C62,82 70,30 64,-10 C60,-38 40,-56 0,-58 C-40,-56 -60,-38 -64,-10 C-70,30 -62,82 -58,132 L-98,124 C-90,54 -80,-8 -66,-48 Z" fill="url(#pat-shemagh)" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M0,-58 C-40,-56 -60,-38 -64,-10 M0,-58 C40,-56 60,-38 64,-10" fill="none" stroke="#FBF8F2" stroke-width="5" opacity=".9"/><ellipse cx="0" cy="-84" rx="66" ry="14" fill="none" stroke="#151515" stroke-width="10"/><ellipse cx="0" cy="-98" rx="60" ry="12" fill="none" stroke="#151515" stroke-width="9"/><path d="M-56,-90 Q0,-104 56,-90" stroke="#3a3a3a" stroke-width="2.5" fill="none"/>`;
     if (H === 'cap') return `<path d="M-64,-44 Q-64,-104 0,-106 Q64,-104 64,-44 Q0,-56 -64,-44 Z" fill="${O.capColor || '#C0392B'}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-50,-46 Q0,-30 50,-46 L56,-34 Q0,-14 -56,-34 Z" fill="${O.capColor || '#C0392B'}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="0" cy="-104" r="5" fill="${OUT}"/>`;
   } else {
     if (H === 'peci') return `<path d="M-46,-64 L-42,-104 Q6,-112 50,-102 L52,-60 Q0,-70 -46,-64 Z" fill="#1A1A1E" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
     if (H === 'explorer') return `<path d="M-100,-62 Q0,-82 108,-60 Q0,-48 -100,-62 Z" fill="#C9AE74" stroke="${OUT}" stroke-width="5"/><path d="M-54,-68 Q-50,-118 2,-122 Q56,-118 60,-66 Z" fill="#D8BE84" stroke="${OUT}" stroke-width="5"/><path d="M-52,-80 Q0,-90 58,-78" stroke="#6E4528" stroke-width="9" fill="none"/>`;
     if (H === 'sunhat') return `<path d="M-114,-56 Q0,-82 120,-54 Q0,-40 -114,-56 Z" fill="#F0DDA8" stroke="${OUT}" stroke-width="5"/><path d="M-52,-62 Q-48,-112 4,-114 Q54,-110 58,-60 Z" fill="#F4E3B4" stroke="${OUT}" stroke-width="5"/><path d="M-50,-74 Q0,-84 56,-72" stroke="#2E9C94" stroke-width="9" fill="none"/>`;
+    if (H === 'ghutra') return `<path d="M54,-56 C74,-116 0,-142 -52,-108 C-80,-80 -90,-20 -96,40 C-100,80 -104,110 -106,134 L-52,138 C-48,96 -40,40 -30,-4 C-20,-34 10,-52 54,-56 Z" fill="url(#pat-shemagh)" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-4 C-20,-34 10,-52 54,-56" fill="none" stroke="#FBF8F2" stroke-width="5" opacity=".9"/><path d="M-64,-92 Q-6,-110 58,-84" stroke="#151515" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-52,-106 Q0,-122 54,-100" stroke="#151515" stroke-width="9" fill="none" stroke-linecap="round"/>`;
     if (H === 'cap') return `<path d="M-62,-40 Q-62,-104 0,-106 Q56,-104 60,-44 Z" fill="${O.capColor || '#C0392B'}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M40,-48 Q90,-50 108,-36 Q80,-28 40,-34 Z" fill="${O.capColor || '#C0392B'}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/>`;
   }
   return '';
@@ -590,7 +599,9 @@ function torsoFront(C, O, J, P) {
     g += `<path d="M0,-6 L0,20" stroke="${O.bottom.shade}" stroke-width="3"/>`;
     if (O.bottom.belt) g += `<rect x="${f(-sw * wa - 2)}" y="-20" width="${f(2 * sw * wa + 4)}" height="15" rx="4" fill="${O.bottom.belt}" stroke="${OUT}" stroke-width="4"/><rect x="-9" y="-22" width="18" height="18" rx="3" fill="none" stroke="#E2C27A" stroke-width="4"/>`;
   }
-  if (O.top.coat) g += `<path d="M${f(-sw * wa - 6)},-20 L${f(sw * wa + 6)},-20 L${f(sw * wa + 16)},${O.top.coat} L${f(-sw * wa - 16)},${O.top.coat} Z" fill="${tf}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M0,-20 L0,${O.top.coat}" stroke="${OUT}" stroke-width="3"/>`;
+  if (O.top.robe) { const a = sw * wa, c = O.top.coat;
+    g += `<path d="M${f(-a)},-44 L${f(a)},-44 L${f(a + 16)},${c} L${f(-a - 16)},${c} Z" fill="${tf}"/><path d="M${f(a)},-44 L${f(a + 16)},${c} L${f(-a - 16)},${c} L${f(-a)},-44" fill="none" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`; }
+  else if (O.top.coat) g += `<path d="M${f(-sw * wa - 6)},-20 L${f(sw * wa + 6)},-20 L${f(sw * wa + 16)},${O.top.coat} L${f(-sw * wa - 16)},${O.top.coat} Z" fill="${tf}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>${O.top.robe ? '' : `<path d="M0,-20 L0,${O.top.coat}" stroke="${OUT}" stroke-width="3"/>`}`;
   return `<g transform="translate(0,${f(-(br - 1) * 150)}) rotate(${f(P.spine || 0)})">${g}</g>`;
 }
 
