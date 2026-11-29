@@ -10,6 +10,7 @@ from scipy.io import wavfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 SK = os.path.join(HERE, '..', '..', 'plugins', 'lifetoondaily-crew', 'skills', 'jake-and-crew', 'scripts')
 TEMPO, SR, FPS = 1.15, 48000, 30
+CLEAR = {'kwame': -17.0}   # per-speaker loudness fix (Kwame's takes came out ~8 dB quieter)
 
 # id, speaker, scene, gap before (s), caption keywords [(word index, text)], text
 LINES = [
@@ -44,7 +45,22 @@ def proc(name):
     subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', os.path.join(HERE, 'voice', name + '.mp3'), '-af',
                     'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse,'
                     f'atempo={TEMPO}', '-ar', str(SR), '-ac', '1', out], check=True)
+    if name.split('_')[1] in CLEAR: clarify(out, CLEAR[name.split('_')[1]])
     sr, x = wavfile.read(out); return x.astype(np.float32) / 32768.0
+
+def lufs(path):
+    r = subprocess.run(['ffmpeg', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    return float(r.split('Integrated loudness:')[1].split('I:')[1].split('LUFS')[0])
+
+def clarify(path, target):
+    """Speaker-specific fix: clean up rumble, lift presence, even out the level, then set loudness to target LUFS."""
+    tmp = path + '.tmp.wav'
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', path, '-af',
+                    'highpass=f=85,equalizer=f=250:t=q:w=1.2:g=-2,equalizer=f=3200:t=q:w=1.0:g=4,equalizer=f=6500:t=q:w=1.2:g=2,'
+                    'acompressor=threshold=0.08:ratio=3:attack=8:release=120:makeup=1', tmp], check=True)
+    gain = target - lufs(tmp)
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', tmp, '-af', f'volume={gain:.2f}dB,alimiter=limit=0.95:level=false', path], check=True)
+    os.remove(tmp)
 
 t = 0.0; lines = []; clips = []
 for (name, who, scene, gap, caps, text) in LINES:
