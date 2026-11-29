@@ -34,6 +34,11 @@
  },
  "fights": [
   {
+   "whyf": [
+    "budget_usd",
+    "aircraft"
+   ],
+   "butf": "submarines",
    "champ": "PRK",
    "chal": "SAU",
    "winner": "SAU",
@@ -44,7 +49,7 @@
    "wpi": 0.4473,
    "lpi": 0.5933,
    "why": [
-    "Bigger defence budget: $64.0B vs $4.8B",
+    "Bigger budget: $64.0B vs $4.8B",
     "More aircraft: 917 vs 837"
    ],
    "but": [
@@ -52,6 +57,12 @@
    ]
   },
   {
+   "whyf": [
+    "submarines",
+    "naval",
+    "tanks"
+   ],
+   "butf": "budget_usd",
    "champ": "SAU",
    "chal": "ISR",
    "winner": "ISR",
@@ -71,6 +82,12 @@
    ]
   },
   {
+   "whyf": [
+    "submarines",
+    "active",
+    "naval"
+   ],
+   "butf": null,
    "champ": "ISR",
    "chal": "KOR",
    "winner": "KOR",
@@ -90,6 +107,12 @@
    ]
   },
   {
+   "whyf": [
+    "aircraft",
+    "budget_usd",
+    "fighters"
+   ],
+   "butf": "tanks",
    "champ": "KOR",
    "chal": "VNM",
    "winner": "KOR",
@@ -101,7 +124,7 @@
    "lpi": 0.4066,
    "why": [
     "More aircraft: 1,540 vs 265",
-    "Bigger defence budget: $44.8B vs $10.2B",
+    "Bigger budget: $44.8B vs $10.2B",
     "More fighter jets: 242 vs 61"
    ],
    "but": [
@@ -109,6 +132,12 @@
    ]
   },
   {
+   "whyf": [
+    "submarines",
+    "aircraft",
+    "fighters"
+   ],
+   "butf": "tanks",
    "champ": "KOR",
    "chal": "TUR",
    "winner": "KOR",
@@ -128,6 +157,12 @@
    ]
   },
   {
+   "whyf": [
+    "submarines",
+    "budget_usd",
+    "fighters"
+   ],
+   "butf": "naval",
    "champ": "KOR",
    "chal": "THA",
    "winner": "KOR",
@@ -139,7 +174,7 @@
    "lpi": 0.4458,
    "why": [
     "More submarines: 22 vs 0",
-    "Bigger defence budget: $44.8B vs $6.0B",
+    "Bigger budget: $44.8B vs $6.0B",
     "More fighter jets: 242 vs 73"
    ],
    "but": [
@@ -147,6 +182,12 @@
    ]
   },
   {
+   "whyf": [
+    "fighters",
+    "tanks",
+    "submarines"
+   ],
+   "butf": "naval",
    "champ": "KOR",
    "chal": "IDN",
    "winner": "KOR",
@@ -166,6 +207,12 @@
    ]
   },
   {
+   "whyf": [
+    "tanks",
+    "active",
+    "naval"
+   ],
+   "butf": "budget_usd",
    "champ": "KOR",
    "chal": "JPN",
    "winner": "KOR",
@@ -185,6 +232,12 @@
    ]
   },
   {
+   "whyf": [
+    "budget_usd",
+    "submarines",
+    "naval"
+   ],
+   "butf": "active",
    "champ": "KOR",
    "chal": "PAK",
    "winner": "KOR",
@@ -195,7 +248,7 @@
    "wpi": 0.1642,
    "lpi": 0.2626,
    "why": [
-    "Bigger defence budget: $44.8B vs $9.1B",
+    "Bigger budget: $44.8B vs $9.1B",
     "More submarines: 22 vs 8",
     "More naval vessels: 215 vs 120"
    ],
@@ -204,6 +257,12 @@
    ]
   },
   {
+   "whyf": [
+    "active",
+    "budget_usd",
+    "tanks"
+   ],
+   "butf": "submarines",
    "champ": "KOR",
    "chal": "IND",
    "winner": "IND",
@@ -215,7 +274,7 @@
    "lpi": 0.1642,
    "why": [
     "More active troops: 1,431,000 vs 450,000",
-    "Bigger defence budget: $109B vs $44.8B",
+    "Bigger budget: $109B vs $44.8B",
     "More tanks: 3,913 vs 1,831"
    ],
    "but": [
@@ -223,6 +282,12 @@
    ]
   },
   {
+   "whyf": [
+    "budget_usd",
+    "aircraft",
+    "naval"
+   ],
+   "butf": "submarines",
    "champ": "IND",
    "chal": "IRN",
    "winner": "IND",
@@ -233,7 +298,7 @@
    "wpi": 0.1346,
    "lpi": 0.3199,
    "why": [
-    "Bigger defence budget: $109B vs $9.2B",
+    "Bigger budget: $109B vs $9.2B",
     "More aircraft: 2,183 vs 551",
     "More naval vessels: 343 vs 109"
    ],
@@ -242,6 +307,12 @@
    ]
   },
   {
+   "whyf": [
+    "active",
+    "submarines",
+    "naval"
+   ],
+   "butf": null,
    "champ": "IND",
    "chal": "TWN",
    "winner": "IND",
@@ -261,6 +332,12 @@
    ]
   },
   {
+   "whyf": [
+    "submarines",
+    "fighters",
+    "budget_usd"
+   ],
+   "butf": null,
    "champ": "IND",
    "chal": "CHN",
    "winner": "CHN",
@@ -273,7 +350,7 @@
    "why": [
     "More submarines: 61 vs 18",
     "More fighter jets: 1,443 vs 476",
-    "Bigger defence budget: $303B vs $109B"
+    "Bigger budget: $303B vs $109B"
    ],
    "but": [
     "India trails on every key stat"

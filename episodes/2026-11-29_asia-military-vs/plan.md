@@ -29,7 +29,9 @@ North Korea, Saudi Arabia, Israel, South Korea, Vietnam, Türkiye, Thailand, Ind
 2. **Stat duel** (3.5 s): both flags waving side by side, 7 stat bars grow, the bigger side lights gold.
 3. **Why card** (4.5 s): the winner's flag waves full-screen behind a card: rank, PowerIndex, 3 ✅ reasons, 1 ⚠️ "but…", CLEAR/CLOSE WIN.
 - **Commentary desk** (bottom): Jake, Emma, Kwame and Budi with headsets; whoever talks lights up, with a speech bubble.
-- Intro: line-up of 14 flags; ending: champion card + "Who should fight next? 👇".
+- **Stat avatars:** every stat has its own drawn avatar: soldier (troops), plane (aircraft), fighter jet, tank, warship (naval vessels), submarine, money bag (budget). Used in the stat duel and on every ✅/⚠️ line of the why-cards.
+- Intro: line-up of 14 flags.
+- **Ending: 🏛️ HALL OF FAME:** Asia's 5 strongest militaries (GFP 2026: China, India, South Korea, Japan, Türkiye), each with flag, GFP rank, wins in this tournament and its stand-out stat with avatar; the #1 card is gold. Then "Who should fight next? 👇".
 
 ## Length & voices
 - ≈2:20 (13 fights × ~10 s + intro/outro). YouTube Shorts allows up to 3:00.

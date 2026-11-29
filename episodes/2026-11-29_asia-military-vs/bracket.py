@@ -19,10 +19,11 @@ for ch in order[1:]:
     W, L = D[w], D[l]
     adv = sorted([(W[f] / max(1, L[f]), f, lab) for f, lab in FIELDS if W[f] and L[f] is not None and W[f] > L[f]], reverse=True)[:3]
     counter = sorted([(L[f] / max(1, W[f]), f, lab) for f, lab in FIELDS if L[f] and W[f] is not None and L[f] > W[f]], reverse=True)[:1]
-    why = [(f'Bigger {lab}' if f == 'budget_usd' else f'More {lab}') + f': {fmt(f, W[f])} vs {fmt(f, L[f])}' for _, f, lab in adv]
+    why = [(f'Bigger budget' if f == 'budget_usd' else f'More {lab}') + f': {fmt(f, W[f])} vs {fmt(f, L[f])}' for _, f, lab in adv]
     but = [f'{NAME[l]} has ' + ('a bigger ' if f == 'budget_usd' else 'more ') + f'{lab} ({fmt(f, L[f])} vs {fmt(f, W[f])})' for _, f, lab in counter] or [f'{NAME[l]} trails on every key stat']
     gap = L['rank'] - W['rank']
-    fights.append({'champ': champ, 'chal': ch, 'winner': w, 'loser': l, 'margin': 'CLEAR WIN' if gap >= 8 else 'CLOSE WIN',
+    whyf = [f for _, f, _ in adv]; butf = counter[0][1] if counter else None
+    fights.append({'whyf': whyf, 'butf': butf, 'champ': champ, 'chal': ch, 'winner': w, 'loser': l, 'margin': 'CLEAR WIN' if gap >= 8 else 'CLOSE WIN',
                    'wrank': W['rank'], 'lrank': L['rank'], 'wpi': W['pwrindx'], 'lpi': L['pwrindx'], 'why': why, 'but': but})
     print(f"{NAME[champ]:12s} vs {NAME[ch]:12s} -> {NAME[w]:12s} ({fights[-1]['margin']}, #{W['rank']} vs #{L['rank']}) | {'; '.join(why)} | but {'; '.join(but)}")
     champ = w

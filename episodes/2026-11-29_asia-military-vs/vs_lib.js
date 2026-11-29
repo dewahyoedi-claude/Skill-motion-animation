@@ -59,10 +59,10 @@
     const rows = [['active', 'Active troops'], ['aircraft', 'Aircraft'], ['fighters', 'Fighter jets'], ['tanks', 'Tanks'], ['naval', 'Naval vessels'], ['submarines', 'Submarines'], ['budget_usd', 'Defence budget']];
     rows.forEach(([f, lab], i) => {
       const y = 340 + i * 150, va = A[f] || 0, vb = Bs[f] || 0, mx = Math.max(va, vb, 1), k = Math.min(1, Math.max(0, p * 7 - i));
-      const wa = 300 * va / mx * k, wb = 300 * vb / mx * k;
-      g += T(540, y, 34, lab, '#CFD8F0', 'stroke-width="0"');
-      g += `<rect x="${f1(520 - wa)}" y="${y + 20}" width="${f1(wa)}" height="44" rx="12" fill="${va >= vb ? '#FFD93D' : '#8892B0'}"/><rect x="560" y="${y + 20}" width="${f1(wb)}" height="44" rx="12" fill="${vb >= va ? '#FFD93D' : '#8892B0'}"/>`;
-      g += T(500 - wa, y + 56, 30, fmt(f, va), '#fff', 'text-anchor="end"').replace('text-anchor="middle" ', '') + T(580 + wb, y + 56, 30, fmt(f, vb), '#fff').replace('text-anchor="middle"', 'text-anchor="start"');
+      const wa = 270 * va / mx * k, wb = 270 * vb / mx * k;
+      g += window.ICON[f](540, y + 42, 74) + T(540, y - 4, 30, lab, '#CFD8F0', 'stroke-width="0"');
+      g += `<rect x="${f1(495 - wa)}" y="${y + 20}" width="${f1(wa)}" height="44" rx="12" fill="${va >= vb ? '#FFD93D' : '#8892B0'}"/><rect x="585" y="${y + 20}" width="${f1(wb)}" height="44" rx="12" fill="${vb >= va ? '#FFD93D' : '#8892B0'}"/>`;
+      g += T(480 - wa, y + 56, 30, fmt(f, va), '#fff', 'text-anchor="end"').replace('text-anchor="middle" ', '') + T(600 + wb, y + 56, 30, fmt(f, vb), '#fff').replace('text-anchor="middle"', 'text-anchor="start"');
     });
     g += T(540, 1430, 34, `PowerIndex (lower = stronger): ${A.pwrindx.toFixed(4)} vs ${Bs.pwrindx.toFixed(4)}`, '#fff', 'stroke-width="0"');
     return g;
@@ -79,8 +79,8 @@
     g += `<g transform="translate(860,315) rotate(8)"><rect x="-120" y="-40" width="240" height="80" rx="18" fill="#FFD93D" stroke="${O}" stroke-width="5"/>${T(0, 14, 34, F.margin, O, 'stroke-width="0"')}</g>`;
     g += `<text x="110" y="470" font-family="'Baloo 2', cursive" font-size="42" fill="${O}">🏅 Rank #${F.wrank} vs #${F.lrank} (${NM(l)})</text>`;
     g += `<text x="110" y="525" font-family="'Patrick Hand', cursive" font-size="36" fill="#555">PowerIndex ${F.wpi.toFixed(4)} vs ${F.lpi.toFixed(4)} (lower = stronger)</text>`;
-    F.why.forEach((line, i) => { const y = 620 + i * 130; g += `<rect x="100" y="${y - 52}" width="880" height="104" rx="24" fill="#E7F8EA" stroke="#2E9C5A" stroke-width="4"/><text x="130" y="${y + 14}" font-family="'Baloo 2', cursive" font-size="40" fill="#1E6A3A">✅ ${line}</text>`; });
-    F.but.forEach((line, i) => { const y = 1030; g += `<rect x="100" y="${y - 52}" width="880" height="104" rx="24" fill="#FFF0E0" stroke="#E08A2A" stroke-width="4"/><text x="130" y="${y + 12}" font-family="'Baloo 2', cursive" font-size="${line.length > 50 ? 27 : line.length > 40 ? 31 : 36}" fill="#8A4A10">⚠️ But ${line}</text>`; });
+    F.why.forEach((line, i) => { const y = 620 + i * 130; g += `<rect x="100" y="${y - 52}" width="880" height="104" rx="24" fill="#E7F8EA" stroke="#2E9C5A" stroke-width="4"/>${window.ICON[F.whyf[i]](160, y, 84)}<text x="220" y="${y + 14}" font-family="'Baloo 2', cursive" font-size="${line.length > 34 ? 36 : 40}" fill="#1E6A3A">${line}</text>`; });
+    F.but.forEach((line, i) => { const y = 1030; g += `<rect x="100" y="${y - 52}" width="880" height="104" rx="24" fill="#FFF0E0" stroke="#E08A2A" stroke-width="4"/>${F.butf ? window.ICON[F.butf](160, y, 84) : ''}<text x="${F.butf ? 220 : 130}" y="${y + 12}" font-family="'Baloo 2', cursive" font-size="${line.length > 50 ? 26 : line.length > 40 ? 30 : 34}" fill="#8A4A10">But ${line}</text>`; });
     g += `<text x="540" y="1180" text-anchor="middle" font-family="'Patrick Hand', cursive" font-size="30" fill="#666">Global Firepower 2026 ranking · stats on paper only</text>`;
     g += `<text x="540" y="1225" text-anchor="middle" font-family="'Patrick Hand', cursive" font-size="30" fill="#666">(nuclear weapons are not counted)</text>`;
     return g + '</g>';
@@ -97,6 +97,26 @@
       g += `<path d="M${hx - 62},${hy + 20} Q${hx},${hy - 70} ${hx + 62},${hy + 20}" fill="none" stroke="#222" stroke-width="10"/><rect x="${hx - 76}" y="${hy + 8}" width="22" height="40" rx="8" fill="#333"/><rect x="${hx + 54}" y="${hy + 8}" width="22" height="40" rx="8" fill="#333"/><path d="M${hx - 66},${hy + 44} q10,40 46,46" fill="none" stroke="#333" stroke-width="5"/><circle cx="${hx - 18}" cy="${hy + 90}" r="7" fill="#333"/>`;
     });
     g += `<rect x="0" y="1800" width="1080" height="120" fill="#1F2A55" stroke="${O}" stroke-width="4"/><text x="540" y="1872" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="40" fill="#FFD93D">🎙️ JAKE &amp; FRIENDS · ASIA MILITARY VS</text>`;
+    return g;
+  };
+  /* hall of fame: Asia's top 5 by GFP 2026, with tournament wins and stand-out stat */
+  window.hallOfFame = function (t, p = 1) {
+    const S = B().stats, F = B().fights, wins = {};
+    F.forEach(f => wins[f.winner] = (wins[f.winner] || 0) + 1);
+    const top = Object.keys(S).sort((a, b) => S[a].rank - S[b].rank).slice(0, 5);
+    const LAB = { active: 'active troops', aircraft: 'aircraft', fighters: 'fighter jets', tanks: 'tanks', naval: 'naval vessels', submarines: 'submarines', budget_usd: 'defence budget' };
+    let g = window.bigFlag(top[0], -80, -60, 1240, 2040, t) + `<rect width="1080" height="1920" fill="#000" opacity=".6"/>`;
+    g += `<g transform="translate(540,150)">${T(0, 0, 50, '🏛️ HALL OF FAME', '#FFD93D')}${T(0, 70, 40, "Asia's 5 strongest militaries (GFP 2026)", '#fff')}</g>`;
+    top.forEach((c, i) => {
+      const k = Math.min(1, Math.max(0, p * 6 - i * .8)), y = 250 + i * 228, x = 60 + (1 - k) * 1100;
+      // stand-out stat: the field where this country ranks best among the 14
+      let best = null, bestR = 99;
+      Object.keys(LAB).forEach(fl => { const r = Object.keys(S).filter(o => (S[o][fl] || 0) > (S[c][fl] || 0)).length + 1; if (r < bestR) { bestR = r; best = fl; } });
+      g += `<g transform="translate(${f1(x)},${y})"><rect width="960" height="208" rx="34" fill="${i === 0 ? 'url(#gold)' : '#FFF8EA'}" stroke="${O}" stroke-width="6"/>`;
+      g += `<text x="40" y="132" font-family="'Baloo 2', cursive" font-size="96" fill="${O}">${i + 1}</text><use href="#f_${c}" x="120" y="40" width="180" height="120"/><rect x="120" y="40" width="180" height="120" fill="none" stroke="${O}" stroke-width="4"/>`;
+      g += `<text x="330" y="88" font-family="'Baloo 2', cursive" font-size="54" fill="${O}">${NM(c)}</text><text x="330" y="138" font-family="'Baloo 2', cursive" font-size="32" fill="#555">GFP #${S[c].rank} · ${wins[c] || 0} win${wins[c] === 1 ? '' : 's'} here</text>`;
+      g += `${window.ICON[best](360, 180, 46)}<text x="395" y="192" font-family="'Baloo 2', cursive" font-size="30" fill="#1E6A3A">#${bestR} in Asia: ${fmt(best, S[c][best])} ${LAB[best]}</text></g>`;
+    });
     return g;
   };
   window.bubble = function (who, txt) {
