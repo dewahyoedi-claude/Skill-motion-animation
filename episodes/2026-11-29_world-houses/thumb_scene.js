@@ -8,28 +8,29 @@ function bgStreet() { window.BG_ONLY = true; const g = worldStreet(); window.BG_
 function burst(cx, cy, r, c) { let p = ''; for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, rr = i % 2 ? r * 0.72 : r; p += `${i ? 'L' : 'M'}${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr).toFixed(1)}`; } return `<path d="${p}Z" fill="${c}" stroke="${OUT}" stroke-width="6"/>`; }
 const pin = (x, y, txt, c) => `<g transform="translate(${x},${y})"><rect x="${-txt.length * 11 - 18}" y="-30" width="${txt.length * 22 + 36}" height="48" rx="14" fill="${c}" stroke="${OUT}" stroke-width="5"/><text x="0" y="5" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="30" fill="#fff" stroke="${OUT}" stroke-width="5" paint-order="stroke">${txt}</text></g>`;
 
+function bgSanto() { window.BG_ONLY = true; const g = santorini(); window.BG_ONLY = false; return g; }
+const badge = (x, y, r, l1, l2) => `<g transform="translate(${x},${y}) rotate(-10)"><circle r="${r}" fill="#FF4D3A" stroke="${OUT}" stroke-width="7"/>${TX(0, -r * 0.08, r * 0.5, l1, '#FFFFFF')}${TX(0, r * 0.42, r * 0.3, l2, '#FFD93D')}</g>`;
 window.frame = function () {
   const wide = window.innerWidth > window.innerHeight;
   let g = '';
   if (wide) {
-    g += `<g transform="translate(-8,-812) scale(1.2)">${bgStreet()}</g>`;
+    g += `<g transform="translate(-8,-600) scale(1.2)">${bgSanto()}</g>`;
     g += `<rect width="1280" height="720" fill="url(#vig)"/>`;
-    // country pins over the houses
-    g += pin(130, 470, 'GREECE', '#2F6FC0') + pin(340, 300, 'JAPAN', '#C23B3B') + pin(560, 420, 'MALI', '#E8A030') + pin(730, 280, 'NETHERLANDS', '#3E8C6A') + pin(1060, 420, 'INDONESIA', '#D8327A');
-    // Jake, big and amazed, pointing at the houses
-    g += burst(1080, 380, 230, '#FFD93D');
-    g += R.draw('jake', { x: 1080, y: 790, scale: 1.0, facing: 1, pose: M.cheer(0.25), expr: 'surprised', outfit: 'jake_explorer', t: 0 });
-    g += TX(470, 120, 104, 'WHY SO', '#FFFFFF') + TX(470, 232, 112, 'DIFFERENT?!', '#FFD93D');
+    g += burst(1070, 400, 240, '#FFD93D');
+    g += R.draw('jake', { x: 1070, y: 800, scale: 1.0, facing: 1, pose: M.cheer(0.25), expr: 'surprised', outfit: 'jake_casual', t: 0 });
+    g += TX(450, 130, 120, 'WHY SO', '#FFFFFF') + TX(450, 260, 140, 'WHITE?!', '#FFFFFF', 'fill-opacity="1"');
+    g += `<path d="M300,330 q-20,90 40,150" fill="none" stroke="#FF4D3A" stroke-width="14" stroke-linecap="round"/><path d="M318,468 l26,16 l-4,-30" fill="none" stroke="#FF4D3A" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += badge(130, 600, 95, '+6', 'MORE');
+    g += pin(640, 40 + 0, 'SANTORINI', '#2F6FC0').replace('translate(640,40)', 'translate(820,50)');
   } else {
-    g += bgStreet();
+    g += bgSanto();
     g += `<rect width="1080" height="1920" fill="url(#vig)"/>`;
-    g += burst(540, 1080, 420, '#FFD93D');
-    g += R.draw('emma', { x: 170, y: 1560, scale: .85, pose: M.cheer(0.2), expr: 'laugh', outfit: 'emma_casual', t: 0 })
-      + R.draw('kwame', { x: 935, y: 1560, scale: .85, pose: M.cheer(0.5), expr: 'laugh', outfit: 'kwame_casual', t: 0 })
-      + R.draw('budi', { x: 720, y: 1580, scale: .85, pose: M.waveFront(0.3), expr: 'happy', outfit: 'budi_casual', t: 0 })
-      + R.draw('jake', { x: 440, y: 1600, scale: 1.05, pose: M.cheer(0.25), expr: 'surprised', outfit: 'jake_explorer', t: 0 });
-    g += TX(540, 300, 120, 'WHY IS EVERY', '#FFFFFF') + TX(540, 440, 120, 'HOUSE SO', '#FFFFFF') + TX(540, 600, 150, 'DIFFERENT?!', '#FFD93D');
-    g += pin(200, 760, 'GREECE', '#2F6FC0') + pin(540, 720, 'JAPAN', '#C23B3B') + pin(880, 760, 'MALI', '#E8A030');
+    g += burst(560, 1180, 400, '#FFD93D');
+    g += R.draw('emma', { x: 820, y: 1640, scale: 1.0, facing: -1, pose: M.point(0.4), expr: 'happy', outfit: 'emma_dress', t: 0 })
+      + R.draw('jake', { x: 380, y: 1660, scale: 1.1, pose: M.cheer(0.25), expr: 'surprised', outfit: 'jake_casual', t: 0 });
+    g += TX(540, 260, 150, 'WHY SO', '#FFFFFF') + TX(540, 440, 180, 'WHITE?!', '#FFFFFF');
+    g += badge(890, 610, 110, '+6', 'MORE');
+    g += pin(260, 560, 'SANTORINI', '#2F6FC0');
   }
   document.getElementById('root').innerHTML = g;
 };
