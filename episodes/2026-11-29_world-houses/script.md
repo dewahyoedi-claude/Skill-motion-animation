@@ -1,5 +1,5 @@
 # Why Does Every House Look Different? (Jake & Friends World Tour)
-Length: ~2:00 · 9:16 · English · Cast: Jake (host), Emma, Kwame, Budi
+Length: ~2:15 · 9:16 · English · Cast: Jake (host), Emma, Kwame, Budi
 
 Each stop: a friend asks the viewer a question straight to camera (no quiz card), a short beat to think,
 then the answer in one or two punchy lines. Details the friends no longer say are shown as on-screen
@@ -23,7 +23,11 @@ labels and cut-away diagrams instead. Jake reacts and keeps the energy up.
 | 9b | 1:35–1:42 | KWAME | UNDERGROUND! Twenty-three degrees, all year. |
 | 10a | 1:42–1:48 | BUDI | My home, West Sumatra! What's the roof shaped like? |
 | 10b | 1:48–1:54 | BUDI | Buffalo horns! And the house belongs to the women. |
-| 11 | 1:54–2:00 | JAKE | So a house is a map of the weather, the land and the people. That's today's life toon! Which house should we visit next? |
+| 11 | 1:54–2:01 | JAKE | (softer) But not everyone has a house. In Los Angeles County, about seventy-three thousand people have no home. |
+| 12a | 2:01–2:05 | EMMA | Many sleep in tents on the sidewalk. They're our neighbours. |
+| 12b | 2:05–2:09 | KWAME | So let's help! Donate, volunteer at a shelter, or just say hello. |
+| 12c | 2:09–2:12 | BUDI | Need help in L.A.? Call two-one-one, any time. |
+| 13 | 2:12–2:17 | JAKE | Because everyone deserves a home. That's today's life toon! Which house should we visit next? |
 
 On-screen labels that replace cut lines:
 - Santorini: "Yposkafa = homes dug into volcanic rock" + lime/sun arrows diagram
@@ -32,3 +36,6 @@ On-screen labels that replace cut lines:
 - Mongolia: "Wooden lattice + thick felt · rebuilt in a few hours" (exploded-view diagram)
 - Coober Pedy: "Many homes started as old opal mines" · split view 45°C+ above / ~23°C below
 - Sumatra: "Owned by women, passed from mother to daughter" · legend tag on the buffalo story
+
+Los Angeles campaign end card (on screen, 2:09–2:17):
+"EVERYONE DESERVES A HOME 🏠" · "Need help in LA County? Call 2-1-1 (24/7)" · "See someone who needs help? Request outreach: LA-HOP at lahsa.org" · "Emergency: 911" · "Help: donate or volunteer with a local shelter or food bank"

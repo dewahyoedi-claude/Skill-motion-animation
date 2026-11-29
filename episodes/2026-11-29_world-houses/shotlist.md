@@ -1,4 +1,4 @@
-# Shot list (12 shots, 120 s), drawn with the code rig (`toonrig.js`)
+# Shot list (13 shots, ~135 s), drawn with the code rig (`toonrig.js`)
 
 Every background is a **dense, multi-layer parallax set** (5 layers: far sky/land, mid town, back street, main, foreground)
 with 30–80 drawn details per scene and ambient motion (people, animals, birds, laundry, smoke, snowfall, heat shimmer).
@@ -15,11 +15,13 @@ with 30–80 drawn details per scene and ambient motion (people, animals, birds,
 | 8 | 1:15–1:29 | Budi `budi_explorer` + Kwame | Budi and Kwame build a ger in fast motion (lattice, poles, felt) · determined→happy | Mongolian steppe: rolling hills, horses, sheep and goats, a family's carts, eagle in the sky, a second ger with chimney smoke; exploded-view ger diagram | Time-lapse wide hold with a slow arc | Wind/grass wipe |
 | 9 | 1:29–1:42 | Kwame `kwame_explorer` | wipes sweat, `climb` down a shaft · sweaty→relieved | Coober Pedy: red desert, mining heaps, blower trucks, "beware of shafts" sign, vent pipes; split view: 45°C+ above, ~23°C below in a carved sandstone living room with an opal glint | Vertical crane down through the ground | Push through a dugout door |
 | 10 | 1:42–1:54 | Budi `budi_casual` (everyday shirt) + all | Budi `waveFront` welcoming; Emma `point` at roof tips · happy | Minangkabau village: Rumah Gadang with carved, painted walls, curved gonjong roof, rice barns (rangkiang), sawah rice fields, volcano, coconut palms, a grandmother and granddaughter on the steps; legend tag on the buffalo story | Slow push-in on the roof | Sketch wipe back to World Street |
-| 11 | 1:54–2:00 | All four | `dance` / `waveFront` · laugh | World Street at sunset, all houses lit | Pull back to wide | End card "Which house next? 👇" |
+| 11 | 1:54–2:09 | All four · everyday outfits (`jake_casual`, `emma_casual`, `kwame_casual`, `budi_casual`) | Mood drops: crew walks slowly (`walk`), then kneels (`kneel`) to talk with people at eye level, hands over water bottles and hygiene kits beside an outreach volunteer · sad→determined | Los Angeles at dusk: palm trees, overpass, a row of tents and tarps on a sidewalk, shopping carts with belongings, a man reading, a woman with her dog, an outreach van, streetlights flickering on, downtown skyline (generic, no brand logos). People are drawn with dignity: ordinary faces, no mess or drug imagery, no jokes | Slow push-in, then low-angle eye-level hold | Warm fade to the campaign card |
+| 12 | 2:09–2:17 | All four | Front `waveFront` → `cheer`, holding the campaign card · determined→happy | Same street at night, string lights; campaign card: "EVERYONE DESERVES A HOME 🏠", "Need help in LA County? Call 2-1-1 (24/7)", "Request outreach: LA-HOP at lahsa.org", "Emergency: 911", "Donate or volunteer with a local shelter" | Pull back to wide | End card "Which house next? 👇" |
 
 Rules checked: no camera move repeats back-to-back; every character always moving (idle breathing minimum);
 faces, labels and captions stay out of the bottom 20% and the right edge.
 Clothing: everyday clothes only; no ceremonial dress. The Minangkabau scene shows everyday wear, not the bundo kanduang ceremonial headdress.
+Los Angeles: people experiencing homelessness are shown with dignity, as neighbours; never as a punchline, and no slapstick (no slipFall, boing or laugh) in this scene.
 
 ## Sound plan (`soundscape.py`, synthesized, 0 credits)
 Beds per stop: city (street), beach (Santorini), forest+wind (Japan), market (Djenné), city+water (Amsterdam), forest/wind (steppe),

@@ -1,10 +1,10 @@
 /* World Houses: preview stills of 4 key scenes (0 credits, code-drawn).
- * t in [0,1) World Street · [1,2) Santorini · [2,3) Djenné · [3,4) West Sumatra
+ * t in [0,1) World Street · [1,2) Santorini · [2,3) Djenné · [3,4) West Sumatra · [4,5) Los Angeles
  * node <rig>/scripts/render.js preview_scene.js --preview 0.5,1.5,2.5,3.5 --outdir preview
  */
 const R = window.ToonRig, M = R.MOVES;
 const W = 1080, H = 1920, FLOOR = 1500, OUT = '#2B2118';
-window.DURATION = 4;
+window.DURATION = 5;
 const f = n => Math.round(n * 10) / 10;
 const rnd = (i, k) => { const x = Math.sin(i * 127.1 + k * 311.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 const S = (w = 5) => `stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
@@ -15,6 +15,8 @@ window.EXTRA_DEFS = `
 <linearGradient id="skyHot" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B25C"/><stop offset=".6" stop-color="#FAD79A"/><stop offset="1" stop-color="#FCEBC7"/></linearGradient>
 <linearGradient id="skyGreen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD6F2"/><stop offset=".65" stop-color="#E3F4F2"/><stop offset="1" stop-color="#FFF6DE"/></linearGradient>
 <linearGradient id="skyDusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8FB8F0"/><stop offset=".6" stop-color="#FBD9B4"/><stop offset="1" stop-color="#FFE9C2"/></linearGradient>
+<linearGradient id="skyLA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3B3F7A"/><stop offset=".45" stop-color="#A35C8E"/><stop offset=".8" stop-color="#F29E6B"/><stop offset="1" stop-color="#FFD39A"/></linearGradient>
+<radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFE9A8" stop-opacity=".75"/><stop offset="1" stop-color="#FFE9A8" stop-opacity="0"/></radialGradient>
 <radialGradient id="vig" cx=".5" cy=".5" r=".75"><stop offset=".62" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#2A1606" stop-opacity=".38"/></radialGradient>
 <pattern id="ukir" width="36" height="36" patternUnits="userSpaceOnUse"><rect width="36" height="36" fill="#7A1F1A"/><path d="M0,18 Q9,4 18,18 T36,18" fill="none" stroke="#E8B53A" stroke-width="3"/><path d="M0,18 Q9,32 18,18 T36,18" fill="none" stroke="#1F1410" stroke-width="3"/><circle cx="18" cy="18" r="3.5" fill="#E8B53A"/></pattern>
 <pattern id="thatch" width="22" height="14" patternUnits="userSpaceOnUse"><rect width="22" height="14" fill="#4A3B30"/><path d="M2,14 L6,0 M10,14 L13,0 M18,14 L21,0" stroke="#2E241D" stroke-width="2.5"/></pattern>
@@ -234,9 +236,69 @@ function sumatra() {
   return g + placeTag('West Sumatra, Indonesia') + caption('Buffalo horns! 🐃', 900);
 }
 
+
+/* ============================== 5. LOS ANGELES (respectful ending + campaign) */
+function sitter(x, y, s, shirt, skin, pants, extra = '') {
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M-20,-10 h70 v-26 h-70 Z" fill="${pants}" ${S(4)}/><path d="M42,-10 v-46 h18 v46 Z" fill="${pants}" ${S(4)}/><path d="M-26,-30 L-18,-110 Q0,-120 18,-110 L24,-30 Z" fill="${shirt}" ${S(4)}/><circle cx="0" cy="-134" r="22" fill="${skin}" ${S(4)}/><path d="M-9,-136 h4 M6,-136 h4" ${S(3)}/><path d="M-6,-124 q6,4 12,0" fill="none" ${S(3)}/>${extra}</g>`;
+}
+function tent(x, y, w, h, c, flap) {
+  return `<path d="M${x - w / 2},${y} Q${x},${y - h * 1.35} ${x + w / 2},${y} Z" fill="${c}" ${S(5)}/><path d="M${x},${y - h} L${x - w * 0.12},${y} H${x + w * 0.12} Z" fill="${flap}" ${S(3)}/><path d="M${x - w / 2 + 10},${y - 10} Q${x},${y - h * 1.2} ${x + w / 2 - 10},${y - 10}" fill="none" stroke="#fff" stroke-width="3" opacity=".35"/>`;
+}
+function losAngeles() {
+  let g = `<rect width="${W}" height="${H}" fill="url(#skyLA)"/>`;
+  for (let i = 0; i < 30; i++) g += `<circle cx="${f(rnd(i, 7) * W)}" cy="${f(rnd(i, 8) * 380)}" r="${f(1.5 + rnd(i, 9) * 2.5)}" fill="#FFF6D8" opacity=".8"/>`;
+  g += `<circle cx="820" cy="700" r="120" fill="#FFC27A" opacity=".55"/>`;
+  // generic downtown skyline (no real logos)
+  for (let i = 0; i < 12; i++) { const x = 20 + i * 88, h = 220 + rnd(i, 3) * 360; g += `<rect x="${x}" y="${960 - h}" width="76" height="${h}" fill="#4B3F6B" stroke="#2E2650" stroke-width="3"/>`;
+    for (let r = 0; r < h / 40 - 1; r++) for (let k = 0; k < 3; k++) if (rnd(i * 13 + r, k) > 0.45) g += `<rect x="${x + 10 + k * 22}" y="${985 - h + r * 40}" width="12" height="16" fill="#FFE08A" opacity=".85"/>`; }
+  // hills + palms
+  g += `<path d="M0,930 Q300,840 600,910 T1080,890 L1080,1000 L0,1000 Z" fill="#5A4A6E" ${S(3)}/>`;
+  [[80, 960, 560], [210, 960, 470], [880, 960, 600], [1000, 960, 520]].forEach(([x, y, h]) => { g += `<path d="M${x},${y} L${x + 6},${y - h}" stroke="${OUT}" stroke-width="12"/><path d="M${x},${y} L${x + 6},${y - h}" stroke="#4A3B30" stroke-width="6"/>`;
+    for (let k = 0; k < 8; k++) { const a = k * 45; g += `<path d="M${x + 6},${y - h} q${f(Math.cos(a * Math.PI / 180) * 50)},${-20} ${f(Math.cos(a * Math.PI / 180) * 80)},${f(30 + Math.abs(Math.sin(a * Math.PI / 180)) * 30)}" fill="none" stroke="#2E3A2A" stroke-width="9" stroke-linecap="round"/>`; } });
+  // freeway overpass
+  g += `<rect x="0" y="1000" width="${W}" height="70" fill="#9A97A6" ${S(5)}/><rect x="0" y="986" width="${W}" height="16" fill="#B8B5C4" ${S(3)}/>`;
+  for (let i = 0; i < 12; i++) g += `<rect x="${i * 92 + 4}" y="972" width="10" height="16" fill="#8A8796"/>`;
+  [140, 540, 940].forEach(x => g += `<rect x="${x - 34}" y="1070" width="68" height="300" fill="#8C8998" ${S(4)}/><path d="M${x - 20},1100 v240" stroke="#7A7786" stroke-width="5"/>`);
+  g += `<rect x="0" y="1070" width="${W}" height="300" fill="#2E2650" opacity=".25"/>`;
+  // wall murals (abstract colour shapes) + streetlights
+  g += `<path d="M300,1140 q60,-50 120,0 t120,0" fill="none" stroke="#F2C230" stroke-width="12" opacity=".7"/><circle cx="740" cy="1180" r="40" fill="#4FB0E8" opacity=".55"/><path d="M640,1250 l60,-60 l60,60 Z" fill="#E86A3A" opacity=".55"/>`;
+  [[30, 1380], [1040, 1380]].forEach(([x, y]) => g += `<path d="M${x},${y} V820 q0,-30 40,-30 h${x > 500 ? -80 : 30}" fill="none" ${S(10)}/><circle cx="${x > 500 ? x - 82 : x + 70}" cy="800" r="90" fill="url(#glow)"/><rect x="${x > 500 ? x - 98 : x + 52}" y="790" width="36" height="16" rx="6" fill="#FFE9A8" ${S(3)}/>`);
+  // sidewalk
+  g += `<rect x="0" y="1370" width="${W}" height="${H - 1370}" fill="#B9B4A8" ${S(5)}/><rect x="0" y="1370" width="${W}" height="18" fill="#D7D2C6"/>`;
+  for (let i = 0; i < 10; i++) g += `<path d="M${i * 120},1388 L${i * 120 - 60},${H}" stroke="#A39E92" stroke-width="3"/>`;
+  // tents, tarp, cart, belongings: one shared ground line (y 1500) so people and crew sit at the same depth
+  const GY = 1500;
+  g += `<path d="M470,${GY} L520,${GY - 190} H800 L850,${GY} Z" fill="#5B7FB0" ${S(5)}/><path d="M520,${GY - 190} L470,${GY} M800,${GY - 190} L850,${GY}" ${S(4)}/>`;
+  g += tent(150, GY + 6, 330, 230, '#3E8C6A', '#2A6A4E') + tent(980, GY + 6, 300, 210, '#E8B53A', '#B88A20');
+  g += `<g transform="translate(330,${GY}) scale(1.3)"><path d="M-60,-90 h120 l-14,70 h-92 Z" fill="none" stroke="#6A6776" stroke-width="6"/><path d="M-60,-90 l-10,-24 h-20" fill="none" stroke="#6A6776" stroke-width="6"/><circle cx="-40" cy="-8" r="9" fill="#555" ${S(3)}/><circle cx="40" cy="-8" r="9" fill="#555" ${S(3)}/><rect x="-50" y="-120" width="44" height="36" fill="#8A5A30" ${S(3)}/><ellipse cx="22" cy="-100" rx="34" ry="22" fill="#4FB0E8" ${S(3)}/></g>`;
+  g += `<rect x="760" y="${GY - 50}" width="80" height="50" rx="8" fill="#6E4528" ${S(3)}/><rect x="250" y="${GY - 40}" width="60" height="40" fill="#E8DCC0" ${S(3)}/>`;
+  g += sitter(560, GY, 1.45, '#7A5A9E', '#8A5A3C', '#3B3F5A', `<rect x="-6" y="-104" width="44" height="32" fill="#F6F0E2" ${S(3)}/><path d="M16,-104 v32" ${S(2)}/>`); // man reading
+  g += sitter(700, GY, 1.4, '#C23B3B', '#F2C7A4', '#33476B') + `<g transform="translate(800,${GY}) scale(1.3)"><ellipse cx="0" cy="-26" rx="34" ry="18" fill="#C99A5A" ${S(3)}/><circle cx="34" cy="-44" r="14" fill="#C99A5A" ${S(3)}/><path d="M28,-56 l-6,-12 l12,6 Z" fill="#A07040" ${S(2)}/><circle cx="38" cy="-46" r="2" fill="${OUT}"/><path d="M-30,-30 q-16,-14 -6,-28" fill="none" ${S(4)}/><path d="M-20,-10 v10 M18,-10 v10" ${S(4)}/></g>`; // woman + dog
+  // outreach van (generic)
+  g += `<g transform="translate(-60,1390)"><rect x="0" y="-40" width="200" height="100" rx="18" fill="#F6F0E2" ${S(5)}/><rect x="120" y="-26" width="64" height="40" rx="6" fill="#8FC6E8" ${S(3)}/><rect x="10" y="12" width="104" height="26" fill="#2E9C94" ${S(3)}/><text x="62" y="32" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="20" fill="#fff">OUTREACH</text><circle cx="40" cy="62" r="18" fill="#333" ${S(4)}/><circle cx="160" cy="62" r="18" fill="#333" ${S(4)}/></g>`;
+  // foreground: chalk heart drawing, pebbles
+  g += ground(1560, 51, ['#A39E92', '#8C877C', '#7DBA55'], ['pebble', 'tile', 'pebble']) + `<path d="M700,1740 c-40,-40 -80,10 0,60 c80,-50 40,-100 0,-60" fill="none" stroke="#F25BA0" stroke-width="7" opacity=".8"/><text x="770" y="1786" font-family="Patrick Hand, cursive" font-size="48" fill="#F25BA0" opacity=".9">you matter</text>`;
+  // crew: Kwame and Emma kneel at eye level handing water + a hygiene kit; Jake and Budi stand at the edges
+  const bottle = (x, y) => `<rect x="${x - 10}" y="${y - 38}" width="20" height="38" rx="5" fill="#9FD3F5" ${S(3)}/><rect x="${x - 7}" y="${y - 46}" width="14" height="8" fill="#2F6FC0" ${S(2)}/>`;
+  const ko = { x: 420, y: 1580, scale: .72, facing: 1, pose: M.kneel(0.2), outfit: 'kwame_casual', groundAll: true };
+  g += R.draw('kwame', Object.assign({ expr: 'happy', t: .3 }, ko));
+  const [wx, wy] = R.where('kwame', ko, 'wrist_f'); g += bottle(wx + 8, wy + 8);
+  const eo = { x: 960, y: 1600, scale: .68, facing: -1, pose: M.kneel(0.25), outfit: 'emma_casual', groundAll: true };
+  g += R.draw('emma', Object.assign({ expr: 'happy', t: .3 }, eo));
+  const [ex, ey] = R.where('emma', eo, 'wrist_f'); g += `<rect x="${ex - 34}" y="${ey - 20}" width="60" height="44" rx="8" fill="#F2C230" ${S(3)}/><path d="M${ex - 19},${ey - 20} v-12 h30 v12" fill="none" ${S(3)}/>`;
+  g += ch('jake', 150, M.idleFront(0.3), 'determined', 'jake_casual', { scale: .72, y: 1780 }) + ch('budi', 600, M.idleFront(0.5), 'happy', 'budi_casual', { scale: .7, y: 1860 });
+  // campaign card (top)
+  g += `<g transform="translate(60,260)"><rect x="0" y="0" width="960" height="470" rx="36" fill="#FFF7E6" ${S(7)}/>
+  <text x="480" y="92" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="64" fill="#C23B3B">EVERYONE DESERVES</text><text x="480" y="160" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="64" fill="#C23B3B">A HOME 🏠</text>
+  <text x="50" y="240" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">📞 Need help in LA County? Call 2-1-1 (24/7)</text>
+  <text x="50" y="300" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">🚐 See someone who needs help? Request</text><text x="96" y="348" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">outreach: LA-HOP at lahsa.org</text>
+  <text x="50" y="408" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">🤝 Donate or volunteer at a local shelter</text><text x="50" y="456" font-family="Patrick Hand, cursive" font-size="36" fill="#7A6A5A">🚨 Emergency: 911</text></g>`;
+  return g + placeTag('Los Angeles, USA');
+}
+
 window.frame = function (t) {
-  const s = Math.min(3, Math.floor(t));
-  let g = [worldStreet, santorini, djenne, sumatra][s]();
+  const s = Math.min(4, Math.floor(t));
+  let g = [worldStreet, santorini, djenne, sumatra, losAngeles][s]();
   g += `<rect width="${W}" height="${H}" fill="url(#vig)"/>`;
   document.getElementById('root').innerHTML = g;
 };
