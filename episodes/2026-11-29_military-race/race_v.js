@@ -44,8 +44,8 @@
       if (p) segs.push(p);
       segs.forEach(q => { w += `<path d="${q}" fill="none" stroke="${col}" stroke-width="24" stroke-opacity=".16" stroke-linecap="round" stroke-linejoin="round" filter="url(#blur4)"/><path d="${q}" fill="none" stroke="${col}" stroke-width="8" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round"/>`; });
       if (v !== null) {
-        for (let k = 1; k <= 7; k++) { const yy = Y - k * .16, vv = val(s, yy); if (vv === null) break; w += `<circle cx="${f1(wx(vv) + Math.sin(t * 9 + k + s.length) * 3)}" cy="${f1(wy(yy) + 40)}" r="${f1(6 + k * 3)}" fill="#fff" opacity="${f1((1 - k / 8) * 5) / 10}"/>`; }
-        const v2 = val(s, Y - .5) ?? v, bank = Math.max(-28, Math.min(28, (wx(v) - wx(v2)) * .9));
+        for (let k = 1; k <= 7; k++) { const yy = Y - k * .16, vv = val(s, yy); if (vv === null) break; w += `<circle cx="${f1(wx(vv))}" cy="${f1(wy(yy) + 40)}" r="${f1(6 + k * 3)}" fill="#fff" opacity="${f1((1 - k / 8) * 5) / 10}"/>`; }
+        const bank = 0;
         jets.push({ s, x: wx(v), y: wy(Y), v, bank });
       }
     });
@@ -61,7 +61,7 @@
       w += `<g transform="translate(${f1(j.x - wd / 2)},${f1(ty - 22)})"><rect width="${wd}" height="44" rx="22" fill="#0A0F1E" fill-opacity=".85" stroke="${C[j.s].c}" stroke-width="3"/><text x="12" y="31" font-family="'Baloo 2', cursive" font-size="25" fill="#FFD93D">#${j.rank}</text><text x="${j.rank > 9 ? 56 : 46}" y="31" font-family="'Baloo 2', cursive" font-size="25" fill="#fff">${sh}</text></g>`;
     });
     jets.slice().reverse().forEach(j => {
-      const bob = Math.sin(t * 4 + j.s.charCodeAt(0)) * 4;
+      const bob = 0;
       if (j.rank === 1) w += `<circle cx="${f1(j.x)}" cy="${f1(j.y)}" r="110" fill="url(#glow)" opacity=".55"/>`;
       w += `<g transform="translate(${f1(j.x)},${f1(j.y + bob)})">${jetTop(C[j.s].c, C[j.s].fl(Math.floor(Y)), j.rank === 1 ? .95 : j.rank <= 10 ? .72 : .5, j.bank, t)}</g>`;
     });

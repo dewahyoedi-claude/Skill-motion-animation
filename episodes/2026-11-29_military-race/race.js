@@ -147,7 +147,7 @@ window.drawRace = function (Y, t, cam, ev, opts = {}) {
   return g;
 };
 window.jakeCam = function (t, expr, pose) {
-  const R = window.ToonRig, x0 = 30, y0 = 1590, s = 290;
+  const R = window.ToonRig, x0 = 0, y0 = 1640, s = 280;
   let g = `<defs><clipPath id="camclip"><rect x="${x0}" y="${y0}" width="${s}" height="${s}" rx="36"/></clipPath></defs>`;
   g += `<rect x="${x0 - 6}" y="${y0 - 6}" width="${s + 12}" height="${s + 12}" rx="40" fill="#FF3A4A"/>`;
   g += `<g clip-path="url(#camclip)"><rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#FFE9C8"/><rect x="${x0}" y="${y0 + s * .62}" width="${s}" height="${s}" fill="#C9B79C"/>`;
