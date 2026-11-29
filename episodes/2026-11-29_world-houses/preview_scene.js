@@ -286,14 +286,12 @@ function losAngeles() {
   const eo = { x: 960, y: 1600, scale: .68, facing: -1, pose: M.kneel(0.25), outfit: 'emma_casual', groundAll: true };
   g += R.draw('emma', Object.assign({ expr: 'happy', t: .3 }, eo));
   const [ex, ey] = R.where('emma', eo, 'wrist_f'); g += `<rect x="${ex - 34}" y="${ey - 20}" width="60" height="44" rx="8" fill="#F2C230" ${S(3)}/><path d="M${ex - 19},${ey - 20} v-12 h30 v12" fill="none" ${S(3)}/>`;
-  g += ch('jake', 150, M.idleFront(0.3), 'determined', 'jake_casual', { scale: .72, y: 1780 }) + ch('budi', 600, M.idleFront(0.5), 'happy', 'budi_casual', { scale: .7, y: 1860 });
-  // campaign card (top)
-  g += `<g transform="translate(60,260)"><rect x="0" y="0" width="960" height="470" rx="36" fill="#FFF7E6" ${S(7)}/>
-  <text x="480" y="92" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="64" fill="#C23B3B">EVERYONE DESERVES</text><text x="480" y="160" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="64" fill="#C23B3B">A HOME 🏠</text>
-  <text x="50" y="240" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">📞 Need help in LA County? Call 2-1-1 (24/7)</text>
-  <text x="50" y="300" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">🚐 See someone who needs help? Request</text><text x="96" y="348" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">outreach: LA-HOP at lahsa.org</text>
-  <text x="50" y="408" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">🤝 Donate or volunteer at a local shelter</text><text x="50" y="456" font-family="Patrick Hand, cursive" font-size="36" fill="#7A6A5A">🚨 Emergency: 911</text></g>`;
-  return g + placeTag('Los Angeles, USA');
+  g += ch('jake', 150, M.talkFront(0.3), 'talkO', 'jake_casual', { scale: .72, y: 1780 }) + ch('budi', 600, M.idleFront(0.5), 'happy', 'budi_casual', { scale: .7, y: 1860 });
+  // message card (top): no numbers, no websites
+  g += `<g transform="translate(60,260)"><rect x="0" y="0" width="960" height="300" rx="36" fill="#FFF7E6" ${S(7)}/>
+  <text x="480" y="100" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="68" fill="#C23B3B">EVERYONE DESERVES</text><text x="480" y="172" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="68" fill="#C23B3B">A HOME 🏠</text>
+  <text x="480" y="252" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="54" fill="${OUT}">They are human too. Let's care. 💛</text></g>`;
+  return g + placeTag('Los Angeles, USA') + caption('Say hello. Share kindness.', 1000);
 }
 
 window.frame = function (t) {
