@@ -1,0 +1,84 @@
+{
+ "duration": 129.69,
+ "beds": [],
+ "events": [
+  {
+   "type": "whoosh",
+   "t": 11.48
+  },
+  {
+   "type": "whoosh",
+   "t": 21.18
+  },
+  {
+   "type": "whoosh",
+   "t": 36.22
+  },
+  {
+   "type": "whoosh",
+   "t": 54.53
+  },
+  {
+   "type": "whoosh",
+   "t": 73.29
+  },
+  {
+   "type": "whoosh",
+   "t": 92.43
+  },
+  {
+   "type": "whoosh",
+   "t": 108.57
+  },
+  {
+   "type": "whoosh",
+   "t": 121.03
+  },
+  {
+   "type": "chime",
+   "t": 30.81
+  },
+  {
+   "type": "chime",
+   "t": 44.07
+  },
+  {
+   "type": "chime",
+   "t": 63.0
+  },
+  {
+   "type": "chime",
+   "t": 85.6
+  },
+  {
+   "type": "chime",
+   "t": 105.74
+  },
+  {
+   "type": "chime",
+   "t": 109.272
+  },
+  {
+   "type": "pop",
+   "t": 111.75
+  },
+  {
+   "type": "pop",
+   "t": 113.88
+  },
+  {
+   "type": "pop",
+   "t": 117.33
+  },
+  {
+   "type": "pop",
+   "t": 119.32
+  },
+  {
+   "type": "boing",
+   "t": 0.35
+  }
+ ],
+ "fade_in": 0.01,
+ "fade_out": 0.5
+}

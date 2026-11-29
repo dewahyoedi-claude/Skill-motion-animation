@@ -6,7 +6,7 @@
 spec.json:
 {
   "duration": 25,
-  "beds": ["jungle"],                 # any of: jungle forest beach rain night city market room
+  "beds": ["jungle"],                 # any of: jungle forest beach rain night city market room polar desert mountain space
   "steps": {"period": 1.1, "ranges": [[0, 10], [15, 24]], "surface": "leaves", "pan": 0},
   "events": [                         # t in seconds, pan -1..1, gain optional
     {"type": "sniff", "t": 2.4, "pan": 0.4, "size": "small"},   # size small|big (big adds a grunt)
@@ -107,6 +107,10 @@ BEDS = {
   'city': lambda: (traffic(), chatter(0.03), birds(0.3, 0.015, 0.03)),
   'market': lambda: (chatter(0.06), traffic(0.04), room(0.02)),
   'room': lambda: room(),
+  'polar': lambda: (stereo_bed(lambda s: wind(s, 700), 0.16), stereo_bed(lambda s: hp(noise(seed=s + 40), 3000) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.13 * t + s)), 0.03)),
+  'desert': lambda: (stereo_bed(lambda s: wind(s, 1500), 0.10), stereo_bed(lambda s: hp(noise(seed=s + 50), 5000) * (0.4 + 0.6 * np.abs(np.sin(2 * np.pi * 0.09 * t + s))), 0.025)),
+  'mountain': lambda: (stereo_bed(lambda s: wind(s, 450), 0.14), birds(0.15, 0.01, 0.02)),
+  'space': lambda: stereo_bed(lambda s: lp(noise(seed=s + 60), 180) * (0.7 + 0.3 * np.sin(2 * np.pi * 0.05 * t)), 0.05),
 }
 for b in spec.get('beds', []): BEDS[b]()
 
