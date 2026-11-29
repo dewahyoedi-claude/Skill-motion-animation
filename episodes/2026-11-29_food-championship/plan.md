@@ -35,7 +35,7 @@ place (#66) is from news coverage. Exact positions for these four should be doub
 | 89–106 s | Fight 13: the final | Lights dim, "ONE LAST CHALLENGER…", vori-vori walks in, huge clash, upset TKO |
 | 106–120 s | Champion | Confetti, belt on vori-vori, "Disagree? Fight it out in the comments! 👇" |
 
-## Announcer script (boxing-ring style, ≈1,250 characters)
+## Announcer script (boxing-ring style)
 - **Intro:** "Ladies and gentlemen… welcome to the WORLD FOOD CHAMPIONSHIP! Fourteen dishes. One belt. Winner stays in the ring! Let's… get… COOKING!"
 - **1:** "From Vietnam, phở! From Japan, sushi!… So close! TKO! Sushi wins by a grain of rice!"
 - **2:** "Here comes ramen! A Japanese civil war!… KO! Ramen slurps the champ!"
@@ -49,19 +49,17 @@ place (#66) is from news coverage. Exact positions for these four should be doub
 - **Champion:** "Your undisputed world food champion… VORI-VORI, from PARAGUAY! Disagree? Fight it out in the comments!"
 
 ## Look
-- **Food:** semi-realistic cartoon ("cartoonized near to real") illustrations, one per dish, on a transparent background,
-  so they can bounce, squash and slam into each other.
+- **Food:** code-drawn semi-real cartoon dishes (`foods.js`, see `mock/4_fighters_lineup.jpg`), so they can bounce, squash and slam into each other.
 - **Ring:** code-drawn arena with ropes, spotlights, crowd silhouettes and camera flashes; VS screens split red/blue with flags.
 - **Effects:** health bars, impact stars, screen shake, KO/TKO stamps, winning-streak counter, belt, confetti.
-- **Sound:** synthesized bell "ding-ding", punches, crowd roars (code, 0 credits) + the announcer voice.
+- **Sound:** synthesized bell "ding-ding", punches, crowd roars (code, 0 credits) + the free offline announcer voice (Piper).
 
-## Credits (estimates checked 2026-11-29; nothing spent yet)
-| Tool | What | Estimate | Balance |
-|---|---|---|---|
-| ElevenLabs image (GPT Image 2.5 Sunburst) | 14 semi-real cartoon food pictures, 1 take each | ≈190 credits each → **≈2,665** | 8,652 left of 10,000 |
-| ElevenLabs voice ("Unstoppable John", high-energy announcer) | ≈1,250 characters + one retake buffer | **≈1,500** | (same pool) |
-| Code: ring, VS screens, effects, sound, render | everything else | **0** | n/a |
-| Higgsfield | not used | 0 | n/a |
-| **Total** | | **≈4,200 credits** | ≈4,450 left after |
+## Credits: 0 (by request)
+| Tool | What | Credits |
+|---|---|---|
+| Code-drawn food (`foods.js`) | all 14 dishes, semi-real cartoon style | 0 |
+| Piper (free, offline text-to-speech, runs on this machine) | announcer voice "Ryan", with arena echo, bass and compression added | 0 |
+| Code: ring, VS screens, effects, sound, render | everything else | 0 |
+| ElevenLabs / Higgsfield | not used | 0 |
 
-0-credit option: draw all 14 dishes in code like the pizza and vori-vori in the mock-ups (more cartoon, less "near to real").
+ElevenLabs balance stays at 8,652 of 10,000.
