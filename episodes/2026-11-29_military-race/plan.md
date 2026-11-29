@@ -10,7 +10,7 @@
 - Germany 1933–45 is shown with the black-white-red tricolour (an official flag 1933–35), not the swastika flag.
 
 ## Look
-- One jet fighter per country, **nose pointing straight up**, in its colour, with its flag on the tail. It **climbs when stronger, dives when weaker**.
+- **Vertical race, top view:** every jet flies UP the screen (seen from above, flags on both wings). Time runs upward; the **smoke trail below each jet is its vertical trend line**. Strength is left → right (log scale): stronger = further right. Top-5 leaderboard top-right; name tags on the top-10 jets.
 - **Jake reaction cam** ("LIVE" webcam frame, bottom-left): Jake reacts to each moment (happy, surprised, laughing).
 - Its **smoke trail is the trend line** (last ~30 years), with puffs behind the engine.
 - Flag + name + rank + % label on every jet; flags change with history (Qing dragon → ROC → PRC; Russian Empire → USSR → Russia; …).
