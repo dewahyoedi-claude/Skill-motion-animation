@@ -4,13 +4,14 @@
 - **Correlates of War, National Material Capabilities v7** (1816–2022), the standard academic dataset (correlatesofwar.org).
 - **Strength index** = average of a country's **share of world military spending** and **share of world military personnel** (the
   military half of the COW "CINC" score), in %. If one part is missing for a year, the other part is used.
-- Lines: USA, Russia/USSR, China, UK, France, Germany, Japan, Italy, Austria-Hungary (to 1918), India (from 1947), North Korea (from 1948).
+- **20 lines** (the countries with the most years in the top 12 since 1880): USA, Russia/USSR, China, UK, France, Germany, Italy, Turkey/Ottoman, Japan, Spain, India, South Korea, North Korea, Poland, Austria-Hungary, Ethiopia, Taiwan, Iran/Persia, Saudi Arabia, Vietnam. Full labels for the top 10; the others carry a small flag.
 - Germany 1946–54 and Japan 1946–51 (occupation, no army): the jet disappears and returns. Russia 1918–22 shows as "Soviet Russia".
 - Caveat shown on screen: troops count as much as money, so big conscript armies (e.g. North Korea today) score high.
 - Germany 1933–45 is shown with the black-white-red tricolour (an official flag 1933–35), not the swastika flag.
 
 ## Look
-- One jet fighter per country, in its colour, with its flag on the tail. It **climbs when stronger, dives when weaker**.
+- One jet fighter per country, **nose pointing straight up**, in its colour, with its flag on the tail. It **climbs when stronger, dives when weaker**.
+- **Jake reaction cam** ("LIVE" webcam frame, bottom-left): Jake reacts to each moment (happy, surprised, laughing).
 - Its **smoke trail is the trend line** (last ~30 years), with puffs behind the engine.
 - Flag + name + rank + % label on every jet; flags change with history (Qing dragon → ROC → PRC; Russian Empire → USSR → Russia; …).
 - Big year counter at the top; the #1 jet glows.

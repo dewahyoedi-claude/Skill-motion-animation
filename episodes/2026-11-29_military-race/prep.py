@@ -34,7 +34,7 @@ for y in (1880, 1900, 1913, 1918, 1930, 1940, 1944, 1950, 1970, 1990, 2000, 2010
 json.dump({s: idx[s] for s in idx}, open('data/series_all.json', 'w'))
 
 # ------------------------------------------------------------ the lines shown in the video
-SHOW = ['USA', 'RUS', 'CHN', 'UKG', 'FRN', 'GMY', 'JPN', 'ITA', 'AUH', 'IND', 'PRK']
+SHOW = ['USA', 'RUS', 'CHN', 'UKG', 'FRN', 'GMY', 'JPN', 'ITA', 'AUH', 'IND', 'PRK', 'TUR', 'SPN', 'ROK', 'POL', 'ETH', 'TAW', 'IRN', 'SAU', 'DRV']
 out = {}
 for s in SHOW:
     ys = sorted(idx[s]); d = {}

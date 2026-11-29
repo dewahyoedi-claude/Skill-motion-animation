@@ -25,6 +25,17 @@ const FL = {
   ita: `<rect width="20" height="40" fill="#009246"/><rect x="20" width="20" height="40" fill="#fff"/><rect x="40" width="20" height="40" fill="#CE2B37"/>`,
   auh: `<rect width="60" height="10" fill="#111"/><rect y="10" width="60" height="10" fill="#F2C230"/><rect y="20" width="60" height="7" fill="#C8102E"/><rect y="27" width="60" height="6" fill="#fff"/><rect y="33" width="60" height="7" fill="#C8102E"/>`,
   ind: `<rect width="60" height="14" fill="#FF9933"/><rect y="13" width="60" height="14" fill="#fff"/><rect y="26" width="60" height="14" fill="#138808"/><circle cx="30" cy="20" r="5" fill="none" stroke="#000080" stroke-width="1.4"/>`,
+  tur: `<rect width="60" height="40" fill="#E30A17"/><circle cx="22" cy="20" r="10" fill="#fff"/><circle cx="25" cy="20" r="8" fill="#E30A17"/>${star(36, 20, 5, '#fff')}`,
+  spn: `<rect width="60" height="40" fill="#AA151B"/><rect y="10" width="60" height="20" fill="#F1BF00"/>`,
+  spn_rep: `<rect width="60" height="14" fill="#C8102E"/><rect y="13" width="60" height="14" fill="#F1BF00"/><rect y="26" width="60" height="14" fill="#6A2B82"/>`,
+  rok: `<rect width="60" height="40" fill="#fff"/><path d="M22,20 a8,8 0 0 1 16,0 Z" fill="#CD2E3A"/><path d="M22,20 a8,8 0 0 0 16,0 Z" fill="#0047A0"/>${[[9, 8], [51, 8], [9, 32], [51, 32]].map(([x, y]) => `<path d="M${x - 5},${y - 3} h10 M${x - 5},${y} h10 M${x - 5},${y + 3} h10" stroke="#000" stroke-width="1.6"/>`).join('')}`,
+  pol: `<rect width="60" height="20" fill="#fff"/><rect y="20" width="60" height="20" fill="#DC143C"/>`,
+  eth: `<rect width="60" height="14" fill="#078930"/><rect y="13" width="60" height="14" fill="#FCDD09"/><rect y="26" width="60" height="14" fill="#DA121A"/>`,
+  eth96: `<rect width="60" height="14" fill="#078930"/><rect y="13" width="60" height="14" fill="#FCDD09"/><rect y="26" width="60" height="14" fill="#DA121A"/><circle cx="30" cy="20" r="9" fill="#0F47AF"/>${star(30, 20, 6, '#FCDD09')}`,
+  irn_old: `<rect width="60" height="14" fill="#239F40"/><rect y="13" width="60" height="14" fill="#fff"/><rect y="26" width="60" height="14" fill="#DA0000"/><circle cx="30" cy="20" r="4.5" fill="#F2C230"/>`,
+  irn: `<rect width="60" height="14" fill="#239F40"/><rect y="13" width="60" height="14" fill="#fff"/><rect y="26" width="60" height="14" fill="#DA0000"/><path d="M27,15 q3,5 0,10 M33,15 q-3,5 0,10 M30,14 v12" stroke="#DA0000" stroke-width="1.8" fill="none"/>`,
+  sau: `<rect width="60" height="40" fill="#006C35"/><path d="M14,15 q4,-4 8,0 t8,0 t8,0 t8,0 M16,19 h28" stroke="#fff" stroke-width="2" fill="none"/><path d="M14,27 h30 l4,-2" stroke="#fff" stroke-width="2" fill="none"/>`,
+  vnm: `<rect width="60" height="40" fill="#DA251D"/>${star(30, 21, 11, '#FFCD00')}`,
   prk: `<rect width="60" height="40" fill="#024FA2"/><rect y="7" width="60" height="26" fill="#fff"/><rect y="9" width="60" height="22" fill="#ED1C27"/><circle cx="21" cy="20" r="8" fill="#fff"/>${star(21, 20, 7, '#ED1C27')}`
 };
 /* country: colour, label/flag by year */
@@ -39,7 +50,16 @@ const C = {
   ITA: { c: '#4ED07A', nm: y => 'Italy', fl: y => y < 1946 ? 'ita_k' : 'ita' },
   AUH: { c: '#D9B070', nm: y => 'Austria-Hungary', fl: y => 'auh' },
   IND: { c: '#FF9F40', nm: y => 'India', fl: y => 'ind' },
-  PRK: { c: '#B482F0', nm: y => 'North Korea', fl: y => 'prk' }
+  PRK: { c: '#B482F0', nm: y => 'North Korea', fl: y => 'prk' },
+  TUR: { c: '#FF7A6B', nm: y => y < 1923 ? 'Ottoman Empire' : 'Turkey', fl: y => 'tur' },
+  SPN: { c: '#FFB000', nm: y => 'Spain', fl: y => y >= 1931 && y < 1939 ? 'spn_rep' : 'spn' },
+  ROK: { c: '#6EC6FF', nm: y => 'South Korea', fl: y => 'rok' },
+  POL: { c: '#F0F0F0', nm: y => 'Poland', fl: y => 'pol' },
+  ETH: { c: '#8BD45A', nm: y => 'Ethiopia', fl: y => y < 1996 ? 'eth' : 'eth96' },
+  TAW: { c: '#7AA2FF', nm: y => 'Taiwan', fl: y => 'roc' },
+  IRN: { c: '#2FBF8F', nm: y => y < 1935 ? 'Persia' : 'Iran', fl: y => y < 1980 ? 'irn_old' : 'irn' },
+  SAU: { c: '#22B860', nm: y => 'Saudi Arabia', fl: y => 'sau' },
+  DRV: { c: '#FF5C7A', nm: y => y < 1976 ? 'North Vietnam' : 'Vietnam', fl: y => 'vnm' }
 };
 window.RACE_DEFS = Object.entries(FL).map(([k, v]) => `<symbol id="fl_${k}" viewBox="0 0 60 40" preserveAspectRatio="none">${v}</symbol>`).join('') + `
 <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1430"/><stop offset=".55" stop-color="#16244E"/><stop offset="1" stop-color="#2A3A6E"/></linearGradient>
@@ -60,7 +80,7 @@ const wx = Y => X0 + (Y - 1880) * PX;
 const wy = v => YB - Math.sqrt(Math.max(0, v) / VMAX) * (YB - YT);
 
 function jet(c, flag, scale, ang) {
-  return `<g transform="scale(${scale.toFixed(3)}) rotate(${f1(ang)})">
+  return `<g transform="scale(${scale.toFixed(3)}) rotate(${f1(-90 + ang * .35)})">
     <path d="M-92,0 l-40,-9 l-8,9 l8,9 Z" fill="url(#flame)" opacity=".95"/>
     <path d="M-70,-6 L-30,-34 L-12,-34 L-28,-6 Z" fill="${c}" stroke="${O}" stroke-width="3"/>
     <path d="M-62,-4 L-74,-30 L-60,-30 L-46,-6 Z" fill="${c}" stroke="${O}" stroke-width="3"/>
@@ -103,24 +123,36 @@ window.drawRace = function (Y, t, cam, ev, opts = {}) {
   });
   // rank + labels (push apart vertically)
   jets.sort((a, b) => b.v - a.v); jets.forEach((j, i) => j.rank = i + 1);
-  const lab = jets.map(j => ({ j, ly: j.y })).sort((a, b) => a.ly - b.ly);
+  jets.filter(j => j.rank > 10 && j.s !== opts.focus).forEach(j => { w += `<use href="#fl_${C[j.s].fl(Math.floor(Y))}" x="${f1(j.x - 62)}" y="${f1(j.y - 10)}" width="27" height="18"/>`; });
+  const lab = jets.filter(j => j.rank <= 10 || j.s === opts.focus).map(j => ({ j, ly: j.y })).sort((a, b) => a.ly - b.ly);
   for (let it = 0; it < 40; it++) for (let i = 1; i < lab.length; i++) { const d = lab[i].ly - lab[i - 1].ly; if (d < 50) { lab[i].ly += (50 - d) / 2; lab[i - 1].ly -= (50 - d) / 2; } }
   lab.forEach(({ j, ly }) => {
-    const nm = C[j.s].nm(Math.floor(Y)), fl = C[j.s].fl(Math.floor(Y)), wd = 96 + nm.length * 16.5, lx = Math.max(j.x - 110 - wd - 60, fx - 525 / z);
+    const nm = C[j.s].nm(Math.floor(Y)), fl = C[j.s].fl(Math.floor(Y)), wd = 96 + nm.length * 16.5; let lx = Math.max(j.x - 110 - wd - 60, fx - 525 / z);
+    if (1000 + (ly + 22 - fy) * z > 1570) return;   // keep the bottom band clear (Jake cam, Shorts UI)
     w += `<path d="M${f1(j.x - 80)},${f1(j.y)} L${f1(lx + wd + 60)},${f1(ly)}" stroke="${C[j.s].c}" stroke-width="2" stroke-opacity=".6"/>`;
     w += `<g transform="translate(${f1(lx)},${f1(ly - 22)})"><rect width="${wd + 60}" height="44" rx="22" fill="#0A0F1E" fill-opacity=".82" stroke="${C[j.s].c}" stroke-width="3"/>${TXT(22, 32, 28, '#' + j.rank, '#fff', 'stroke-width="0"')}<use href="#fl_${fl}" x="44" y="9" width="39" height="26"/><text x="92" y="31" font-family="'Baloo 2', cursive" font-size="27" fill="#fff">${nm}</text>${TXT(wd + 30, 31, 24, j.v.toFixed(1) + '%', C[j.s].c, 'stroke-width="0"')}</g>`;
   });
   jets.slice().reverse().forEach(j => {
     const fl = C[j.s].fl(Math.floor(Y)), bob = Math.sin(t * 5 + j.s.charCodeAt(0)) * 3;
     if (j.rank === 1) w += `<circle cx="${f1(j.x)}" cy="${f1(j.y)}" r="110" fill="url(#glow)" opacity=".55"/>`;
-    w += `<g transform="translate(${f1(j.x)},${f1(j.y + bob)})">${jet(C[j.s].c, fl, j.rank === 1 ? .95 : .8, j.ang)}</g>`;
+    w += `<g transform="translate(${f1(j.x)},${f1(j.y + bob)})">${jet(C[j.s].c, fl, j.rank === 1 ? .72 : j.rank <= 10 ? .58 : .46, j.ang)}</g>`;
   });
   w += '</g>';
   g += w;
+  if (opts.jake) g += window.jakeCam(t, opts.jake.expr, opts.jake.pose);
   // HUD: title, year counter, y-axis note, event banner
   g += TXT(540, 110, 46, opts.title || 'MILITARY STRENGTH RACE', '#FFD93D') + TXT(540, 290, 190, Math.floor(Y), '#FFFFFF', 'letter-spacing="6"');
-  g += `<text x="40" y="1560" font-family="'Baloo 2', cursive" font-size="24" fill="#8FA3D8">Strength = avg. share of world military spending &amp; troops · Data: Correlates of War NMC v7</text>`;
+  g += `<text x="540" y="340" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="24" fill="#8FA3D8">Strength = avg. share of world military spending &amp; troops · Data: Correlates of War NMC v7</text>`;
   if (ev) g += `<g transform="translate(540,410)"><rect x="-470" y="-50" width="940" height="100" rx="26" fill="#E8324A" fill-opacity=".92" stroke="#fff" stroke-width="5"/>${TXT(0, 18, 50, ev, '#fff')}</g>`;
+  return g;
+};
+window.jakeCam = function (t, expr, pose) {
+  const R = window.ToonRig, x0 = 30, y0 = 1590, s = 290;
+  let g = `<defs><clipPath id="camclip"><rect x="${x0}" y="${y0}" width="${s}" height="${s}" rx="36"/></clipPath></defs>`;
+  g += `<rect x="${x0 - 6}" y="${y0 - 6}" width="${s + 12}" height="${s + 12}" rx="40" fill="#FF3A4A"/>`;
+  g += `<g clip-path="url(#camclip)"><rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="#FFE9C8"/><rect x="${x0}" y="${y0 + s * .62}" width="${s}" height="${s}" fill="#C9B79C"/>`;
+  g += R.draw('jake', { x: x0 + s / 2, y: y0 + s + 330, scale: 1.25, pose: pose || R.MOVES.talkFront(t), expr, outfit: 'jake_casual', blink: (t % 3.3) < .12, t }) + '</g>';
+  g += `<g transform="translate(${x0 + 18},${y0 + 16})"><rect width="118" height="40" rx="12" fill="#FF3A4A"/><circle cx="20" cy="20" r="7" fill="#fff" opacity="${(Math.sin(t * 6) > 0 ? 1 : .35)}"/>${TXT(70, 30, 26, 'LIVE', '#fff', 'stroke-width="0"')}</g>`;
   return g;
 };
 window.jetFocus = (s, Y) => { const v = val(s, Y); return v === null ? null : { x: wx(Y), y: wy(v) }; };
