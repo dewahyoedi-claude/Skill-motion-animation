@@ -4,14 +4,10 @@
 |---|---|---|---|---|
 | Jake & Crew rig (`toonrig.js`, SVG + Playwright + ffmpeg) | Characters, all 11 dense backgrounds, camera, quiz cards, captions, render | **0** (runs in code) | n/a | ✅ Ready |
 | `soundscape.py` (synthesized) | Ambience beds, whooshes, pops, countdown ticks, music-style underscore | **0** | n/a | ✅ Ready |
-| ElevenLabs TTS (optional voices) | 4 voices (Jake, Emma, Kwame, Budi) reading 1,599 characters, plus ~25% for retakes ≈ **2,000 characters** | ~2,000 chars | **872 of 10,000 chars left** (free tier, resets 28 Dec 2026) | ⚠️ Not enough |
+| ElevenLabs TTS (optional voices) | 4 voices (Jake, Emma, Kwame, Budi) reading 1,002 characters (Jake 466, friends 473, group line 63), plus ~25% for retakes and 4 voice samples ≈ **1,350 characters** | ~1,350 chars | **10,000 of 10,000 left** (free tier, resets 29 Dec 2026) | ✅ Enough |
 | ElevenLabs voices | Use 4 ready-made library voices (no voice slots used). Designing 4 custom voices won't fit: the free tier has 3 slots | 0 slots | 0 of 3 used | ✅ OK with library voices |
 | ElevenLabs transcription | Word timings for captions and mouth sync | small; billed separately from TTS characters | n/a | ✅ |
 | Higgsfield | Not used (your choice) | 0 | n/a | 🚫 Excluded |
 
-## Voice options
-| Option | Credits | Result |
-|---|---|---|
-| A. No voiceover: big animated captions + speech bubbles + sound | 0 | Ready now |
-| B. Jake's voice only (442 chars) + bubbles for friends | ~550 of your 872 | Ready now |
-| C. All four voices | ~2,000 chars | After 28 Dec reset, or an ElevenLabs paid plan |
+## Voice plan
+All four voices (option C) with shorter, interactive friend lines: about 1,350 characters, leaving about 8,650.

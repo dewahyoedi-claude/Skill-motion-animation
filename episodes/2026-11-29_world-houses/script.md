@@ -1,20 +1,34 @@
 # Why Does Every House Look Different? (Jake & Friends World Tour)
 Length: ~2:00 · 9:16 · English · Cast: Jake (host), Emma, Kwame, Budi
 
-Each stop has a **GUESS IT!** quiz card (3 options + a 3-2-1 countdown) before the crew reveals the answer.
+Each stop: a friend asks the viewer a **GUESS IT!** question (quiz card with 3 options + 3-2-1 countdown on screen),
+then gives the answer in one or two punchy lines. Details the friends no longer say are shown as on-screen
+labels and cut-away diagrams instead. Jake reacts and keeps the energy up.
 
 | # | Time | Speaker | Line |
 |---|---|---|---|
 | 1 | 0:00–0:07 | JAKE | Why does every house on Earth look totally different? Here's the secret: every house is an ANSWER! |
 | 2 | 0:07–0:14 | ALL | I'm Jake! Emma! Kwame! Budi! The best tour guides in the world! |
 | 3 | 0:14–0:17 | JAKE | Rule one: you guess first. Let's GO! |
-| 4 | 0:17–0:31 | EMMA | Stop one: Santorini, Greece! Why so white? Three, two, one... the SUN! White lime reflects the heat. And lots of homes are dug right into the volcanic cliff. The rock keeps them cool. |
-| 5 | 0:31–0:46 | JAKE | Brrr! Shirakawa-go, Japan! Snow here can pile up two metres deep, so these thatched roofs are super steep. The snow slides off! And upstairs? Silkworms! Those giant attics were silk farms. |
-| 6 | 0:46–1:01 | KWAME | Welcome to Djenné, Mali, a whole town built from mud! Sun-dried earth bricks, coated in river-mud plaster. Rain washes a little away, so every year it's plastered again. For the Great Mosque, the whole town joins in! |
-| 7 | 1:01–1:15 | EMMA | Amsterdam! Skinny houses leaning forward. Are they tired? Nope! The stairs are tiny, so furniture goes up on a rope from that hook. The lean keeps the sofa off the windows! |
-| 8 | 1:15–1:29 | BUDI | Mongolia! Herders move with their animals, so the house moves too! A ger folds up: wooden lattice walls, thick felt for warmth. A family can rebuild it in a few hours. |
-| 9 | 1:29–1:42 | KWAME | Coober Pedy, Australia, where people moved UNDERGROUND! Summer can go past forty-five degrees. Down here it stays about twenty-three, all year. Many homes started as old opal mines! |
-| 10 | 1:42–1:54 | BUDI | And now, my home! West Sumatra, Indonesia. The Rumah Gadang's roof curves up like buffalo horns. And this house belongs to the women, passed from mother to daughter! |
+| 4a | 0:17–0:24 | EMMA | Santorini, Greece! Why so white? Guess! |
+| 4b | 0:24–0:31 | EMMA | The SUN! White bounces the heat, and cliff caves stay cool. |
+| 5 | 0:31–0:46 | JAKE | Brrr! Shirakawa-go, Japan! Snow here gets two metres deep, so the roofs are super steep. Whoa, it slides off! And upstairs? Silkworm farms! |
+| 6a | 0:46–0:52 | KWAME | Djenné, Mali! What's this town made of? |
+| 6b | 0:52–1:01 | KWAME | MUD! And every year, we plaster it again. Together! |
+| 7a | 1:01–1:07 | EMMA | Amsterdam! Why do they lean? |
+| 7b | 1:07–1:15 | JAKE | Tiny stairs! Furniture goes up on a rope, and the lean saves the windows! |
+| 8a | 1:15–1:21 | BUDI | Mongolia! Can a house move? |
+| 8b | 1:21–1:29 | BUDI | Yes! Herders fold up the ger and go. |
+| 9a | 1:29–1:35 | KWAME | Australia! Forty-five degrees. Where do you hide? |
+| 9b | 1:35–1:42 | KWAME | UNDERGROUND! Twenty-three degrees, all year. |
+| 10a | 1:42–1:48 | BUDI | My home, West Sumatra! What's the roof shaped like? |
+| 10b | 1:48–1:54 | BUDI | Buffalo horns! And the house belongs to the women. |
 | 11 | 1:54–2:00 | JAKE | So a house is a map of the weather, the land and the people. That's today's life toon! Which house should we visit next? |
 
-On-screen myth flag (Amsterdam): a small card "Legend: narrow because of a tax on width? Historians still argue!"
+On-screen labels that replace cut lines:
+- Santorini: "Yposkafa = homes dug into volcanic rock" + lime/sun arrows diagram
+- Djenné: "Sun-dried earth bricks + river-mud plaster" · "Crépissage: the whole town replasters the Great Mosque"
+- Amsterdam: legend card "Narrow because of a tax on width? Historians still argue!"
+- Mongolia: "Wooden lattice + thick felt · rebuilt in a few hours" (exploded-view diagram)
+- Coober Pedy: "Many homes started as old opal mines" · split view 45°C+ above / ~23°C below
+- Sumatra: "Owned by women, passed from mother to daughter" · legend tag on the buffalo story
