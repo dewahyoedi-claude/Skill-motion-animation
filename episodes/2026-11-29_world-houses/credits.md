@@ -9,5 +9,9 @@
 | ElevenLabs transcription | Word timings for captions and mouth sync | small; billed separately from TTS characters | n/a | ✅ |
 | Higgsfield | Not used (your choice) | 0 | n/a | 🚫 Excluded |
 
-## Voice plan
-All four voices; only Jake speaks in the Los Angeles ending. Spent so far 402 (real lines, used in the video). About 970 more with retakes, leaving about 8,630.
+## Final spend (checked after generation)
+| Tool | Spent | Left |
+|---|---|---|
+| ElevenLabs TTS (16 lines, 4 voices, eleven_v4, 1 take each) | 1,348 characters | 8,652 of 10,000 (resets 29 Dec 2026) |
+| Code rig + soundscape + music (local) | 0 | n/a |
+| Higgsfield | not used | n/a |

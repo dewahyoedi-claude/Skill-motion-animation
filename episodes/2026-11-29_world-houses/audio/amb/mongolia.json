@@ -1,0 +1,1 @@
+{"duration": 8.999999999999998, "beds": ["forest"], "events": [{"type": "whoosh", "t": 0.05, "gain": 0.8}, {"type": "pop", "t": 2.0}, {"type": "pop", "t": 3.4}, {"type": "pop", "t": 4.8}], "fade_in": 0.3, "fade_out": 0.3, "seed": 5}

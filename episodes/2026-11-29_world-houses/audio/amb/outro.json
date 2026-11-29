@@ -1,0 +1,1 @@
+{"duration": 8.699999999999994, "beds": ["night"], "events": [{"type": "whoosh", "t": 0.05, "gain": 0.8}, {"type": "chime", "t": 2.0}], "fade_in": 0.3, "fade_out": 0.3, "seed": 81}

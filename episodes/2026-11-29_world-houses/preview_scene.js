@@ -42,18 +42,21 @@ const chicken = (x, y, c = '#C0582E', fl = 1) => `<g transform="translate(${x},$
 const person = (x, y, s, body, skin, head = null) => `<g transform="translate(${x},${y}) scale(${s})"><path d="M-22,0 L-16,-70 Q0,-80 16,-70 L22,0 Z" fill="${body}" ${S(4)}/><circle cx="0" cy="-92" r="20" fill="${skin}" ${S(4)}/>${head || ''}<path d="M-16,-60 l-14,40 M16,-60 l14,40" ${S(6)}/></g>`;
 
 function placeTag(txt, sub) {
-  return `<g transform="translate(60,150)"><rect x="0" y="0" width="${34 + txt.length * 26}" height="78" rx="18" fill="#FFF7E6" ${S(5)}/><text x="22" y="54" font-family="'Baloo 2', cursive" font-weight="700" font-size="44" fill="${OUT}">📍 ${txt}</text>
+  if (window.BG_ONLY) return '';
+  return `<g transform="translate(60,150)"><rect x="0" y="0" width="${90 + txt.length * 25}" height="78" rx="18" fill="#FFF7E6" ${S(5)}/><text x="22" y="54" font-family="'Baloo 2', cursive" font-weight="700" font-size="44" fill="${OUT}">📍 ${txt}</text>
   ${sub ? `<text x="24" y="118" font-family="'Baloo 2', cursive" font-weight="700" font-size="32" fill="#fff" stroke="${OUT}" stroke-width="7" paint-order="stroke">${sub}</text>` : ''}</g>`;
 }
 function caption(txt, y = 1190) {
+  if (window.BG_ONLY) return '';
   return `<text x="540" y="${y}" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="72" fill="#fff" stroke="${OUT}" stroke-width="14" paint-order="stroke">${txt}</text>`;
 }
 function label(x, y, lines, w = 420) {
+  if (window.BG_ONLY) return '';
   let g = `<g transform="translate(${x},${y})"><rect x="0" y="0" width="${w}" height="${24 + lines.length * 42}" rx="16" fill="#FFF7E6" opacity=".95" ${S(4)}/>`;
   lines.forEach((l, i) => g += `<text x="18" y="${48 + i * 42}" font-family="Patrick Hand, cursive" font-size="36" fill="${OUT}">${l}</text>`);
   return g + '</g>';
 }
-const ch = (id, x, pose, expr, outfit, o = {}) => R.draw(id, Object.assign({ x, y: FLOOR, scale: 1, facing: 1, pose, expr, outfit, t: 0.3 }, o));
+const ch = (id, x, pose, expr, outfit, o = {}) => window.BG_ONLY ? '' : R.draw(id, Object.assign({ x, y: FLOOR, scale: 1, facing: 1, pose, expr, outfit, t: 0.3 }, o));
 
 /* foreground dressing for the lower frame: stones, tufts, pebbles, petals (seeded) */
 function ground(y0, seed, cols, kinds) {
@@ -107,7 +110,7 @@ function worldStreet() {
   // crew
   g += ch('emma', 170, M.cheer(0.2), 'laugh', 'emma_casual', { scale: .85, y: FLOOR + 40 }) + ch('kwame', 935, M.cheer(0.5), 'laugh', 'kwame_casual', { scale: .85, y: FLOOR + 40 })
     + ch('budi', 690, M.waveFront(0.3), 'happy', 'budi_casual', { scale: .85, y: FLOOR + 40 }) + ch('jake', 420, M.jumpFront(0.55), 'surprised', 'jake_explorer', { scale: .95, y: FLOOR + 40 });
-  g += `<text x="540" y="150" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="66" fill="#FFD93D" stroke="${OUT}" stroke-width="14" paint-order="stroke">WHY IS EVERY HOUSE</text><text x="540" y="230" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="66" fill="#FFD93D" stroke="${OUT}" stroke-width="14" paint-order="stroke">DIFFERENT?! 🌍</text>`;
+  if (!window.BG_ONLY) g += `<text x="540" y="150" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="66" fill="#FFD93D" stroke="${OUT}" stroke-width="14" paint-order="stroke">WHY IS EVERY HOUSE</text><text x="540" y="230" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="66" fill="#FFD93D" stroke="${OUT}" stroke-width="14" paint-order="stroke">DIFFERENT?! 🌍</text>`;
   return g + caption('every house is an ANSWER!', 720);
 }
 
@@ -150,7 +153,7 @@ function santorini() {
   g += ground(FLOOR - 160, 21, ['#E3DED2', '#2F6FC0', '#D8327A', '#C86A3C'], ['tile', 'tile', 'petal', 'stone']);
   // sun arrows bouncing off a wall (diagram)
   g += label(560, 300, ['☀️ White lime bounces', 'the heat away', '⛰️ Yposkafa: homes dug', 'into volcanic rock'], 470);
-  g += `<path d="M700,520 l90,90" stroke="#FF6B4A" stroke-width="8" marker-end=""/><path d="M790,610 l90,-90" stroke="#FFB03A" stroke-width="8" stroke-dasharray="14 10"/>`;
+  if (!window.BG_ONLY) g += `<path d="M700,520 l90,90" stroke="#FF6B4A" stroke-width="8" marker-end=""/><path d="M790,610 l90,-90" stroke="#FFB03A" stroke-width="8" stroke-dasharray="14 10"/>`;
   // characters
   g += ch('emma', 470, M.point(0.4), 'talkA', 'emma_dress', { scale: 1.05, y: FLOOR + 120 }) + ch('jake', 230, M.idleFront(0.3), 'curious', 'jake_casual', { scale: .9, y: FLOOR + 120 });
   return g + placeTag('Santorini, Greece') + caption('Why so WHITE? 🤔', 900);
@@ -191,9 +194,9 @@ function djenne() {
   g += goat(860, 1470, -1) + goat(980, 1430) + chicken(700, 1440) + person(70, 1380, .7, '#7A1F7A', '#7A4A2C', `<path d="M-22,-104 q22,-30 44,0" fill="#FFD93D" ${S(3)}/>`);
   g += ground(FLOOR - 120, 31, ['#B88550', '#8A5A30', '#E8B53A', '#C99760'], ['stone', 'pebble', 'pebble', 'stone']) + `<path d="M380,1820 q20,-50 60,-40 M460,1860 q20,-50 60,-40" fill="none" stroke="#A07040" stroke-width="8"/><ellipse cx="200" cy="1760" rx="70" ry="40" fill="#C8A060" ${S(4)}/><ellipse cx="200" cy="1748" rx="52" ry="18" fill="#E86A3A" ${S(3)}/>` + chicken(120, 1880, '#E8A030');
   // diagram: brick -> plaster layers
-  g += `<g transform="translate(620,300)"><rect x="0" y="0" width="420" height="230" rx="20" fill="#FFF7E6" ${S(5)}/>`;
+  if (!window.BG_ONLY) { g += `<g transform="translate(620,300)"><rect x="0" y="0" width="420" height="230" rx="20" fill="#FFF7E6" ${S(5)}/>`;
   for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) g += `<rect x="${24 + k * 64 + (r % 2) * 30}" y="${30 + r * 46}" width="60" height="40" fill="#A86E3C" ${S(3)}/>`;
-  g += `<rect x="300" y="26" width="34" height="140" fill="#C99760" ${S(3)}/><path d="M340,96 h20" ${S(4)}/><text x="24" y="210" font-family="Patrick Hand, cursive" font-size="30" fill="${OUT}">earth bricks + river mud, yearly</text></g>`;
+  g += `<rect x="300" y="26" width="34" height="140" fill="#C99760" ${S(3)}/><path d="M340,96 h20" ${S(4)}/><text x="24" y="210" font-family="Patrick Hand, cursive" font-size="30" fill="${OUT}">earth bricks + river mud, yearly</text></g>`; }
   g += ch('kwame', 520, M.kneel(0.2), 'curious', 'kwame_print', { scale: 1.05, y: FLOOR + 80, groundAll: true });
   return g + placeTag('Djenné, Mali') + caption('MUD! 🤩', 900);
 }
@@ -279,6 +282,7 @@ function losAngeles() {
   // foreground: chalk heart drawing, pebbles
   g += ground(1560, 51, ['#A39E92', '#8C877C', '#7DBA55'], ['pebble', 'tile', 'pebble']) + `<path d="M700,1740 c-40,-40 -80,10 0,60 c80,-50 40,-100 0,-60" fill="none" stroke="#F25BA0" stroke-width="7" opacity=".8"/><text x="770" y="1786" font-family="Patrick Hand, cursive" font-size="48" fill="#F25BA0" opacity=".9">you matter</text>`;
   // crew: Kwame and Emma kneel at eye level handing water + a hygiene kit; Jake and Budi stand at the edges
+  if (!window.BG_ONLY) {
   const bottle = (x, y) => `<rect x="${x - 10}" y="${y - 38}" width="20" height="38" rx="5" fill="#9FD3F5" ${S(3)}/><rect x="${x - 7}" y="${y - 46}" width="14" height="8" fill="#2F6FC0" ${S(2)}/>`;
   const ko = { x: 420, y: 1580, scale: .72, facing: 1, pose: M.kneel(0.2), outfit: 'kwame_casual', groundAll: true };
   g += R.draw('kwame', Object.assign({ expr: 'happy', t: .3 }, ko));
@@ -287,8 +291,9 @@ function losAngeles() {
   g += R.draw('emma', Object.assign({ expr: 'happy', t: .3 }, eo));
   const [ex, ey] = R.where('emma', eo, 'wrist_f'); g += `<rect x="${ex - 34}" y="${ey - 20}" width="60" height="44" rx="8" fill="#F2C230" ${S(3)}/><path d="M${ex - 19},${ey - 20} v-12 h30 v12" fill="none" ${S(3)}/>`;
   g += ch('jake', 150, M.talkFront(0.3), 'talkO', 'jake_casual', { scale: .72, y: 1780 }) + ch('budi', 600, M.idleFront(0.5), 'happy', 'budi_casual', { scale: .7, y: 1860 });
+  }
   // message card (top): no numbers, no websites
-  g += `<g transform="translate(60,260)"><rect x="0" y="0" width="960" height="300" rx="36" fill="#FFF7E6" ${S(7)}/>
+  if (!window.BG_ONLY) g += `<g transform="translate(60,260)"><rect x="0" y="0" width="960" height="300" rx="36" fill="#FFF7E6" ${S(7)}/>
   <text x="480" y="100" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="68" fill="#C23B3B">EVERYONE DESERVES</text><text x="480" y="172" text-anchor="middle" font-family="'Baloo 2', cursive" font-size="68" fill="#C23B3B">A HOME 🏠</text>
   <text x="480" y="252" text-anchor="middle" font-family="Patrick Hand, cursive" font-size="54" fill="${OUT}">They are human too. Let's care. 💛</text></g>`;
   return g + placeTag('Los Angeles, USA') + caption('Say hello. Share kindness.', 1000);
