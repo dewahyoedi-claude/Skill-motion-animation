@@ -7,7 +7,7 @@
 | ElevenLabs TTS (optional voices) | 4 voices (Jake, Emma, Kwame, Budi) reading 1,599 characters, plus ~25% for retakes ≈ **2,000 characters** | ~2,000 chars | **872 of 10,000 chars left** (free tier, resets 28 Dec 2026) | ⚠️ Not enough |
 | ElevenLabs voices | Use 4 ready-made library voices (no voice slots used). Designing 4 custom voices won't fit: the free tier has 3 slots | 0 slots | 0 of 3 used | ✅ OK with library voices |
 | ElevenLabs transcription | Word timings for captions and mouth sync | small; billed separately from TTS characters | n/a | ✅ |
-| Higgsfield (not needed) | Optional AI background plates: Nano Banana Pro 9:16 = **2 credits/image** → 11 plates = 22 (44 with 2 variations). Kling 3.0 video = 10 credits per 5 s clip (not planned) | 0 for the planned route | **0 credits**, free plan | ❌ Can't use without credits |
+| Higgsfield | Not used (your choice) | 0 | n/a | 🚫 Excluded |
 
 ## Voice options
 | Option | Credits | Result |
