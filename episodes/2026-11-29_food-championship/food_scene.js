@@ -40,6 +40,32 @@ function arena(t) {
 function belt(cx, cy, s, spin = 1) { return `<g transform="translate(${f1(cx)},${f1(cy)}) scale(${(s * spin).toFixed(3)},${s.toFixed(3)})"><rect x="-260" y="-50" width="520" height="100" rx="40" fill="#1A1A1A" stroke="${O}" stroke-width="6"/><ellipse cx="0" cy="0" rx="130" ry="110" fill="url(#gold)" stroke="${O}" stroke-width="7"/><ellipse cx="0" cy="0" rx="92" ry="76" fill="none" stroke="#A87A10" stroke-width="8"/>${TT(0, 22, 64, '🍽️', '#fff', 'stroke-width="0"')}<circle cx="-190" cy="0" r="24" fill="url(#gold)" stroke="${O}" stroke-width="4"/><circle cx="190" cy="0" r="24" fill="url(#gold)" stroke="${O}" stroke-width="4"/></g>`; }
 function starBurst(x, y, r, c) { let p = ''; for (let i = 0; i < 20; i++) { const a = i * Math.PI / 10, rr = i % 2 ? r * .45 : r; p += `${i ? 'L' : 'M'}${f1(x + Math.cos(a) * rr)},${f1(y + Math.sin(a) * rr)}`; } return `<path d="${p}Z" fill="${c}" stroke="${O}" stroke-width="6"/>`; }
 
+
+/* ---------------------------------------------------------------- Jake & friends in the front row */
+const RG = window.ToonRig, MV = RG.MOVES;
+const CREW = [['emma', 170, 'emma_casual', 1.4], ['jake', 410, 'jake_explorer', .3], ['budi', 670, 'budi_casual', 2.9], ['kwame', 915, 'kwame_casual', 2.2]];
+function popcorn(x, y) { let g = `<path d="M${f1(x - 30)},${f1(y - 40)} l8,62 h44 l8,-62 Z" fill="#FFFFFF" stroke="${O}" stroke-width="4"/>`; for (let i = 0; i < 3; i++) g += `<rect x="${f1(x - 26 + i * 18)}" y="${f1(y - 38)}" width="8" height="58" fill="#E8324A"/>`; for (let i = 0; i < 7; i++) g += `<circle cx="${f1(x - 26 + i * 9)}" cy="${f1(y - 44 - (i % 2) * 8)}" r="9" fill="#FFF3C0" stroke="#E8C870" stroke-width="2"/>`; return g; }
+/* mood: 'watch' (eating popcorn, swaying), 'cheer' (jumping, arms up), 'shock' (surprised, hands up), 'dance' */
+function crewRow(t, mood, k = 0) {
+  let g = `<rect x="0" y="1580" width="${W}" height="340" fill="#1A1430"/>`;
+  for (let i = 0; i < 5; i++) g += `<rect x="${i * 230 - 20}" y="1620" width="200" height="170" rx="30" fill="#8A1E28" stroke="${O}" stroke-width="5"/>`;
+  CREW.forEach(([id, x, outfit, seed], i) => {
+    let pose, expr = 'happy';
+    const lag = i * .09;
+    if (mood === 'cheer') { pose = k - lag < 1.2 && k - lag > 0 ? MV.jumpFront(k - lag) : MV.cheer(t + seed); expr = 'laugh'; }
+    else if (mood === 'shock') { pose = MV.shrug(t); expr = 'surprised'; }
+    else if (mood === 'dance') { pose = MV.dance(t + seed * .3, .8, i % 2); expr = 'laugh'; }
+    else { pose = MV.idleFront(t + seed); expr = Math.sin(t * 2 + seed) > .6 ? 'laugh' : 'happy'; }
+    const y = 2060 + (mood === 'watch' ? Math.sin(t * 2.2 + seed) * 6 : 0);
+    const o = { x, y, scale: 1.0, facing: 1, pose, expr, outfit, blink: ((t * .93 + seed) % 3.4) < .12, t };
+    g += RG.draw(id, o);
+  });
+  if (mood === 'watch' || mood === 'shock') g += popcorn(470, 1800 + Math.sin(t * 3) * 4) + popcorn(730, 1800 + Math.sin(t * 3 + 1) * 4);
+  g += `<rect x="-10" y="1790" width="${W + 20}" height="140" fill="#2A2050" stroke="${O}" stroke-width="6"/><rect x="-10" y="1790" width="${W + 20}" height="18" fill="#F2C230"/>`;
+  g += TT(540, 1880, 40, '🍽️ WORLD FOOD CHAMPIONSHIP 🍽️', '#FFD93D');
+  return g;
+}
+
 /* ---------------------------------------------------------------- phases */
 function vsPhase(s, lt, d, t) {
   let g = `<path d="M0,0 H${W} V${H * .46} L0,${H * .54} Z" fill="url(#red)"/><path d="M0,${H * .54} L${W},${H * .46} V${H} H0 Z" fill="url(#blue)"/>`;
@@ -111,6 +137,7 @@ function resultPhase(s, lt, d, t) {
   if (lt > imp + .9) { const bp = back((lt - imp - .9) / .4); g += `<g transform="translate(${f1(winner[1])},${f1(winner[2] - 250)}) scale(${(bp * .55).toFixed(3)})">${belt(0, 0, 1, Math.cos(t * 3))}</g>`; }
   const sp = (lt - imp - .15) / .3;
   if (sp > 0) { const sc = sp < 1 ? lp(3, 1, ez(sp)) : 1 + .03 * Math.sin(t * 10); g += `<g transform="translate(540,520) rotate(-10) scale(${sc.toFixed(3)})" opacity="${f1(cl(sp * 2))}"><rect x="-${KO ? 230 : 300}" y="-115" width="${KO ? 460 : 600}" height="230" rx="36" fill="#E8324A" stroke="#fff" stroke-width="16"/>${TT(0, 68, 190, KO ? 'KO!' : 'TKO!', '#fff', 'stroke-width="20"')}</g>`; }
+  const k2 = lt - imp; g += crewRow(t, k2 < 0 ? 'watch' : (s.kind === 'final' && k2 < 1.4) ? 'shock' : 'cheer', s.kind === 'final' ? k2 - 1.4 : k2);
   const [wn, wc, wf] = INFO[s.winner];
   if (lt > imp + .6) g += TT(540, 200, wn.length > 13 ? 56 : 72, `${wn} WINS!`, '#FFD93D') + (s.streak > 1 ? TT(540, 275, 44, `🔥 WIN STREAK: ${s.streak}`, '#FFFFFF') : TT(540, 275, 44, `${wf} NEW CHAMPION`, '#FFFFFF'));
   return g;
@@ -119,12 +146,11 @@ function intro(lt, d, t) {
   let g = arena(t);
   const ids = ['pho', 'sushi', 'ramen', 'butter', 'birria', 'kulcha', 'pizza', 'arroz', 'lepinja', 'rendang', 'kontosouvli', 'sate', 'cag', 'tajarin', 'vori'];
   const k = Math.floor(lt / .38) % ids.length, kp = (lt % .38) / .38;
-  if (lt < 6) g += food(ids[k], lp(1300, -220, kp), 1050, .9, (kp - .5) * 30);
+  if (lt < 6) g += food(ids[k], lp(1300, -220, kp), 960, .9, (kp - .5) * 30);
   const ts = back((lt - .3) / .5);
   if (ts > 0) g += `<g transform="translate(540,420) scale(${ts.toFixed(3)})">${TT(0, -80, 92, 'WORLD FOOD', '#FFD93D', 'letter-spacing="3"')}${TT(0, 40, 120, 'CHAMPIONSHIP', '#FFFFFF')}</g>`;
   if (lt > 2.2) g += belt(540, 700, .75 * back((lt - 2.2) / .5), Math.cos(t * 2.5));
-  if (lt > 4.2) g += withIn(lt - 4.2, TT(540, 1350, 66, '15 DISHES · 1 BELT', '#FFFFFF'));
-  if (lt > 5.4) g += withIn(lt - 5.4, TT(540, 1440, 54, 'Winner stays in the ring!', '#FFD93D'));
+  g += crewRow(t, lt > 6.6 ? 'cheer' : 'watch', lt - 6.6);
   if (lt > 6.6) { const ss = back((lt - 6.6) / .4); g += `<g transform="translate(540,1080) scale(${ss.toFixed(3)})">${TT(0, 40, 150, 'FIGHT!', '#E8324A', 'stroke-width="20"')}</g>`; }
   return g;
 }
@@ -134,23 +160,24 @@ function champion(lt, d, t) {
   for (let i = 0; i < 150; i++) { const x = (rn(i, 11) * W + Math.sin(t * 2 + i) * 30), y = ((rn(i, 12) * 1700 + lt * (180 + rn(i, 16) * 200)) % 1700) - 100; g += `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(14 + rn(i, 13) * 12)}" height="${f1(8 + rn(i, 14) * 8)}" fill="${['#FFD93D', '#E8324A', '#3C9BFF', '#7DD87D', '#F25BA0'][i % 5]}" transform="rotate(${f1(rn(i, 15) * 180 + t * 200)},${f1(x)},${f1(y)})"/>`; }
   g += `<circle cx="540" cy="1000" r="${f1(420 + 20 * Math.sin(t * 4))}" fill="url(#glowG)"/>`;
   g += window.waving('PY', 40, 760, 210, t, { pole: 420 }) + window.waving('PY', 830, 760, 210, t, { pole: 420, phase: 1 });
-  g += food('vori', 540, 980 - Math.abs(Math.sin(t * 3)) * 40, 1.5 * back(lt / .6));
-  if (lt > .8) g += belt(540, 1330, .95 * back((lt - .8) / .5), Math.cos(t * 2));
+  g += food('vori', 540, 880 - Math.abs(Math.sin(t * 3)) * 40, 1.4 * back(lt / .6));
+  if (lt > .8) g += belt(540, 1170, .85 * back((lt - .8) / .5), Math.cos(t * 2));
   if (lt > .3) g += withIn(lt - .3, TT(540, 230, 74, 'UNDISPUTED', '#FFD93D') + TT(540, 330, 74, 'WORLD FOOD CHAMPION', '#FFFFFF'));
   if (lt > 1.2) g += `<g transform="translate(540,560) scale(${back((lt - 1.2) / .5).toFixed(3)})">${TT(0, 0, 150, 'VORI-VORI', '#FFFFFF')}${TT(0, 90, 64, 'from PARAGUAY 🇵🇾', '#BDE6FF')}</g>`;
-  if (lt > 5.5) { g += withIn(lt - 5.5, `<rect x="90" y="1450" width="900" height="100" rx="30" fill="#FFF7E6" stroke="${O}" stroke-width="6"/>` + TT(540, 1518, 52, 'Disagree? Fight in the comments 👇', '#C23B3B', 'stroke-width="0"')); }
+  if (lt > 5.5) { g += withIn(lt - 5.5, `<rect x="90" y="1300" width="900" height="100" rx="30" fill="#FFF7E6" stroke="${O}" stroke-width="6"/>` + TT(540, 1368, 52, 'Disagree? Fight in the comments 👇', '#C23B3B', 'stroke-width="0"')); }
+  g += crewRow(t, 'dance');
   g += TT(540, 150, 28, 'Judged by TasteAtlas Awards 2025/26 ratings', '#BBBBBB', 'stroke-width="0"');
   return g;
 }
 
 /* ---------------------------------------------------------------- frame */
-function capOver(t) {
+function capOver(t, base = 1700) {
   const ch = FD.SEGS[FD.SEGS.length - 1]; if (t > ch.t0 + 5.5) return '';
   const c = FD.CAPS.find(c => t >= c.t0 - .05 && t < c.t1 + .1); if (!c) return '';
   const words = c.txt.split(' '), lines = []; let cur = '';
   words.forEach(w => { if ((cur + ' ' + w).trim().length > 30) { lines.push(cur.trim()); cur = w; } else cur += ' ' + w; }); if (cur.trim()) lines.push(cur.trim());
   const show = lines.slice(-3), h = 26 + show.length * 54;
-  return `<rect x="60" y="${1700 - h}" width="960" height="${h}" rx="24" fill="#000" opacity=".62"/>` + show.map((l, i) => TT(540, 1700 - h + 62 + i * 54, 46, l.replace(/&/g, '&amp;'), '#FFFFFF', 'stroke-width="0"')).join('');
+  return `<rect x="60" y="${base - h}" width="960" height="${h}" rx="24" fill="#000" opacity=".62"/>` + show.map((l, i) => TT(540, base - h + 62 + i * 54, 46, l.replace(/&/g, '&amp;'), '#FFFFFF', 'stroke-width="0"')).join('');
 }
 window.frame = function (t) {
   const s = FD.SEGS.find(s => t >= s.t0 && t < s.t1) || FD.SEGS[FD.SEGS.length - 1];
@@ -164,7 +191,8 @@ window.frame = function (t) {
   if (shake) g = `<g transform="translate(${f1(Math.sin(t * 90) * shake)},${f1(Math.cos(t * 77) * shake)})">${g}</g>`;
   const near = FD.SEGS.some(x => x.t0 > 0 && Math.abs(t - x.t0) < .12);
   if (near) g += `<rect width="${W}" height="${H}" fill="#FFFFFF" opacity="${f1(1 - Math.min(...FD.SEGS.map(x => Math.abs(t - x.t0))) / .12) * .8}"/>`;
-  g += capOver(t);
+  const crewOn = s.kind === 'intro' || s.kind === 'champ' || (s.res_t !== undefined && t >= s.res_t);
+  g += capOver(t, crewOn ? 1440 : 1700);
   if (t < .3) g += `<rect width="${W}" height="${H}" fill="#000" opacity="${f1(1 - t / .3)}"/>`;
   if (t > FD.DUR - .6) g += `<rect width="${W}" height="${H}" fill="#000" opacity="${f1((t - FD.DUR + .6) / .6)}"/>`;
   document.getElementById('root').innerHTML = g;
