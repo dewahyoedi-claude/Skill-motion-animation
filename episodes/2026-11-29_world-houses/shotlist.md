@@ -8,7 +8,7 @@ with 30–80 drawn details per scene and ambient motion (people, animals, birds,
 | 1 | 0:00–0:07 | Jake · `jake_explorer` | `run` toward camera, then `point` up · surprised→happy | "World Street": a cube house, a thatched A-frame, a mud house, a skinny canal house, a ger and a horn-roof house side by side; bunting, a postbox, a cat, signposts with country arrows | Pull-back reveal (z 1.9→0.85) | Sketch-line wipe (pencil SFX) |
 | 2 | 0:07–0:14 | All four · default outfits | each `jumpFront` in turn, then `cheer` · laugh | Same street; giant world map board, a spinning globe, a tour bus, flags | Orbit / arc left→right | Globe spin match cut |
 | 3 | 0:14–0:17 | Jake | `talkFront`, thumbs to camera · determined | Close on the globe; a paper-plane path flies out | Slow push-in | Push through the map (whoosh) |
-| 4 | 0:17–0:31 | Emma `emma_dress` + Jake | Emma `walk` down cliff steps, `point` at a dome · talkA/O | Oia: stacked white cave houses, blue domes, bell tower, windmill, caldera sea, boats, bougainvillea, cats on walls, laundry; QUIZ card: A) fashion B) sun C) paint was cheap | Tracking beside walk, then tilt down into a cave home cut-away (rock-thickness diagram, sun arrows bouncing off) | Whip pan right |
+| 4 | 0:17–0:31 | Emma `emma_dress` + Jake | Emma `walk` down cliff steps, `point` at a dome · talkA/O | Oia: stacked white cave houses, blue domes, bell tower, windmill, caldera sea, boats, bougainvillea, cats on walls, laundry | Tracking beside walk, then tilt down into a cave home cut-away (rock-thickness diagram, sun arrows bouncing off) | Whip pan right |
 | 5 | 0:31–0:46 | Jake `jake_rain` (cold-weather: coat, scarf added as a one-off outfit) | `walk` in snow, slips (`slipFall`) as snow slides off a roof · dizzy→laugh | Shirakawa-go: rows of steep thatched gassho houses, rice paddies under snow, cedar forest, footbridge, snow falling, smoke from hearths; cut-away of the attic with silkworm trays; 2 m height bar | Low-angle tilt up the roof | Snow wipe (snowball hits lens) |
 | 6 | 0:46–1:01 | Kwame `kwame_print` | `walk`, crouches (`kneel`) to touch a mud wall, `cheer` · curious→happy | Djenné: two-storey earth houses with wooden rodier poles, the Great Mosque's towers behind, river, pirogue boats, market mats, goats, plasterers on ladders; brick → plaster layer diagram | Low tracking shot, then crane up to the mosque | Mud-splat wipe |
 | 7 | 1:01–1:15 | Emma `emma_winter` (light coat) + Jake | Emma `point` at hook; a sofa is hoisted on a rope; Jake `jumpFront` out of its way · surprised | Amsterdam canal: 8 narrow gabled houses (step, neck, bell gables), hoist beams, bikes, a canal boat, bridge, tulips, gulls; lean-angle diagram; legend card about the tax story | Overhead top-down on the canal, then rack focus to the hook | Rope swing match cut |
@@ -18,10 +18,10 @@ with 30–80 drawn details per scene and ambient motion (people, animals, birds,
 | 11 | 1:54–2:00 | All four | `dance` / `waveFront` · laugh | World Street at sunset, all houses lit | Pull back to wide | End card "Which house next? 👇" |
 
 Rules checked: no camera move repeats back-to-back; every character always moving (idle breathing minimum);
-faces, quiz cards and captions stay out of the bottom 20% and the right edge.
+faces, labels and captions stay out of the bottom 20% and the right edge.
 Clothing: everyday clothes only; no ceremonial dress. The Minangkabau scene shows everyday wear, not the bundo kanduang ceremonial headdress.
 
 ## Sound plan (`soundscape.py`, synthesized, 0 credits)
 Beds per stop: city (street), beach (Santorini), forest+wind (Japan), market (Djenné), city+water (Amsterdam), forest/wind (steppe),
-room (underground), forest+bird (Sumatra). SFX: whoosh on every wipe, pop on outfit changes, thud on the slip, chime on each quiz reveal,
+room (underground), forest+bird (Sumatra). SFX: whoosh on every wipe, pop on outfit changes, thud on the slip, chime on each answer,
 a ticking 3-2-1 countdown, boing on jumps.

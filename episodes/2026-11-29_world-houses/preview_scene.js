@@ -43,15 +43,6 @@ function placeTag(txt, sub) {
   return `<g transform="translate(60,150)"><rect x="0" y="0" width="${34 + txt.length * 26}" height="78" rx="18" fill="#FFF7E6" ${S(5)}/><text x="22" y="54" font-family="'Baloo 2', cursive" font-weight="700" font-size="44" fill="${OUT}">📍 ${txt}</text>
   ${sub ? `<text x="24" y="118" font-family="'Baloo 2', cursive" font-weight="700" font-size="32" fill="#fff" stroke="${OUT}" stroke-width="7" paint-order="stroke">${sub}</text>` : ''}</g>`;
 }
-function quiz(q, opts, count, pick = -1) {
-  let g = `<g transform="translate(70,290)"><rect x="0" y="0" width="860" height="${150 + opts.length * 78}" rx="34" fill="#FFF7E6" ${S(7)}/>
-  <rect x="24" y="-34" width="250" height="68" rx="22" fill="#FF6B4A" ${S(6)}/><text x="149" y="14" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="40" fill="#fff" stroke="${OUT}" stroke-width="5" paint-order="stroke">GUESS IT!</text>
-  <text x="40" y="106" font-family="'Baloo 2', cursive" font-weight="900" font-size="52" fill="${OUT}">${q}</text>`;
-  opts.forEach((o, i) => { const on = i === pick;
-    g += `<rect x="40" y="${140 + i * 78}" width="640" height="62" rx="20" fill="${on ? '#7DD87D' : '#fff'}" ${S(5)}/><text x="64" y="${183 + i * 78}" font-family="Patrick Hand, cursive" font-size="44" fill="${OUT}">${'ABC'[i]}) ${o}</text>`; });
-  g += `<circle cx="770" cy="${150 + opts.length * 39}" r="70" fill="#FFD93D" ${S(7)}/><text x="770" y="${178 + opts.length * 39}" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="84" fill="${OUT}">${count}</text></g>`;
-  return g;
-}
 function caption(txt, y = 1190) {
   return `<text x="540" y="${y}" text-anchor="middle" font-family="'Baloo 2', cursive" font-weight="900" font-size="72" fill="#fff" stroke="${OUT}" stroke-width="14" paint-order="stroke">${txt}</text>`;
 }
@@ -156,11 +147,11 @@ function santorini() {
   for (let i = 0; i < 4; i++) g += `<path d="M${130 + i * 40},${FLOOR + 20} l8,-46 h24 l8,46 Z" fill="#C86A3C" ${S(3)}/>` + flower(150 + i * 40, FLOOR - 36, i % 2 ? '#FF6B4A' : '#D8327A', 10);
   g += ground(FLOOR - 160, 21, ['#E3DED2', '#2F6FC0', '#D8327A', '#C86A3C'], ['tile', 'tile', 'petal', 'stone']);
   // sun arrows bouncing off a wall (diagram)
-  g += label(560, 700, ['☀️ White lime bounces', 'the heat away', '⛰️ Yposkafa: homes dug', 'into volcanic rock'], 470);
-  g += `<path d="M600,880 l90,90" stroke="#FF6B4A" stroke-width="8" marker-end=""/><path d="M690,970 l90,-90" stroke="#FFB03A" stroke-width="8" stroke-dasharray="14 10"/>`;
+  g += label(560, 300, ['☀️ White lime bounces', 'the heat away', '⛰️ Yposkafa: homes dug', 'into volcanic rock'], 470);
+  g += `<path d="M700,520 l90,90" stroke="#FF6B4A" stroke-width="8" marker-end=""/><path d="M790,610 l90,-90" stroke="#FFB03A" stroke-width="8" stroke-dasharray="14 10"/>`;
   // characters
   g += ch('emma', 470, M.point(0.4), 'talkA', 'emma_dress', { scale: 1.05, y: FLOOR + 120 }) + ch('jake', 230, M.idleFront(0.3), 'curious', 'jake_casual', { scale: .9, y: FLOOR + 120 });
-  return g + placeTag('Santorini, Greece') + quiz('Why so white?', ['Fashion', 'The SUN', 'Paint was cheap'], 2);
+  return g + placeTag('Santorini, Greece') + caption('Why so WHITE? 🤔', 900);
 }
 
 /* ============================== 3. DJENNÉ */
@@ -198,11 +189,11 @@ function djenne() {
   g += goat(860, 1470, -1) + goat(980, 1430) + chicken(700, 1440) + person(70, 1380, .7, '#7A1F7A', '#7A4A2C', `<path d="M-22,-104 q22,-30 44,0" fill="#FFD93D" ${S(3)}/>`);
   g += ground(FLOOR - 120, 31, ['#B88550', '#8A5A30', '#E8B53A', '#C99760'], ['stone', 'pebble', 'pebble', 'stone']) + `<path d="M380,1820 q20,-50 60,-40 M460,1860 q20,-50 60,-40" fill="none" stroke="#A07040" stroke-width="8"/><ellipse cx="200" cy="1760" rx="70" ry="40" fill="#C8A060" ${S(4)}/><ellipse cx="200" cy="1748" rx="52" ry="18" fill="#E86A3A" ${S(3)}/>` + chicken(120, 1880, '#E8A030');
   // diagram: brick -> plaster layers
-  g += `<g transform="translate(620,700)"><rect x="0" y="0" width="420" height="230" rx="20" fill="#FFF7E6" ${S(5)}/>`;
+  g += `<g transform="translate(620,300)"><rect x="0" y="0" width="420" height="230" rx="20" fill="#FFF7E6" ${S(5)}/>`;
   for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) g += `<rect x="${24 + k * 64 + (r % 2) * 30}" y="${30 + r * 46}" width="60" height="40" fill="#A86E3C" ${S(3)}/>`;
   g += `<rect x="300" y="26" width="34" height="140" fill="#C99760" ${S(3)}/><path d="M340,96 h20" ${S(4)}/><text x="24" y="210" font-family="Patrick Hand, cursive" font-size="30" fill="${OUT}">earth bricks + river mud, yearly</text></g>`;
   g += ch('kwame', 520, M.kneel(0.2), 'curious', 'kwame_print', { scale: 1.05, y: FLOOR + 80, groundAll: true });
-  return g + placeTag('Djenné, Mali') + quiz("What's it made of?", ['Stone', 'Wood', 'MUD'], 1, 2);
+  return g + placeTag('Djenné, Mali') + caption('MUD! 🤩', 900);
 }
 
 /* ============================== 4. WEST SUMATRA */
@@ -238,9 +229,9 @@ function sumatra() {
   g += chicken(860, 1480) + chicken(940, 1470, '#F3EBDD', -1) + chicken(340, 1475, '#2B2118', 1);
   for (let i = 0; i < 9; i++) g += flower(40 + i * 120, 1495 + (i % 2) * 14, ['#FF6B4A', '#FFD93D', '#D8327A'][i % 3], 11);
   g += ground(FLOOR - 140, 41, ['#5E9C48', '#7DBA55', '#FF6B4A', '#FFD93D', '#B3A58A'], ['tuft', 'tuft', 'petal', 'petal', 'stone']) + `<path d="M540,${H} Q600,1700 640,${hy}" fill="none" stroke="#D9C29A" stroke-width="90"/>`;
-  g += label(30, 700, ['🐃 Roof tips like buffalo horns', '   (legend of a buffalo contest)', '👩‍👧 Owned by women:', '   mother → daughter'], 470);
+  g += label(30, 300, ['🐃 Roof tips like buffalo horns', '   (legend of a buffalo contest)', '👩‍👧 Owned by women:', '   mother → daughter'], 470);
   g += ch('budi', 560, M.waveFront(0.35), 'happy', 'budi_casual', { scale: 1.05, y: FLOOR + 100 }) + ch('emma', 860, M.point(0.4), 'surprised', 'emma_casual', { scale: .9, y: FLOOR + 100, facing: -1 });
-  return g + placeTag('West Sumatra, Indonesia') + quiz("What's the roof shaped like?", ['Boats', 'Buffalo horns', 'Mountains'], 3);
+  return g + placeTag('West Sumatra, Indonesia') + caption('Buffalo horns! 🐃', 900);
 }
 
 window.frame = function (t) {

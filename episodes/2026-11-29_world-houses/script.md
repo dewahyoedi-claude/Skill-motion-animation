@@ -1,8 +1,8 @@
 # Why Does Every House Look Different? (Jake & Friends World Tour)
 Length: ~2:00 · 9:16 · English · Cast: Jake (host), Emma, Kwame, Budi
 
-Each stop: a friend asks the viewer a **GUESS IT!** question (quiz card with 3 options + 3-2-1 countdown on screen),
-then gives the answer in one or two punchy lines. Details the friends no longer say are shown as on-screen
+Each stop: a friend asks the viewer a question straight to camera (no quiz card), a short beat to think,
+then the answer in one or two punchy lines. Details the friends no longer say are shown as on-screen
 labels and cut-away diagrams instead. Jake reacts and keeps the energy up.
 
 | # | Time | Speaker | Line |
