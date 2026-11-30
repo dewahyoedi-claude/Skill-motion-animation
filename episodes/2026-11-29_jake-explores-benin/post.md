@@ -19,3 +19,9 @@ Sources: Wikipedia (Ganvié, Tammari people), Euronews, Africanews, UNESCO World
 
 #Shorts #Benin #Africa
 ```
+
+## Tags (paste into the Tags box, 375 of 500 characters)
+benin, benin travel, ganvie, venice of africa, stilt village, lake nokoue, ouidah, temple of pythons, vodun days, door of no return, abomey, royal palaces of abomey, dahomey, agojie, the woman king, tata somba, pendjari national park, west african lions, porto novo, west africa, africa travel, explore africa, animated travel, cartoon explainer, lifetoondaily, jake explores
+
+## Hashtags
+#Shorts #Benin #Africa #Travel #Ganvie #WestAfrica #LifeToonDaily
