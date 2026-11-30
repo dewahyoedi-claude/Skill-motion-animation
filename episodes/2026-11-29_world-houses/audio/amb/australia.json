@@ -1,0 +1,1 @@
+{"duration": 10.199999999999994, "beds": ["room"], "events": [{"type": "whoosh", "t": 0.05, "gain": 0.8}, {"type": "whoosh", "t": 4.9}], "fade_in": 0.3, "fade_out": 0.3, "seed": 69}

@@ -1,0 +1,1 @@
+{"duration": 10.9, "beds": ["beach"], "events": [{"type": "whoosh", "t": 0.05, "gain": 0.8}, {"type": "chime", "t": 4.6}], "fade_in": 0.3, "fade_out": 0.3, "seed": 35, "steps": {"period": 1.1, "ranges": [[0.3, 2.5]], "surface": "hard"}}

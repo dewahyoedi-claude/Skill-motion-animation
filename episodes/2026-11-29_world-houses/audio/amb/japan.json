@@ -1,0 +1,1 @@
+{"duration": 13.500000000000002, "beds": ["forest"], "events": [{"type": "whoosh", "t": 0.05, "gain": 0.8}, {"type": "thud", "t": 7.6}, {"type": "whoosh", "t": 7.0}], "fade_in": 0.3, "fade_out": 0.3, "seed": 61, "steps": {"period": 1.1, "ranges": [[0.3, 2.5]], "surface": "grass"}}

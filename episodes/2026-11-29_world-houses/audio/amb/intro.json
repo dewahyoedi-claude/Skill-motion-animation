@@ -1,0 +1,1 @@
+{"duration": 7.399999999999999, "beds": ["city"], "events": [{"type": "whoosh", "t": 0.05, "gain": 0.8}, {"type": "boing", "t": 0.4}, {"type": "boing", "t": 1.2}, {"type": "boing", "t": 1.9}, {"type": "boing", "t": 2.8}, {"type": "chime", "t": 3.7}], "fade_in": 0.3, "fade_out": 0.3, "seed": 75}

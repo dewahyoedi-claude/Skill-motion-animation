@@ -1,0 +1,1 @@
+{"duration": 10.399999999999997, "beds": ["market"], "events": [{"type": "whoosh", "t": 0.05, "gain": 0.8}, {"type": "chime", "t": 4.4}], "fade_in": 0.3, "fade_out": 0.3, "seed": 0, "steps": {"period": 1.1, "ranges": [[0.3, 2.5]], "surface": "hard"}}
