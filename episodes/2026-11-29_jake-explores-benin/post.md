@@ -1,0 +1,21 @@
+# YouTube Short description: Jake Explores Benin
+
+```
+A whole town built on a LAKE? 🛶 Join Jake as he explores Benin, a small West African country full of big surprises! 🇧🇯
+
+📍 Ganvié: the "Venice of Africa", where about 20,000 people live in stilt houses on Lake Nokoué. Its name means "we survived".
+🐍 Ouidah: the Temple of Pythons, where pythons are sacred
+🥁 Vodun Days: every 10 January, Benin celebrates Vodun as an official religion
+🕊️ The Door of No Return: remembering the more than one million enslaved people shipped from this coast
+🏛️ Abomey: the Royal Palaces of the Kingdom of Dahomey (UNESCO World Heritage since 1985) and the Agojie, its women warriors
+🏰 Tata Somba: two-storey mud tower houses where the animals sleep downstairs
+🦁 Pendjari National Park: home to about 100 of West Africa's last 400 lions
+🗳️ Porto-Novo: in 1990, Benin changed to democracy peacefully
+
+🤔 Did you guess all 3 answers? Tell me in the comments!
+👇 Which country should Jake explore next?
+
+Sources: Wikipedia (Ganvié, Tammari people), Euronews, Africanews, UNESCO World Heritage Centre, African Parks, PBS.
+
+#Shorts #Benin #Africa
+```
