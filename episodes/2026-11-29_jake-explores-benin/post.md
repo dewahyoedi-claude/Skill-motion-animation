@@ -1,4 +1,12 @@
-# YouTube Short description: Jake Explores Benin
+# YouTube Short: Jake Explores Benin
+
+## Title (pick one)
+1. **A Whole Town Built on a LAKE?! 🛶 Exploring Benin 🇧🇯** ← recommended (47 characters)
+2. This African Country Has a Town on Water! 🇧🇯
+3. Benin: Pythons, Lake Towns & Women Warriors! 🐍
+4. I Explored Benin… Can You Guess These 3? 🤔🇧🇯
+
+## Description
 
 ```
 A whole town built on a LAKE? 🛶 Join Jake as he explores Benin, a small West African country full of big surprises! 🇧🇯
