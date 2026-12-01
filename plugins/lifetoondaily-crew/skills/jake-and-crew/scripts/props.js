@@ -167,6 +167,14 @@ const Fx = {
   }
 };
 
-const Props = { rng, scatter, tree, bush, rock, flowers, grass, mushroom, cloud, bird, butterfly, bench, lamp, fence, signpost, puddle, crate, barrel, Fx };
+function ball(x, y, s = 1, spin = 0) { // football on the ground or in the air: (x,y) is its centre
+  const k = Math.cos(spin);
+  return `<g transform="translate(${f(x)},${f(y)})"><circle r="${f(26 * s)}" fill="#FFFFFF" stroke="${OUT}" stroke-width="${f(4 * s)}"/>
+  <path d="M0,${f(-26 * s)} L${f(18 * s * k)},${f(-8 * s)} L${f(11 * s * k)},${f(16 * s)} L${f(-11 * s * k)},${f(16 * s)} L${f(-18 * s * k)},${f(-8 * s)} Z" fill="${OUT}"/></g>`;
+}
+function cone(x, y, s = 1) { // training cone
+  return `<path d="M${f(x - 22 * s)},${f(y)} L${f(x - 6 * s)},${f(y - 84 * s)} L${f(x + 6 * s)},${f(y - 84 * s)} L${f(x + 22 * s)},${f(y)} Z" fill="#F26B1D" stroke="${OUT}" stroke-width="${f(4 * s)}" stroke-linejoin="round"/><rect x="${f(x - 28 * s)}" y="${f(y - 8 * s)}" width="${f(56 * s)}" height="${f(10 * s)}" rx="4" fill="${OUT}"/>`;
+}
+const Props = { ball, cone, rng, scatter, tree, bush, rock, flowers, grass, mushroom, cloud, bird, butterfly, bench, lamp, fence, signpost, puddle, crate, barrel, Fx };
 if (typeof module !== 'undefined') module.exports = Props; else root.Props = Props;
 })(typeof window !== 'undefined' ? window : globalThis);

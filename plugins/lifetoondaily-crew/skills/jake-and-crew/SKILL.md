@@ -3,7 +3,7 @@ name: jake-and-crew
 description: Make LifeToonDaily cartoon videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed crew, Jake (host), Emma, Kwame and Budi, drawn and animated entirely in code (SVG + Playwright + ffmpeg, synthesized sound, no AI image/video services or credits). Human actions (sit, lie down, push-ups, kicks, punches, flips, handshakes, high fives, throws, spins), a 3D camera and world, rich backgrounds, and fast energetic cuts. Use when the user asks for a Jake / Jake & friends / LifeToonDaily video, episode, short, scene, character sheet, new outfit, new pose or move, a 3D or action scene, or a new crew member.
 ---
 
-# Jake & Crew (v1.1)
+# Jake & Crew (v1.2)
 
 Every video uses the same four characters, drawn by `scripts/toonrig.js`. Their faces, hair, skin, build and colour
 palette are **locked**: never redraw them by hand or describe them to an image model. Only the outfit, pose,
@@ -33,6 +33,7 @@ Check they exist before starting; install only what is missing.
    counts); no frozen poses over ~1.5 s.
 3. **Write the scene** as a scene file (contract in `references/scenes.md`). Start from a template:
    - `templates/starter_scene.js`: simple stage plus a list of beats. Best for most stories.
+   - `templates/cinematic_drone_scene.js`: **cinematic story** (v1.2): drone descent, low-angle tracking, Dutch tilt, dolly zoom (Vertigo), orbit, close-up, drone pull-up. Its sound follows the story (see below).
    - `templates/action_montage_scene.js`: **3D action template**: a moving perspective camera, a tiled floor, depth-sorted
      props, eight fast shots with impacts, shake, speed lines and wipe cuts. Copy it for energetic or action episodes.
    - `templates/jungle_walk_scene.js`: full parallax forest episode (5 camera moves, leaf wipes, sniffing animals).
@@ -43,8 +44,8 @@ Check they exist before starting; install only what is missing.
    `node scripts/render.js scene.js --preview 1.5,6,12.4 --outdir preview`
    Check: feet on the floor, hands not covering faces, props not hiding the action (close-ups hide foreground
    props), nobody cropped, text inside the safe zone (not in the bottom 20% or at the right edge, where the Shorts UI sits).
-5. **Sound**: write a spec and run `python3 scripts/soundscape.py sound.json sound.wav`. Beds: `jungle forest beach rain
-   night city market room`; effects: `step sniff whoosh pop boing thud toucan bird chime`. Time every effect to the
+5. **Sound that follows the story**: put the cues in the scene's `window.STORY` block (kick, cheer, bounce, rotor, swish…), each at the frame where the action happens, then run `node scripts/cues.js scene.js sound.json && python3 scripts/soundscape.py sound.json sound.wav`. The same file holds the moves and the camera, so the sound cannot drift from the picture. Older hand-written specs still work: `python3 scripts/soundscape.py spec.json sound.wav`. Beds: `jungle forest beach rain
+   night city market room field drone tension stadium`; effects: `step sniff whoosh pop boing thud toucan bird chime kick punch bounce clap cheer(dur) bonk land swish rotor(dur)`. Time every effect to the
    scene (footsteps from the walk period, a whoosh on each cut, a thud on each impact, a pop on outfit changes).
 6. **Render**: `node scripts/render.js scene.js out.mp4 --audio sound.wav` (1080×1920, 30 fps, H.264, AAC,
    loudness-normalised to −16 LUFS). Then pull 4–6 frames from the MP4 with ffmpeg and inspect them.
@@ -52,12 +53,24 @@ Check they exist before starting; install only what is missing.
    description, and hashtags (`#LifeToonDaily #Shorts` + 3–6 topic tags). Never upload or post anywhere unless the
    user explicitly asks.
 
+## Camera language (v1.2, `World3D`)
+- **Drone**: a high camera (`y` 900–1500) with `pitch` 60–85 looks down on the whole field. Descend to ground level
+  with a keyed move (`W3.keyCam`), and pull up again to end on a wide picture. Pair with a `rotor` cue for the whole move.
+- **Low angle**: `y` 20–40 with `pitch` −3 to 0 makes characters heroic. Track a runner by moving `x` with the subject.
+- **Dutch angle**: `roll` in degrees tilts the picture (6–10° for tension). Use it on the key action, then level it.
+- **Dolly zoom (Vertigo)**: `W3.dollyZoom` moves the camera and changes focal length `f` in proportion to the distance,
+  so the subject keeps its size while the background stretches.
+- **Orbit**: move `x` and `z` on a circle and set `yaw` towards the middle; keep `pitch` fixed.
+- **Cuts**: every cut between camera segments gets a wipe (`Fx.wipe`) plus a `swish` cue.
+- Keep the floor under the camera: `cam.floor(... Math.max(zMin, cam.z + 320), ...)` avoids near-plane artefacts when the
+  camera is low; a green ground rect under the floor hides any remaining gap.
+
 ## Pacing and energy (default for action or "energetic" briefs)
 - Cut every **0.8–1.6 s**. Each shot does one thing: one move, one camera idea.
 - Every cut is a **wipe** (`Fx.wipe`), a flash or a whip, and gets a matching whoosh or thud in the sound spec.
 - Strike moments (kick, punch, landing) get `Fx.impact` plus `Fx.shake`; landings get `Fx.dust`.
 - Fast motion gets `Fx.speedLines`. Use it for jabs, flips and runs, not for calm shots.
-- Vary the camera between shots: side profile, low angle, high angle (pitch 20+), close zoom (focal length), orbit.
+- Vary the camera between shots: side profile, low angle, high angle (pitch 20+), drone, Dutch tilt, dolly zoom, orbit.
 - Ease the camera between shots, but keep the characters' motion sharp: `keyed` already gives smooth splines.
 
 ## Using the rig (quick reference)

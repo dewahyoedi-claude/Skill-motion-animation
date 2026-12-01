@@ -84,3 +84,16 @@ Narration (only if the user asks): record or generate the voice, transcribe it f
 Pull frames from the MP4 at each shot (`ffmpeg -ss <t> -i out.mp4 -frames:v 1 f.jpg`) and look at them: consistent
 characters, feet on the floor, no hand over a face, props aligned, readable text, smooth cuts. Check the duration and
 audio with `ffprobe`.
+
+## Story sound (v1.2): `window.STORY` and `scripts/cues.js`
+```js
+window.STORY = {
+  duration: 15, beds: ['field', 'stadium'], fade_in: 0.4, fade_out: 1.0, seed: 7,
+  steps: { period: 0.62, ranges: [[2.0, 5.0]], surface: 'grass' },   // footsteps while someone runs on screen
+  cues: [ { t: 5.46, type: 'kick', pan: -0.3, gain: 0.7 }, { t: 8.0, type: 'cheer', dur: 4 }, { t: 0.1, type: 'rotor', dur: 2.6 } ]
+};
+```
+- Cue times are the frame where the action happens (the foot hits the ball at `t0 + the move's impact time`).
+- Types: `kick punch bounce clap cheer(dur) bonk land swish rotor(dur)` plus the older `step sniff whoosh pop boing thud toucan bird chime`.
+- Beds: `field` (wind, birds, distant crowd), `drone` (rotor hum), `tension` (heartbeat), `stadium` (crowd) plus the older ones.
+- `cues.js` checks every type, bed and time before writing the sound spec, so a typo fails early.

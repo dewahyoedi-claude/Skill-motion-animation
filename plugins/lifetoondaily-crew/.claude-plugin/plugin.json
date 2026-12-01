@@ -1,7 +1,7 @@
 {
   "name": "lifetoondaily-crew",
-  "version": "1.1.0",
-  "description": "Make LifeToonDaily cartoon Shorts with Jake, Emma, Kwame and Budi: a code-drawn character rig (walk, run, jump, sit, lie down, kick, punch, handshake, flip, dance and more), a 3D camera world with rich backgrounds and energetic action scenes, swappable outfits, scene templates, synthesized ambience/SFX, and an MP4 renderer. No AI image/video credits needed.",
+  "version": "1.2.0",
+  "description": "Make LifeToonDaily cartoon Shorts with Jake, Emma, Kwame and Budi: a code-drawn character rig (walk, run, jump, sit, lie down, kick, punch, handshake, flip, dance and more), a 3D camera world with cinematic drone, low-angle and dolly-zoom shots, rich backgrounds, energetic action scenes and story-driven sound, swappable outfits, scene templates, synthesized ambience/SFX, and an MP4 renderer. No AI image/video credits needed.",
   "author": {
     "name": "dewahyoedi-claude"
   },

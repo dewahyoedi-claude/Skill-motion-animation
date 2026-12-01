@@ -25,7 +25,12 @@ function camera(o) {
     const x1 = dx * cy_ - dz * sy_, z1 = dx * sy_ + dz * cy_;
     const y2 = dy * cp + z1 * sp, z2 = cp * z1 - sp * dy;
     if (z2 < 5) return null;
-    return { sx: c.cx + c.f * x1 / z2, sy: c.cy - c.f * y2 / z2, z: z2 };
+    let sx = c.cx + c.f * x1 / z2, sy = c.cy - c.f * y2 / z2;
+    if (c.roll) { // Dutch angle: tilt the whole picture around the centre
+      const r = c.roll * D, dx = sx - c.cx, dy = sy - c.cy;
+      sx = c.cx + dx * Math.cos(r) - dy * Math.sin(r); sy = c.cy + dx * Math.sin(r) + dy * Math.cos(r);
+    }
+    return { sx, sy, z: z2 };
   };
   c.billboard = (x, y, z, refZ = 1000) => {
     const p = c.proj(x, y, z); if (!p) return null;
@@ -65,6 +70,29 @@ function camera(o) {
   c.sortItems = items => items.slice().sort((a, b) => b.z - a.z);
   return c;
 }
-const World3D = { camera, orbit: (cx, cz, r, deg) => ({ x: cx + Math.sin(deg * D) * r, z: cz + Math.cos(deg * D) * r }) };
+/* keyCam(keys, t): camera parameters between keyframes [{t, x, y, z, yaw, pitch, f, roll}, ...].
+ * Hermite-smooth between keys, so a drone sweep or a crane move has no jerks at the keys. */
+function keyCam(keys, t, extra = {}) {
+  const n = keys.length; let a = keys[0], b = keys[n - 1], p0 = keys[0], p3 = keys[n - 1];
+  if (t <= keys[0].t) b = keys[0];
+  else for (let i = 0; i < n - 1; i++) if (t <= keys[i + 1].t) { a = keys[i]; b = keys[i + 1]; p0 = keys[i - 1] || keys[i]; p3 = keys[i + 2] || keys[i + 1]; break; }
+  if (t > keys[n - 1].t) { a = b = keys[n - 1]; }
+  const u = a === b ? 0 : (t - a.t) / (b.t - a.t), u2 = u * u, u3 = u2 * u;
+  const h = (v0, v1, v2, v3) => { const m1 = (v2 - v0) / 2, m2 = (v3 - v1) / 2; return (2 * u3 - 3 * u2 + 1) * v1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * v2 + (u3 - u2) * m2; };
+  const o = { ...extra };
+  for (const k of ['x', 'y', 'z', 'yaw', 'pitch', 'f', 'roll']) {
+    if (a[k] === undefined && b[k] === undefined) continue;
+    const g = q => (q[k] === undefined ? (b[k] ?? a[k]) : q[k]);
+    o[k] = h(g(p0), g(a), g(b), g(p3));
+  }
+  return o;
+}
+/* Dolly zoom ("Vertigo effect"): the subject keeps its size while the background stretches.
+ * Keep f proportional to the distance z so billboards stay the same size. zSubject: subject depth, f0 at zStart. */
+function dollyZoom(zStart, zEnd, f0, u) {
+  const z = zStart + (zEnd - zStart) * u;
+  return { z: z, f: f0 * z / zStart };
+}
+const World3D = { camera, keyCam, dollyZoom, orbit: (cx, cz, r, deg) => ({ x: cx + Math.sin(deg * D) * r, z: cz + Math.cos(deg * D) * r }) };
 if (typeof module !== 'undefined') module.exports = World3D; else root.World3D = World3D;
 })(typeof window !== 'undefined' ? window : globalThis);
