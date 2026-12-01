@@ -30,6 +30,37 @@ To place something visible at a given moment, use `placeX(time, screenOffset, pa
 - Puff cloud for outfit changes or appearances.
 Put a `whoosh` (wipe) or `pop` (puff) in the sound spec at the cut time.
 
+## 3D camera (v1.1, `scripts/world3d.js`, see `templates/action_montage_scene.js`)
+```js
+const W3 = window.World3D, P = window.Props;
+const cam = W3.camera({ x: 0, y: 200, z: -1000, yaw: 0, pitch: 4, f: 880, cx: 540, cy: 960 });
+// x right, y up, z forward; yaw turns the camera (degrees), pitch looks down (+), f is focal length (zoom).
+const bb = cam.billboard(x, 0, z);             // {sx, sy, s, z}: draw the character at sx, sy with scale*s
+R.draw(id, { x: bb.sx, y: bb.sy, scale: 1.2 * bb.s, pose, outfit, expr });
+items.push({ z: bb.z, svg }); items.sort((a, b) => b.z - a.z);   // far to near
+```
+- Background floor: `cam.floor(x0, x1, z0, z1, step, colA, colB)` (draw it first).
+- Solid blocks (crates, a stage, a wall): `cam.box(x, y, z, w, h, d, { top, left, right })` returns `{ svg, z }`.
+- Camera moves: interpolate `yaw`, `pitch`, `x`, `y`, `z` and `f` between two sets with an ease. A zoom changes `f`
+  (the billboards grow with it); a dolly changes `z`; an orbit moves `x` and `z` on a circle and sets `yaw` to look
+  at the middle (`W3.orbit(cx, cz, r, deg)` gives the position).
+- Pitch 18–26 looks down on the crew (good for push-ups and group shots). A camera below 150 looks heroic.
+- Keep one world scale: characters 1.0–1.5 near the middle of the shot, props 0.6–1.2 (the billboard does this).
+
+## Background dressing (v1.1, `scripts/props.js`)
+- Layer the set: far (trees, hills at z 1000–2500), middle (bushes, lamps, benches at z 300–900), near (grass tufts,
+  mushrooms, rocks at z −240 to −720). Set `near: true` on near props and hide them in close-ups (`noNear`).
+- Use `Props.scatter(seed, n, box, fn)` for natural fills (grass, flowers, bushes), with a seeded `rng`.
+- Vary tree kinds and tints (`'green'`, `'sage'`, `'dark'`, `'olive'`) so the world does not look copied.
+- Add life: birds (`bird(x,y,s,flap)` with a flap value that changes over time), butterflies, a sun, drifting clouds.
+
+## Energy effects (v1.1, `Props.Fx`)
+- `Fx.shake(age, amp, freq, decay)` → `[dx, dy]` offset. Apply it to a group with `transform="translate(dx,dy)"`.
+- `Fx.impact(age, x, y, s)` starburst for 0.5 s after a hit (`age` = seconds since the hit). Place it on a joint with `R.where`.
+- `Fx.dust(age, x, y, s)` puffs under feet on landings and kicks (0.6 s).
+- `Fx.speedLines(t, cx, cy, n, seed, r0, r1, col)` radiating lines for speed.
+- `Fx.wipe(t, t0, dur, col)` a full-frame colour wipe covering the cut. Put one at every cut.
+
 ## Props in the templates
 `table`, `ladder`, `chair`, `coconut`, `banana`, `stars` (dizzy), `notes` (music), `puff` in `move_test_scene.js`;
 trees, palms, ferns, monstera, heliconia, rocks, vines, deer, boar, monkey, toucan, butterflies in `jungle_walk_scene.js`.

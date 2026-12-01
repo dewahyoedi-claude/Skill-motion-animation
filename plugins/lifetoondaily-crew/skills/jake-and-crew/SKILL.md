@@ -1,9 +1,9 @@
 ---
 name: jake-and-crew
-description: Make LifeToonDaily cartoon videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed crew, Jake (host), Emma, Kwame and Budi, drawn and animated entirely in code (SVG + Playwright + ffmpeg, synthesized sound, no AI image/video services or credits). Use when the user asks for a Jake / Jake & friends / LifeToonDaily / "the crew" video, episode, short, scene, character sheet, new outfit, new pose or move, or a new crew member.
+description: Make LifeToonDaily cartoon videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed crew, Jake (host), Emma, Kwame and Budi, drawn and animated entirely in code (SVG + Playwright + ffmpeg, synthesized sound, no AI image/video services or credits). Human actions (sit, lie down, push-ups, kicks, punches, flips, handshakes, high fives, throws, spins), a 3D camera and world, rich backgrounds, and fast energetic cuts. Use when the user asks for a Jake / Jake & friends / LifeToonDaily video, episode, short, scene, character sheet, new outfit, new pose or move, a 3D or action scene, or a new crew member.
 ---
 
-# Jake & Crew
+# Jake & Crew (v1.1)
 
 Every video uses the same four characters, drawn by `scripts/toonrig.js`. Their faces, hair, skin, build and colour
 palette are **locked**: never redraw them by hand or describe them to an image model. Only the outfit, pose,
@@ -25,41 +25,67 @@ Check they exist before starting; install only what is missing.
 ## Workflow
 
 1. **Agree the brief before rendering anything.** Confirm: story / beats, which crew members, outfits, setting,
-   length (Shorts: 15–60 s), sound (ambience only, or with SFX; narration only if the user asks), and anything they
-   said not to do. If the user says "don't make the video before I confirm", show options or stills and stop.
-2. **Plan shots** in a short table: time, who, move, expression, outfit, camera, transition. Never two identical
-   camera moves in a row; keep every character doing something (idle breathing counts) — no frozen poses over ~2 s.
+   length (Shorts: 15–60 s), sound (ambience only, or with SFX; narration only if the user asks), whether it needs a
+   3D camera or action beats, and anything they said not to do. If the user says "don't make the video before I
+   confirm", show options or stills and stop.
+2. **Plan shots** in a table: time, shot length, who, move, expression, outfit, camera, transition. Use the pacing
+   rules below. Never two identical camera moves in a row; keep every character doing something (idle breathing
+   counts); no frozen poses over ~1.5 s.
 3. **Write the scene** as a scene file (contract in `references/scenes.md`). Start from a template:
    - `templates/starter_scene.js`: simple stage plus a list of beats. Best for most stories.
+   - `templates/action_montage_scene.js`: **3D action template**: a moving perspective camera, a tiled floor, depth-sorted
+     props, eight fast shots with impacts, shake, speed lines and wipe cuts. Copy it for energetic or action episodes.
    - `templates/jungle_walk_scene.js`: full parallax forest episode (5 camera moves, leaf wipes, sniffing animals).
      Copy it for nature episodes; swap `CAST`/`OUTFIT`.
+   - `templates/moves_gallery_scene.js`: every human move on one sheet. Use it to check a new move or pose.
    - `templates/move_test_scene.js`: every move and prop (table, ladder, chair, coconut, banana, puff, stars, notes).
 4. **Preview stills** of key moments and look at them yourself before rendering the whole clip:
    `node scripts/render.js scene.js --preview 1.5,6,12.4 --outdir preview`
-   Check: feet on the floor, hands not covering faces, props lined up, nobody cropped, text inside the safe zone
-   (not in the bottom 20% or at the right edge, where the Shorts UI sits).
+   Check: feet on the floor, hands not covering faces, props not hiding the action (close-ups hide foreground
+   props), nobody cropped, text inside the safe zone (not in the bottom 20% or at the right edge, where the Shorts UI sits).
 5. **Sound**: write a spec and run `python3 scripts/soundscape.py sound.json sound.wav`. Beds: `jungle forest beach rain
    night city market room`; effects: `step sniff whoosh pop boing thud toucan bird chime`. Time every effect to the
-   scene (footsteps from the walk period, a whoosh on each wipe, a pop on outfit changes, a thud on landings).
-   `templates/jungle_walk_sound.json` is a complete example.
+   scene (footsteps from the walk period, a whoosh on each cut, a thud on each impact, a pop on outfit changes).
 6. **Render**: `node scripts/render.js scene.js out.mp4 --audio sound.wav` (1080×1920, 30 fps, H.264, AAC,
    loudness-normalised to −16 LUFS). Then pull 4–6 frames from the MP4 with ffmpeg and inspect them.
 7. **Deliver**: the MP4, a thumbnail frame (the most expressive moment), a title under 60 characters, a 2–3 line
    description, and hashtags (`#LifeToonDaily #Shorts` + 3–6 topic tags). Never upload or post anywhere unless the
    user explicitly asks.
 
+## Pacing and energy (default for action or "energetic" briefs)
+- Cut every **0.8–1.6 s**. Each shot does one thing: one move, one camera idea.
+- Every cut is a **wipe** (`Fx.wipe`), a flash or a whip, and gets a matching whoosh or thud in the sound spec.
+- Strike moments (kick, punch, landing) get `Fx.impact` plus `Fx.shake`; landings get `Fx.dust`.
+- Fast motion gets `Fx.speedLines`. Use it for jabs, flips and runs, not for calm shots.
+- Vary the camera between shots: side profile, low angle, high angle (pitch 20+), close zoom (focal length), orbit.
+- Ease the camera between shots, but keep the characters' motion sharp: `keyed` already gives smooth splines.
+
 ## Using the rig (quick reference)
 ```js
 const R = window.ToonRig;                       // in scene files (Node: require('./scripts/toonrig.js'))
 R.draw('emma', { x, y: FLOOR, scale: 1, facing: 1, pose: R.MOVES.run(t), expr: 'determined', outfit: 'emma_explorer', blink, t })
-R.where('budi', sameOpts, 'wrist_f')            // joint position on screen: hold props, aim speech bubbles
+R.where('budi', sameOpts, 'wrist_f')            // joint position on screen: hold props, aim speech bubbles, place impacts
 ```
-- Moves (side view): `idle walk run sneak jump crawl climb sitChair sitGround kneel point waveSide pickup slipFall`.
-- Moves (front view): `idleFront waveFront cheer dance(t,T,variant) talkFront jumpFront shrug`.
+- Side-view moves: `idle walk run sneak jump crawl climb sitChair sitGround sitFloorCross kneel lieProne pushUp squat
+  kick punch handshake highFive throwBall flip point waveSide pickup slipFall`.
+- Front-view moves: `idleFront waveFront cheer dance(t,T,variant) talkFront jumpFront shrug spinFront`.
 - Expressions: `neutral happy laugh surprised curious sad scared angry thinking determined dizzy talkA talkO` + `blink`.
 - Talking: alternate `talkA`/`talkO` about 8 times a second while the line plays; `talkFront` adds hand gestures.
-- New poses: `R.pose({...})` and `R.keyed(t, [[time, pose], ...])`; details and angle conventions in `references/moves.md`.
-- Outfits and adding new ones: `references/outfits.md`. Characters and adding a crew member: `references/characters.md`.
+- Smooth poses: `R.keyed(t, [[time, pose], ...])` is a Catmull-Rom spline (velocity continuous at every key).
+  New poses: `R.pose({...})`; details and angle conventions in `references/moves.md`.
+- Front view 3D turn: `pose.turn` (radians). The figure squeezes to a sliver and mirrors past 90°.
+- Outfits and new ones: `references/outfits.md`. Characters and crew members: `references/characters.md`.
+
+## 3D world and props
+- `window.World3D` (`scripts/world3d.js`): `cam = World3D.camera({x,y,z,yaw,pitch,f,cx,cy})`, then
+  `cam.billboard(x,0,z)` → `{sx, sy, s, z}`: draw a character at `sx, sy` with `scale × s` and sort by `z`.
+  `cam.floor(...)` draws the tiled ground; `cam.box(...)` draws a solid box with only its visible faces.
+  Characters are flat billboards: they gain depth from position, scale and camera motion, not from being rotated in 3D.
+  Only the `turn` pose param rotates a figure in depth.
+- `window.Props` (`scripts/props.js`): `tree(kind: round|pine|palm|tall)`, `bush`, `rock`, `flowers`, `grass`,
+  `mushroom`, `cloud`, `bird`, `butterfly`, `bench`, `lamp`, `fence`, `signpost`, `puddle`, `crate`, `barrel`,
+  plus `scatter(seed, n, box, fn)` and `rng(seed)`. Always use `rng`, never `Math.random`.
+- `Props.Fx`: `shake`, `speedLines`, `impact`, `dust`, `wipe`.
 
 ## Rules
 - **Consistency first.** Use the rig's characters as they are. A new look is a new *outfit*, never a changed face, skin,
@@ -69,6 +95,9 @@ R.where('budi', sameOpts, 'wrist_f')            // joint position on screen: hol
   costume-shop or caricature versions of a culture. Ceremonial or religious dress appears only when the story is about
   that occasion. Ethnicity is never a joke or a punchline.
 - **Facts.** If an episode teaches history or culture, research it, keep sources, and mark legends as legends.
+- **Safety in action.** Stunts stay cartoon-safe: no real weapons, no content that teaches harm, no imitation of
+  dangerous real-world acts. Keep kicks and punches clearly playful, with no one hurt.
 - **Never ship** a render with: a face covered by a hand for more than a moment, a character floating or sinking
-  through the floor, a cropped head during a key line, a scene error in the render log, or audio out of sync.
+  through the floor (check push-ups and sitting on the floor), a cropped head during a key line, a scene error in the
+  render log, audio out of sync, or a foreground prop hiding the action.
 - Work in a project folder (`episodes/<date>_<slug>/`): scene.js, sound.json, preview/, final MP4, post text.
