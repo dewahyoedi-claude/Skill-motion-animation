@@ -1,0 +1,9 @@
+{
+  "name": "bang-bule",
+  "version": "1.0.0",
+  "description": "Bang Bule & Friends for LifeToon Daily: the code-drawn expat host (7 looks: tourist, local, Bule C, alpine, gho, jersey…), the Indonesian crew (Pak Budi, Mas Adit, Bang Jali, Bu Siti, Pak Darto, Raka, Dinda, Mom), episode guests, country backdrops, synthesized music, mixer and MP4 renderer.",
+  "author": { "name": "dewahyoedi-claude" },
+  "repository": "https://github.com/dewahyoedi-claude/Skill-motion-animation",
+  "license": "MIT",
+  "keywords": ["animation", "cartoon", "youtube-shorts", "svg", "lifetoondaily", "bang-bule", "indonesia"]
+}

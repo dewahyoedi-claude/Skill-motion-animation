@@ -1,0 +1,19 @@
+// world cast for the coffee video (face-swap closing + history scenes)
+const FB = { hw: 66, d: 'M-66,-880 Q-68,-964 0,-966 Q68,-964 66,-880 L64,-814 Q56,-760 0,-754 Q-56,-760 -64,-814 Z', eye: 1, gap: 28, ey: -858, lid: .05, nose: 'small', brow: 'thick', bw: 1, mdy: 0 };
+const FBW = { ...FB, hw: 66, brow: 'thin', bw: .9, lashes: 1, nose: 'button', cheeks: 1 };
+Object.assign(CAST, {
+  ethi: { skin: ['#7a4a2e', '#5c3520', '#9a6340'], body: 'slim', hair: 'hijab', hijab: '#fbf7ee', h: .93, top: { type: 'daster', fill: '#fbf7ee' }, sleeve: '#fbf7ee', sandal: '#7a4a24' },
+  kaldi: { skin: ['#6e4228', '#52301c', '#8c5a3a'], body: 'slim', hair: 'curly', hairCol: '#1f1a1a', h: .98, top: { type: 'daster', fill: '#e9dcc0' }, sleeve: '#e9dcc0', sandal: '#5c3d1e' },
+  bra: { skin: ['#c68a5e', '#a06a40', '#dfa478'], body: 'slim', hair: 'curly', hairCol: '#3b2a20', h: 1, top: { type: 'tee', fill: '#009c3b' }, bottom: { type: 'pants', fill: '#3b5b8c' }, sleeve: '#009c3b', sandal: '#fff', shoes: 1 },
+  indw: { skin: ['#a86b45', '#86512f', '#c4865c'], body: 'slim', hair: 'momBob', hairCol: '#1f1a1a', h: .92, top: { type: 'daster', fill: '#ff9933' }, sleeve: '#ff9933', sandal: '#b5179e' },
+  finw: { skin: ['#f7d2bd', '#dba791', '#ffe8da'], body: 'slim', hair: 'momBob', hairCol: '#f3e1a6', h: .94, top: { type: 'tee', fill: '#002f6c' }, bottom: { type: 'pants', fill: '#555' }, sleeve: '#002f6c', sandal: '#fff', shoes: 1 },
+  nig: { skin: ['#5a3825', '#432818', '#7a4f33'], body: 'slim', hair: 'short', hairCol: '#141018', h: 1.02, top: { type: 'tee', fill: '#e67e22' }, bottom: { type: 'pants', fill: '#2d3142' }, sleeve: '#e67e22', sandal: '#141018', shoes: 1 },
+  latw: { skin: ['#c98d61', '#a86c42', '#e2a97c'], body: 'slim', hair: 'momBob', hairCol: '#3b2414', h: .93, top: { type: 'tee', fill: '#d62828' }, bottom: { type: 'skirt', fill: '#1d3557' }, sleeve: '#d62828', sandal: '#d62828', shoes: 1 },
+  yem: { skin: ['#b07850', '#8c5a38', '#c99470'], body: 'slim', hair: 'turban', turbanCol: '#fbf7ee', turbanLine: '#c0392b', turbanTail: 1, beard: 1, beardCol: '#1f1a1a', mustache: 1, h: 1, top: { type: 'suit', jacket: '#4a4e69', shirt: '#fbf7ee' }, bottom: { type: 'sarung', fill: 'url(#pSarung)' }, sleeve: '#4a4e69', longSleeve: 1, sandal: '#5c3d1e' },
+  monk: { skin: ['#a8714a', '#86552f', '#c48a62'], body: 'slim', hair: 'turban', turbanCol: '#2a9d8f', turbanLine: '#1f7a70', beard: 1, beardCol: '#9a9a9a', mustache: 1, h: .98, top: { type: 'daster', fill: '#fbf7ee' }, sleeve: '#fbf7ee', longSleeve: 1, sandal: '#5c3d1e' },
+  otto1: { skin: ['#d9a077', '#b47a55', '#efbf99'], body: 'round', hair: 'turban', turbanCol: '#fbf7ee', turbanLine: '#c9b88f', beard: 1, beardCol: '#3a3333', mustache: 1, h: .96, top: { type: 'daster', fill: '#9b2226' }, sleeve: '#9b2226', longSleeve: 1, sandal: '#5c3d1e' },
+  otto2: { skin: ['#c9905f', '#a56f43', '#e2ad80'], body: 'slim', hair: 'turban', turbanCol: '#e9c46a', turbanLine: '#b5892e', mustache: 1, h: 1, top: { type: 'daster', fill: '#264653' }, sleeve: '#264653', longSleeve: 1, sandal: '#5c3d1e' },
+});
+Object.assign(FACE, { ethi: { ...FBW, nose: 'broad' }, kaldi: { ...FB, nose: 'broad', lid: .1 }, bra: { ...FB, dimple: 1 }, indw: { ...FBW }, finw: { ...FBW, iris: '#3b8ed8' }, nig: { ...FB, hw: 70, nose: 'broad' }, latw: { ...FBW },
+  yem: { ...FB, nose: 'long', brow: 'bushy', lid: .15 }, monk: { ...FB, nose: 'long', lid: .35, wrinkles: 1 }, otto1: { ...FB, hw: 72, nose: 'long', brow: 'bushy' }, otto2: { ...FB, nose: 'long' } });
+const WORLD_DEFS = Object.keys(CAST).filter(k => !document.getElementById('x')).map(k => `<radialGradient id="gS_${k}" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="${CAST[k].skin[2]}"/><stop offset=".55" stop-color="${CAST[k].skin[0]}"/><stop offset="1" stop-color="${CAST[k].skin[1]}"/></radialGradient>`).join('');

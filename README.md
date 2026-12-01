@@ -7,6 +7,9 @@ Claude Code skills and plugins for cartoon animation.
 /plugin marketplace add dewahyoedi-claude/Skill-motion-animation
 /plugin install lifetoondaily-crew@skill-motion-animation
 ```
+- **`bang-bule`** (`plugins/bang-bule/`): **Bang Bule & Friends**, the LifeToon Daily expat host in 7 looks plus the
+  Indonesian crew (Pak Budi, Mas Adit, Bang Jali, Bu Siti, Pak Darto, Raka, Dinda, Mom), episode guests, country
+  backdrops, synthesized music, a mixer and an MP4 renderer. Install with `/plugin install bang-bule@skill-motion-animation`.
 - **`lifetoondaily-crew`** (`plugins/lifetoondaily-crew/`): Jake, Emma, Kwame and Budi, a code-drawn cartoon crew with a full
   movement rig, swappable outfits, scene templates, synthesized sound and an MP4 renderer for LifeToonDaily Shorts.
 
