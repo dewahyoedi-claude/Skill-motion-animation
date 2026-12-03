@@ -15,6 +15,7 @@ expression, scene and camera change per story.
 | **Emma** | fair skin, freckles, wavy auburn shoulder-length hair, green eyes, small gold earrings | `emma_casual` |
 | **Kwame** | dark brown skin, short coily hair, short full beard, tall and broad | `kwame_casual` |
 | **Budi** | warm tan skin, neat side-parted black hair | `budi_casual` |
+| **Bang Bule** (`bule`) | fair rosy skin, blond swept-up quiff, blue eyes, short blond beard, tall | `bule_bali` |
 
 Reference picture: `assets/crew_wardrobe.png` (all four in every outfit, plus side views).
 

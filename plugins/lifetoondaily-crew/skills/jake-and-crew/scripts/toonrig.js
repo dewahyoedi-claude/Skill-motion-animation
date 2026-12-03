@@ -48,6 +48,14 @@ const CHARACTERS = {
     body: { s: 0.96, Lt: 134, Ln: 90, sw: 62, side: 1.0, hipW: 24, arm: [74, 60], leg: [98, 84],
             w: { arm: 31, fore: 24, thigh: 41, shin: 37 }, head: [66, 72], waist: 0.88 },
     outfit: 'budi_casual'
+  },
+  bule: {
+    name: 'Bang Bule', skin: '#F8D5C2', skinS: '#EBB59C', hair: '#E9C15A', hairHi: '#FBE29A', brow: '#B8892E',
+    hairStyle: 'quiff', beard: true, blush: '#F07F78',
+    eye: '#2E7FC4', lips: '#B5574E',
+    body: { s: 1.08, Lt: 146, Ln: 92, sw: 68, side: 1.04, hipW: 25, arm: [80, 64], leg: [106, 90],
+            w: { arm: 33, fore: 25, thigh: 43, shin: 38 }, head: [68, 76], waist: 0.88 },
+    outfit: 'bule_bali'
   }
 };
 
@@ -93,7 +101,14 @@ const OUTFITS = {
   budi_formal: { label: 'Formal', top: { color: '#F4F2EC', shade: '#D9D5CB', sleeve: 'long', neck: 'collar', buttons: true },
     bottom: { type: 'pants', color: '#22283A', shade: '#181D2A', belt: '#151515' }, shoes: { type: 'formal', color: '#1A120C' }, extras: ['tie'], tie: '#8E2B3A' },
   budi_explorer: { label: 'Explorer', top: { color: '#9AA86A', shade: '#808E52', sleeve: 'rolled', neck: 'collar', buttons: true, pocket: true },
-    bottom: { type: 'shorts', color: '#B89F66', shade: '#9E8650', belt: '#5A3A20' }, shoes: { type: 'boots', color: '#6E4528' }, hat: 'cap', capColor: '#C0392B' }
+    bottom: { type: 'shorts', color: '#B89F66', shade: '#9E8650', belt: '#5A3A20' }, shoes: { type: 'boots', color: '#6E4528' }, hat: 'cap', capColor: '#C0392B' },
+  // Bang Bule
+  bule_bali: { label: 'Bali shirt', top: { color: '#1FA7B8', shade: '#168796', sleeve: 'short', neck: 'collar', buttons: true, pattern: 'floral' },
+    bottom: { type: 'shorts', color: '#E8D6A8', shade: '#CDBA8A' }, shoes: { type: 'sandals', color: '#6E4528' } },
+  bule_casual: { label: 'Casual', top: { color: '#E94F37', shade: '#C93D27', sleeve: 'short', neck: 'tee' },
+    bottom: { type: 'pants', color: '#3B4E73', shade: '#2C3B58' }, shoes: { type: 'sneakers', color: '#F4F2EC' } },
+  bule_formal: { label: 'Formal', top: { color: '#F4F2EC', shade: '#D9D5CB', sleeve: 'long', neck: 'collar', buttons: true },
+    bottom: { type: 'pants', color: '#2B3A5C', shade: '#1F2B45', belt: '#151515' }, shoes: { type: 'formal', color: '#2A1B12' }, extras: ['tie'], tie: '#1FA7B8' }
 };
 
 function defs() {
@@ -404,8 +419,8 @@ function faceFront(C, E, blink, t) {
   const ex = 27, ey = 8; let g = '';
   const [dl, tl, dr, tr] = E.brow;
   const bw = C.lashes ? 7 : 9;
-  g += `<path d="M-46,${-24 + dl} Q-28,${-36 + dl + tl * 0.3} -8,${-26 + dl + tl}" fill="none" stroke="${C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A'}" stroke-width="${bw}" stroke-linecap="round"/>`;
-  g += `<path d="M8,${-26 + dr + tr} Q28,${-36 + dr + tr * 0.3} 46,${-24 + dr}" fill="none" stroke="${C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A'}" stroke-width="${bw}" stroke-linecap="round"/>`;
+  g += `<path d="M-46,${-24 + dl} Q-28,${-36 + dl + tl * 0.3} -8,${-26 + dl + tl}" fill="none" stroke="${C.brow || (C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A')}" stroke-width="${bw}" stroke-linecap="round"/>`;
+  g += `<path d="M8,${-26 + dr + tr} Q28,${-36 + dr + tr * 0.3} 46,${-24 + dr}" fill="none" stroke="${C.brow || (C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A')}" stroke-width="${bw}" stroke-linecap="round"/>`;
   const L = E.look || [0, 0];
   for (const sx of [-1, 1]) {
     const x = sx * ex;
@@ -457,6 +472,7 @@ function hairFront(C, layer) {
     for (let i = 0; i < 26; i++) { const a = -160 + i * 5.4, r = 60 + (i % 3) * 9; const x = Math.cos(a * D) * r * 0.95, y = Math.sin(a * D) * r * 0.9 - 14; if (y < -36) g += `<path d="M${f(x - 4)},${f(y)} q4,-5 8,0" stroke="${hi}" stroke-width="2.5" fill="none"/>`; }
     return g;
   }
+  if (st === 'quiff') return `<path d="M-70,8 C-82,-40 -62,-84 -20,-94 C-4,-118 40,-122 62,-100 C50,-102 40,-98 36,-92 C66,-82 84,-46 72,8 C68,-16 60,-30 48,-40 C34,-48 12,-46 -6,-56 C-20,-40 -46,-38 -58,-24 C-64,-14 -68,-4 -70,8 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-80 Q0,-106 40,-104 M-46,-56 Q-30,-74 -6,-80 M44,-70 Q60,-58 64,-40" fill="none" stroke="${hi}" stroke-width="4" stroke-linecap="round"/>`;
   if (st === 'sidepart') return `<path d="M-70,6 C-80,-52 -46,-88 0,-88 C50,-88 80,-52 70,6 C66,-16 60,-30 48,-38 C30,-46 4,-42 -16,-52 C-24,-36 -50,-34 -60,-22 C-66,-12 -68,-4 -70,6 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-16,-52 Q-10,-70 -4,-82" stroke="${hi}" stroke-width="3" fill="none"/><path d="M10,-66 Q40,-72 60,-50" stroke="${hi}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   return '';
 }
@@ -502,6 +518,7 @@ function headSide(C, O, E, blink, t) {
   else if (st === 'wavy') g += `<path d="M-64,20 C-84,-40 -50,-92 4,-90 C44,-88 68,-66 70,-34 C54,-44 34,-44 20,-52 C8,-36 -20,-30 -38,-16 C-46,-4 -52,10 -64,20 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-30,-70 Q10,-84 40,-68" stroke="${C.hairHi}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   else if (st === 'coily') { g += `<path d="M-66,24 C-84,-40 -50,-92 4,-92 C46,-90 70,-64 68,-36 C54,-42 40,-42 26,-46 C6,-42 -18,-30 -36,-14 C-42,0 -48,14 -50,26 C-56,32 -62,30 -66,24 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
     for (let i = 0; i < 14; i++) { const x = -50 + i * 8, y = -70 + Math.abs(i - 6) * 3; g += `<path d="M${x},${y} q4,-5 8,0" stroke="${C.hairHi}" stroke-width="2.5" fill="none"/>`; } }
+  else if (st === 'quiff') g += `<path d="M-66,22 C-86,-44 -50,-92 4,-96 C28,-120 66,-114 80,-92 C66,-90 58,-84 62,-72 C70,-62 72,-50 70,-38 C56,-44 40,-46 24,-50 C4,-46 -20,-34 -36,-16 C-44,-2 -50,12 -54,24 C-58,30 -62,28 -66,22 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-20,-80 Q20,-100 64,-96" stroke="${C.hairHi}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   else if (st === 'sidepart') g += `<path d="M-66,22 C-84,-44 -48,-90 6,-90 C48,-88 70,-66 70,-38 C56,-42 40,-46 24,-50 C4,-46 -20,-34 -36,-16 C-44,-2 -50,12 -54,24 C-58,30 -62,28 -66,22 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-20,-74 Q20,-84 54,-62" stroke="${C.hairHi}" stroke-width="3" fill="none"/>`;
   // eye, brow
   const ex = 44, ey = 8;
@@ -511,7 +528,7 @@ function headSide(C, O, E, blink, t) {
   else if (E.eyes === 'spiral') g += `<path d="M${ex},${ey} m-2,0 a2,2 0 1,1 4,0 a5,5 0 1,1 -9,0 a8,8 0 1,1 15,0" stroke="${OUT}" stroke-width="3" fill="none"/>`;
   else { g += `<ellipse cx="${ex + 2}" cy="${ey + 2}" rx="5" ry="8.5" fill="${C.eye}"/><circle cx="${ex + 3}" cy="${ey - 2}" r="1.9" fill="#fff"/>`; if (C.lashes) g += `<path d="M${ex + 6},${ey - 6} l7,-4" stroke="${OUT}" stroke-width="3" stroke-linecap="round"/>`; }
   const [dl, tl, dr, tr] = E.brow;
-  g += `<path d="M28,${-24 + dr} Q44,${-34 + dr + tr * 0.3} 58,${-24 + dr + tr * 0.5}" fill="none" stroke="${C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A'}" stroke-width="${C.lashes ? 7 : 9}" stroke-linecap="round"/>`;
+  g += `<path d="M28,${-24 + dr} Q44,${-34 + dr + tr * 0.3} 58,${-24 + dr + tr * 0.5}" fill="none" stroke="${C.brow || (C.hair === '#B8732F' ? '#7A4A22' : '#1F1A1A')}" stroke-width="${C.lashes ? 7 : 9}" stroke-linecap="round"/>`;
   // mouth (side)
   const m = E.mouth, lc = C.lips;
   if (m === 'grin' || m === 'laugh') g += `<path d="M22,44 Q36,${m === 'laugh' ? 68 : 60} 48,42 Z" fill="${lc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;

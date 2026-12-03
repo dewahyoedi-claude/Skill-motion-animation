@@ -20,6 +20,9 @@ Body fields: `Lt` torso length, `Ln` neck-to-head-centre, `arm:[upper, fore]`, `
 - **Emma**: organised and adventurous; reads the map and knows the plants.
 - **Kwame**: calm, strong and funny; the friend who climbs first and laughs loudest.
 - **Budi**: friendly local guide energy; knows the food, the shortcuts and the stories.
+- **Bang Bule** (`bule`): the friendly Western foreigner who speaks Indonesian with an accent; hosts fact/ranking Shorts.
+  Outfits `bule_bali` (teal floral shirt, shorts, sandals), `bule_casual`, `bule_formal`; hair style `quiff`; narrated with Kokoro `am_fenrir`.
+
 These are suggestions; follow the user if they define the characters differently.
 
 ## Adding a new crew member
