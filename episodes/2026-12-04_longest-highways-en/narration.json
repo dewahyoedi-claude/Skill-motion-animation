@@ -1,0 +1,16 @@
+[
+ {"id":"hook","text":"This road needs fourteen countries... and it has a hole in the middle! But first: every country's longest highway!"},
+ {"id":"JPN","text":"Japan. Just seven hundred forty kilometers."},
+ {"id":"IDN","text":"Indonesia! Java plus Sumatra toll roads: almost four thousand!"},
+ {"id":"IND","text":"India. Four thousand one hundred. Just beating Indonesia!"},
+ {"id":"BRA","text":"Brazil. Four thousand five hundred."},
+ {"id":"ARG","text":"Argentina. Five thousand two hundred."},
+ {"id":"USA","text":"The U S. Also five thousand two hundred!"},
+ {"id":"CAN","text":"Canada. Seven thousand eight hundred!"},
+ {"id":"CHN","text":"China. Ten thousand, once it's finished!"},
+ {"id":"RUS","text":"Russia. Eleven thousand!"},
+ {"id":"AUS","text":"Australia. Fourteen thousand five hundred! It loops the whole country!"},
+ {"id":"PAN","text":"But the king is the Pan-American Highway! Thirty thousand kilometers, from Alaska to Argentina!"},
+ {"id":"GAP","text":"Except one gap in Panama: a hundred kilometers of jungle. No road! You need a boat!"},
+ {"id":"outro","text":"Which one would you drive? Comment below!"}
+]
