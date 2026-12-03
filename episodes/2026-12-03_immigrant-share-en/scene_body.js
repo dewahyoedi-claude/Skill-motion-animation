@@ -238,7 +238,7 @@ function bule(t, x = 222, scale = 0.76) {
   if (talking && E.eyes !== 'happy') E.mouth = e > 0.42 ? 'talkA' : 'talkO';
   else if (talking) E.mouth = e > 0.42 ? 'laugh' : 'talkO';
   const blink = (t % 3.3) < 0.12;
-  return R.draw('bule', { x, y: FLOOR, scale, facing: 1, pose: move, expr: E, outfit: 'bule_bali', blink, t });
+  return R.draw('jake', { x, y: FLOOR, scale, facing: 1, pose: move, expr: E, outfit: 'jake_explorer', blink, t });
 }
 
 /* ---------------------------------------------------------------- HOOK + OUTRO */
