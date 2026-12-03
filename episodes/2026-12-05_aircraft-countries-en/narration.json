@@ -1,0 +1,13 @@
+[
+ {"id":"hook","text":"Only a few countries can build their own airplanes. Is yours one? Let's level up!"},
+ {"id":"IDN","text":"Level one: Indonesia! PTDI has built over four hundred aircraft, flown by Thailand, the Philippines, Nepal, Senegal and Vietnam!"},
+ {"id":"IND","text":"India! HAL built over three thousand: Tejas fighter jets, and Dhruv helicopters flying in Nepal, Mauritius and the Maldives. Next: a passenger jet!"},
+ {"id":"JPN","text":"Japan tried a passenger jet... then cancelled it!"},
+ {"id":"RUS","text":"Level two! Russia flies its own Superjet."},
+ {"id":"CHN","text":"China's C nine nineteen: fifteen delivered last year, all at home."},
+ {"id":"CAN","text":"Level three: exporters! Canada builds business jets and the Dash Eight."},
+ {"id":"BRA","text":"Brazil's Embraer: seventy-eight airliners last year, sold worldwide!"},
+ {"id":"USA","text":"Level four: the giants! Boeing: about six hundred jets."},
+ {"id":"EUR","text":"But number one: Airbus! Four European countries, seven hundred ninety-three jets!"},
+ {"id":"outro","text":"Which country's plane have you flown on? Comment below!"}
+]
