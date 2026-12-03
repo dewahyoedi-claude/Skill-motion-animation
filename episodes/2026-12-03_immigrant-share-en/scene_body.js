@@ -264,19 +264,19 @@ function hook(t) {
   orbit.filter(o => o.z >= 0).forEach(o => (g += flag(o.d.id, o.x - 55, o.y - 36, 110 * (0.85 + 0.25 * o.z))));
   g += `</g>`;
   // title words
-  const words = [['WHAT %', 0.4, 124, 300, '#FFFFFF'], ['OF PEOPLE ARE', 0.9, 100, 425, '#FFE14D'], ['IMMIGRANTS?', 1.7, 112, 560, '#FFFFFF']];
+  const words = [['WHERE LOCALS', 1.0, 104, 300, '#FFFFFF'], ['ARE THE', 1.9, 104, 425, '#FFFFFF'], ['MINORITY?!', 2.7, 132, 570, '#FFE14D']];
   for (const [w, t0, size, y, col] of words) { const a = eBack((t - t0) / 0.35); if (a <= 0) continue; g += `<g transform="translate(540,${y}) scale(${f(a * 100) / 100}) rotate(${f(-3 + 2 * Math.sin(t * 3))})">${outlined(0, 0, w, size, col, 'text-anchor="middle"')}</g>`; }
   g += `</g>`;
   // ordering banner
-  const ba = eBack((t - 3.3) / 0.4);
+  const ba = eBack((t - 5.0) / 0.4);
   if (ba > 0) {
-    g += `<g transform="translate(610,1110) scale(${f(ba * 100) / 100})"><rect x="-400" y="-62" width="800" height="124" rx="62" fill="#2B2118"/>
-      <text x="-225" y="20" text-anchor="middle" ${FD} font-size="54" fill="#7CE6FF">SMALLEST</text>
+    g += `<g transform="translate(660,1090) scale(${f(ba * 100) / 100})"><rect x="-360" y="-58" width="720" height="116" rx="58" fill="#2B2118"/>
+      <text x="-210" y="19" text-anchor="middle" ${FD} font-size="54" fill="#7CE6FF">FEWEST</text>
       <path d="M-90,0 H70 M40,-26 L76,0 L40,26" stroke="#FFE14D" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(${f(10 * Math.sin(t * 8))},0)"/>
-      <text x="235" y="20" text-anchor="middle" ${FD} font-size="54" fill="#FF7A7A">LARGEST</text></g>`;
+      <text x="230" y="19" text-anchor="middle" ${FD} font-size="54" fill="#FF7A7A">MOST</text></g>`;
   }
-  const ca = eBack((t - 5.3) / 0.3);
-  if (ca > 0) g += `<g transform="translate(800,1300) rotate(${f(8 + 4 * Math.sin(t * 12))}) scale(${f(ca * 100) / 100})">${pill(-150, -50, 300, 100, '#FF3D7F', 'CRAZY!', 64)}</g>`;
+  const ca = eBack((t - 3.7) / 0.3);
+  if (ca > 0) g += `<g transform="translate(800,1300) rotate(${f(8 + 4 * Math.sin(t * 12))}) scale(${f(ca * 100) / 100})">${pill(-150, -50, 300, 100, '#FF3D7F', 'GUESS?', 64)}</g>`;
   g += bule(t, 190, 0.76);
   return g;
 }

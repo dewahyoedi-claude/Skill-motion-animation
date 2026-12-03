@@ -76,8 +76,8 @@ for c, d in (("USA", 3.0), ("AUS", 2.0), ("SGP", 0.9), ("QAT", 3.4)): add(sfx, p
 add(sfx, riser(1.0), S["QAT"]["t0"] - 0.3 - 0.4, 0.25)
 add(sfx, cheer(), S["QAT"]["t0"] + 0.55 + 1.3, 0.35)
 add(sfx, ding(1568), S["QAT"]["t0"] - 0.3 + 1.2, 0.25)
-for tp in (0.4, 0.9, 1.7, 3.3): add(sfx, pop(), tp, 0.4)
-add(sfx, whoosh(0.35), 3.2, 0.35); add(sfx, boing(), 5.3, 0.4)
+for tp in (1.0, 1.9, 2.7, 5.0): add(sfx, pop(), tp, 0.4)
+add(sfx, whoosh(0.35), 4.9, 0.35); add(sfx, boing(), 3.7, 0.4)
 ot = S["outro"]["t0"] - 0.3
 add(sfx, whoosh(), ot - 0.1, 0.5); add(sfx, pop(), ot + 0.6, 0.4); add(sfx, pop(), ot + 2.3, 0.45); add(sfx, cheer(), ot + 2.3, 0.2); add(sfx, ding(1318), ot + 2.3, 0.25)
 

@@ -1,17 +1,62 @@
 [
- {"id":"hook","text":"What percentage of a country's people are actually immigrants? Let's rank them, from the smallest... to the craziest!"},
- {"id":"IDN","text":"Indonesia. Just zero point two percent. Guys like me are super rare there!"},
- {"id":"IND","text":"India. Zero point three percent."},
- {"id":"JPN","text":"Japan. Two point eight percent."},
- {"id":"KOR","text":"South Korea. Three point five percent."},
- {"id":"MYS","text":"Malaysia. Ten point seven percent!"},
- {"id":"USA","text":"The United States. Fifteen percent. But that's the most in the world: fifty two million people!"},
- {"id":"DEU","text":"Germany. Almost twenty percent."},
- {"id":"CAN","text":"Canada. Twenty two percent."},
- {"id":"AUS","text":"Australia. Thirty percent. Almost one in three people!"},
- {"id":"SAU","text":"Saudi Arabia. Forty percent!"},
- {"id":"SGP","text":"Singapore. Almost half!"},
- {"id":"ARE","text":"The United Arab Emirates. Seventy four percent!"},
- {"id":"QAT","text":"And number one... Qatar! Seventy seven percent! The locals are actually the minority!"},
- {"id":"outro","text":"So, which country would you live in? Tell me in the comments!"}
+ {
+  "id": "hook",
+  "text": "There's a country where the locals are actually the minority! Can you guess which one? Let's count up, from the fewest immigrants... to the most!"
+ },
+ {
+  "id": "IDN",
+  "text": "Indonesia. Just zero point two percent. Guys like me are super rare there!"
+ },
+ {
+  "id": "IND",
+  "text": "India. Zero point three percent."
+ },
+ {
+  "id": "JPN",
+  "text": "Japan. Two point eight percent."
+ },
+ {
+  "id": "KOR",
+  "text": "South Korea. Three point five percent."
+ },
+ {
+  "id": "MYS",
+  "text": "Malaysia. Ten point seven percent!"
+ },
+ {
+  "id": "USA",
+  "text": "The United States. Fifteen percent. But that's the most in the world: fifty two million people!"
+ },
+ {
+  "id": "DEU",
+  "text": "Germany. Almost twenty percent."
+ },
+ {
+  "id": "CAN",
+  "text": "Canada. Twenty two percent."
+ },
+ {
+  "id": "AUS",
+  "text": "Australia. Thirty percent. Almost one in three people!"
+ },
+ {
+  "id": "SAU",
+  "text": "Saudi Arabia. Forty percent!"
+ },
+ {
+  "id": "SGP",
+  "text": "Singapore. Almost half!"
+ },
+ {
+  "id": "ARE",
+  "text": "The United Arab Emirates. Seventy four percent!"
+ },
+ {
+  "id": "QAT",
+  "text": "And number one... Qatar! Seventy seven percent! Told you: the locals are the minority!"
+ },
+ {
+  "id": "outro",
+  "text": "So, which country would you live in? Tell me in the comments!"
+ }
 ]
