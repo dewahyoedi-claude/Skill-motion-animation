@@ -1,0 +1,16 @@
+[
+ {"id":"s1n","sc":1,"who":"N","text":"Have you ever wondered how much money you spend, just by being alive?"},
+ {"id":"s1j","sc":1,"who":"J","text":"You mean... every single minute?"},
+ {"id":"s2n","sc":2,"who":"N","text":"Let's compare the estimated monthly living costs of twenty countries, including housing and everyday expenses."},
+ {"id":"s2j","sc":2,"who":"J","text":"Let's see which country makes every minute the most expensive!"},
+ {"id":"s3n","sc":3,"who":"N","text":"In Nepal, it's less than one cent per minute. Indonesia costs around one point three cents."},
+ {"id":"s3j","sc":3,"who":"J","text":"That's less than two cents!"},
+ {"id":"s4n","sc":4,"who":"N","text":"Across Asia, the cost rises. Japan and South Korea are already above two cents per minute."},
+ {"id":"s4j","sc":4,"who":"J","text":"So living in Asia isn't equally cheap!"},
+ {"id":"s5n","sc":5,"who":"N","text":"In Europe, North America and Australia, the costs climb to around four to six cents per minute."},
+ {"id":"s5j","sc":5,"who":"J","text":"That's several times more than Indonesia!"},
+ {"id":"s6n","sc":6,"who":"N","text":"But Switzerland takes the lead in our comparison. Around seven and a half cents, for every minute!"},
+ {"id":"s6j","sc":6,"who":"J","text":"Wow! That's expensive, just to stay alive!"},
+ {"id":"s7n","sc":7,"who":"N","text":"From Nepal to Switzerland, the cost of living changes dramatically."},
+ {"id":"s7j","sc":7,"who":"J","text":"What country are you watching from? Tell us in the comments!"}
+]
