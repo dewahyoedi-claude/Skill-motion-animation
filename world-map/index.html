@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Peta Dunia — Indonesia, Jepang, Mesir, Brasil</title>
+<style>
+  html, body { margin: 0; background: #000; overflow: hidden; }
+  #view { display: block; width: 1080px; height: 1920px; }
+  body.preview #view { width: auto; height: 100vh; margin: 0 auto; }
+</style>
+</head>
+<body>
+<canvas id="view" width="1080" height="1920"></canvas>
+<script src="vendor/d3.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script>
+"use strict";
+/*
+ * Globe = WebGL fragment shader that inverts d3.geoOrthographic per pixel and samples the
+ * NASA Blue Marble texture (+ a full-resolution crop around the featured country).
+ * Countries, glow, lift/extrusion, shadows and labels = Canvas 2D drawn with d3.geoPath using
+ * the exact same projection, so the vector borders sit on the texture.
+ * window.renderFrame(t) draws one deterministic frame; render.js calls it for every frame.
+ */
+const W = 1080, H = 1920, FPS = 30;
+const CY = H * 0.46;              // globe / country centre on screen
+const WIDE = W * 0.43;            // globe radius in the wide shot
+
+const COUNTRIES = [
+  { key: "indonesia", id: "360", name: "INDONESIA", sub: "Asia Tenggara",   color: [255, 70, 70] },
+  { key: "japan",     id: "392", name: "JEPANG",    sub: "Asia Timur",      color: [255, 92, 170] },
+  { key: "egypt",     id: "818", name: "MESIR",     sub: "Afrika Utara",    color: [255, 196, 64] },
+  { key: "brazil",    id: "076", name: "BRASIL",    sub: "Amerika Selatan", color: [60, 235, 130] },
+];
+
+// ---------- timeline (seconds) ----------
+const T0 = 0.8, SEG = 6.2;
+const segStart = i => T0 + i * SEG;
+const OUTRO = segStart(COUNTRIES.length);
+const DURATION = OUTRO + 3.4;
+
+const view = document.getElementById("view");
+const ctx = view.getContext("2d");
+const glCanvas = document.createElement("canvas");
+glCanvas.width = W; glCanvas.height = H;
+const gl = glCanvas.getContext("webgl2", { preserveDrawingBuffer: true, antialias: false });
+
+const projection = d3.geoOrthographic().translate([W / 2, CY]).clipAngle(90).precision(0.2);
+const path = d3.geoPath(projection, ctx);
+
+// ---------- easing helpers ----------
+const clamp01 = x => Math.max(0, Math.min(1, x));
+const prog = (t, a, b) => clamp01((t - a) / (b - a));
+const ease = d3.easeCubicInOut, easeOut = d3.easeCubicOut, easeBack = d3.easeBackOut.overshoot(1.6);
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const mix = (c, d, k) => c.map((v, i) => Math.round(v + (d[i] - v) * k));
+
+// ---------- WebGL globe ----------
+const VS = `#version 300 es
+in vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+const FS = `#version 300 es
+precision highp float;
+uniform sampler2D uBase, uDetail;
+uniform vec2 uRes, uTrans;
+uniform float uScale, uDLon, uDPhi;      // d3 rotate([-lon,-lat]) in radians
+uniform vec4 uDB;                        // detail bounds lon0, lat0, lon1, lat1 (deg)
+uniform float uDetailOn;
+out vec4 o;
+const float PI = 3.14159265359;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+vec3 stars(vec2 px){
+  vec2 cell = floor(px / 3.0);
+  float h = hash(cell);
+  float s = step(0.9965, h) * (0.35 + 0.65 * hash(cell + 7.1));
+  return vec3(s) * vec3(0.85, 0.9, 1.0);
+}
+vec3 sampleEarth(vec2 ll, vec2 dx, vec2 dy){
+  // ll = lon/lat in degrees
+  vec2 uv = vec2((ll.x + 180.0) / 360.0, (90.0 - ll.y) / 180.0);
+  vec3 c = textureGrad(uBase, uv, dx / vec2(360.0, -180.0), dy / vec2(360.0, -180.0)).rgb;
+  if (uDetailOn > 0.0) {
+    vec2 sz = uDB.zw - uDB.xy;
+    vec2 duv = vec2((ll.x - uDB.x) / sz.x, (uDB.w - ll.y) / sz.y);
+    float edge = min(min(duv.x, 1.0 - duv.x) * sz.x, min(duv.y, 1.0 - duv.y) * sz.y); // degrees to edge
+    float w = smoothstep(0.0, 3.0, edge) * uDetailOn;
+    if (w > 0.0) {
+      vec3 d = textureGrad(uDetail, duv, dx / vec2(sz.x, -sz.y), dy / vec2(sz.x, -sz.y)).rgb;
+      c = mix(c, d, w);
+    }
+  }
+  return c;
+}
+vec2 lonlat(vec2 frag){
+  float X = (frag.x - uTrans.x) / uScale;
+  float Y = (frag.y - uTrans.y) / uScale;          // gl y is up already (uTrans in gl coords)
+  float r2 = X*X + Y*Y;
+  float Z = sqrt(max(0.0, 1.0 - r2));
+  // orthographic invert
+  float lam = atan(X, Z), phi = asin(clamp(Y, -1.0, 1.0));
+  // d3 rotation invert (gamma = 0)
+  float cp = cos(phi);
+  float x = cos(lam) * cp, y = sin(lam) * cp, z = sin(phi);
+  float cd = cos(uDPhi), sd = sin(uDPhi);
+  float l2 = atan(y, x * cd + z * sd);
+  float p2 = asin(clamp(z * cd - x * sd, -1.0, 1.0));
+  l2 -= uDLon;
+  l2 = mod(l2 + PI, 2.0 * PI) - PI;
+  return degrees(vec2(l2, p2));
+}
+void main(){
+  vec2 frag = gl_FragCoord.xy;
+  float X = (frag.x - uTrans.x) / uScale, Y = (frag.y - uTrans.y) / uScale;
+  float r = sqrt(X*X + Y*Y);
+  vec3 bg = vec3(0.004, 0.008, 0.02) + stars(vec2(frag.x, uRes.y - frag.y));
+  // atmosphere halo outside the limb
+  float px = 1.0 / uScale;                       // one pixel in globe units
+  float halo = exp(-max(r - 1.0, 0.0) / 0.045) * step(1.0, r);
+  vec3 col = bg + vec3(0.30, 0.55, 1.0) * halo * 0.85;
+  if (r < 1.0 + px) {
+    vec2 ll = lonlat(frag);
+    vec2 llx = lonlat(frag + vec2(1.0, 0.0)) - ll, lly = lonlat(frag + vec2(0.0, 1.0)) - ll;
+    if (llx.x > 180.0) llx.x -= 360.0; if (llx.x < -180.0) llx.x += 360.0;
+    if (lly.x > 180.0) lly.x -= 360.0; if (lly.x < -180.0) lly.x += 360.0;
+    vec3 e = sampleEarth(ll, llx, lly);
+    float Z = sqrt(max(0.0, 1.0 - r*r));
+    // soft light from upper-left, limb darkening and blue atmospheric scattering near the edge
+    vec3 n = vec3(X, Y, Z);
+    float diff = clamp(dot(n, normalize(vec3(-0.45, 0.5, 0.85))), 0.0, 1.0);
+    e *= 0.55 + 0.6 * diff;
+    e = pow(e, vec3(0.92)) * 1.08;
+    float rim = pow(1.0 - Z, 3.0);
+    e = mix(e, vec3(0.35, 0.6, 1.0), rim * 0.75);
+    float a = smoothstep(1.0 + px, 1.0 - px, r);
+    col = mix(col, e, a);
+  }
+  o = vec4(col, 1.0);
+}`;
+
+function compile(type, src) {
+  const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+  if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+  return s;
+}
+const prog_ = gl.createProgram();
+gl.attachShader(prog_, compile(gl.VERTEX_SHADER, VS));
+gl.attachShader(prog_, compile(gl.FRAGMENT_SHADER, FS));
+gl.linkProgram(prog_);
+if (!gl.getProgramParameter(prog_, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog_));
+gl.useProgram(prog_);
+const buf = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+const loc = gl.getAttribLocation(prog_, "p");
+gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+const U = {};
+for (const n of ["uBase", "uDetail", "uRes", "uTrans", "uScale", "uDLon", "uDPhi", "uDB", "uDetailOn"])
+  U[n] = gl.getUniformLocation(prog_, n);
+gl.uniform1i(U.uBase, 0); gl.uniform1i(U.uDetail, 1);
+gl.uniform2f(U.uRes, W, H);
+gl.viewport(0, 0, W, H);
+
+function loadImage(src) {
+  return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; });
+}
+function makeTexture(img, wrapS) {
+  const t = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrapS);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return t;
+}
+
+// ---------- data ----------
+let land, borders, feats = {}, detailMeta, detailTex = {};
+
+function mainPart(f) {
+  // drop tiny far-away islands so the camera frames the mainland/archipelago
+  if (f.geometry.type !== "MultiPolygon") return f;
+  const polys = f.geometry.coordinates.map(c => ({ c, a: d3.geoArea({ type: "Polygon", coordinates: c }) }));
+  const max = d3.max(polys, p => p.a);
+  const cen = d3.geoCentroid(f);
+  const keep = polys.filter(p => p.a > max * 0.004 && d3.geoDistance(d3.geoCentroid({ type: "Polygon", coordinates: p.c }), cen) < 0.5);
+  return { type: "Feature", geometry: { type: "MultiPolygon", coordinates: keep.map(p => p.c) } };
+}
+
+function fitCamera(c) {
+  const core = mainPart(c.feature);
+  const center = d3.geoCentroid(core);
+  const p = d3.geoOrthographic().rotate([-center[0], -center[1]]).translate([0, 0]).scale(1).clipAngle(90);
+  const [[x0, y0], [x1, y1]] = d3.geoPath(p).bounds(core);
+  const s = Math.min(W * 0.8 / (x1 - x0), H * 0.4 / (y1 - y0));
+  // re-centre on the bounding box so the shape sits in the middle of the frame
+  const mid = p.invert([(x0 + x1) / 2, (y0 + y1) / 2]);
+  return { center: mid, scale: s };
+}
+
+// ---------- camera keyframes ----------
+let keys = [];
+function buildKeys() {
+  const k = (t, center, scale) => keys.push({ t, center, scale });
+  const first = COUNTRIES[0].cam.center;
+  k(0, [first[0] - 55, first[1] - 6], WIDE * 0.92);
+  COUNTRIES.forEach((c, i) => {
+    const s = segStart(i);
+    const wide = [c.cam.center[0], c.cam.center[1]];
+    k(s + 1.5, wide, WIDE * 1.08);          // turn the globe to face the country
+    k(s + 2.3, wide, WIDE * 1.16);          // hold while it glows
+    k(s + 3.7, c.cam.center, c.cam.scale);  // zoom in
+    k(s + SEG, c.cam.center, c.cam.scale * 1.07); // slow push-in during lift + label
+  });
+  const last = COUNTRIES[COUNTRIES.length - 1].cam.center;
+  k(OUTRO + 1.5, [last[0] + 10, last[1] + 8], WIDE);
+  k(DURATION, [last[0] + 48, last[1] + 12], WIDE * 0.98);
+}
+
+function camera(t) {
+  let i = 0;
+  while (i < keys.length - 2 && t > keys[i + 1].t) i++;
+  const a = keys[i], b = keys[i + 1];
+  const u = prog(t, a.t, b.t);
+  const e = ease(u);
+  const dist = d3.geoDistance(a.center, b.center);
+  const center = d3.geoInterpolate(a.center, b.center)(e);
+  // log-space zoom with an extra "pull back" on long trips so the move reads as a flight
+  const dip = Math.min(0.55, dist * 0.35) * Math.sin(Math.PI * e);
+  const scale = Math.exp(Math.log(a.scale) + (Math.log(b.scale) - Math.log(a.scale)) * e - dip);
+  return { center, scale };
+}
+
+// ---------- per-country animation state ----------
+function stateFor(i, t) {
+  const s = segStart(i);
+  const glowIn = easeOut(prog(t, s + 1.25, s + 2.05));
+  const out = ease(prog(t, s + SEG - 0.35, s + SEG + 0.45));
+  const lift = easeBack(prog(t, s + 3.75, s + 4.45)) * (1 - out);
+  const label = prog(t, s + 4.2, s + 5.2);
+  const labelOut = prog(t, s + SEG - 0.4, s + SEG + 0.05);
+  const visited = t > s + SEG;
+  return { glow: glowIn * (1 - out), lift, label, labelOut, visited, t: t - s };
+}
+
+// ---------- drawing ----------
+function drawGlobe(cam) {
+  projection.rotate([-cam.center[0], -cam.center[1]]).scale(cam.scale);
+  gl.uniform2f(U.uTrans, W / 2, H - CY);
+  gl.uniform1f(U.uScale, cam.scale);
+  gl.uniform1f(U.uDLon, -cam.center[0] * Math.PI / 180);
+  gl.uniform1f(U.uDPhi, -cam.center[1] * Math.PI / 180);
+  // bind the full-res crop of the nearest featured country once we are zoomed in enough
+  let best = null, bd = 1e9;
+  for (const c of COUNTRIES) { const d = d3.geoDistance(c.cam.center, cam.center); if (d < bd) { bd = d; best = c; } }
+  const on = clamp01((cam.scale / WIDE - 1.6) / 1.2);
+  gl.activeTexture(gl.TEXTURE1);
+  gl.bindTexture(gl.TEXTURE_2D, detailTex[best.key]);
+  const b = detailMeta[best.key].bounds;
+  gl.uniform4f(U.uDB, b[0], b[1], b[2], b[3]);
+  gl.uniform1f(U.uDetailOn, on);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(glCanvas, 0, 0);
+}
+
+function drawBorders(cam) {
+  const k = clamp01((cam.scale - WIDE) / (WIDE * 3));
+  ctx.beginPath(); path(borders);
+  ctx.lineWidth = 1 + 0.6 * k;
+  ctx.strokeStyle = `rgba(255,255,255,${0.22 + 0.18 * k})`;
+  ctx.stroke();
+  ctx.beginPath(); path(land);
+  ctx.lineWidth = 0.8 + 0.6 * k;
+  ctx.strokeStyle = `rgba(200,230,255,${0.18 + 0.12 * k})`;
+  ctx.stroke();
+}
+
+function liftTransform(c, st, cam) {
+  const ctr = projection(c.cam.center) || [W / 2, CY];
+  const px = cam.scale / c.cam.scale;                  // relative zoom, keeps lift proportional
+  const up = 34 * st.lift * Math.min(1.2, px);
+  const k = 1 + 0.035 * st.lift;
+  return { ctr, up, k };
+}
+function applyT(tf, extraUp = 0) {
+  ctx.setTransform(tf.k, 0, 0, tf.k, tf.ctr[0] * (1 - tf.k), tf.ctr[1] * (1 - tf.k) - tf.up - extraUp);
+}
+
+function drawCountry(c, st, cam, time) {
+  const f = c.feature;
+  const col = c.color;
+  if (st.visited && st.glow === 0) {                   // faint memory of countries already shown
+    ctx.beginPath(); path(f);
+    ctx.fillStyle = rgba(col, 0.18); ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = rgba(col, 0.55); ctx.stroke();
+    return;
+  }
+  if (st.glow <= 0.001) return;
+  const pulse = 0.82 + 0.18 * Math.sin(time * Math.PI * 2 * 0.9);
+  const g = st.glow;
+
+  if (st.lift > 0.002) {
+    const tf = liftTransform(c, st, cam);
+    // 1. soft drop shadow on the ground
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, tf.up * 0.35, tf.up * 0.45);
+    ctx.filter = `blur(${Math.round(6 + tf.up * 0.5)}px)`;
+    ctx.beginPath(); path(f);
+    ctx.fillStyle = `rgba(0,0,0,${0.6 * clamp01(st.lift)})`; ctx.fill();
+    ctx.restore();
+    // 2. extruded side walls
+    const wall = mix(col, [20, 12, 8], 0.62);
+    const steps = Math.max(1, Math.ceil(tf.up / 1.5));
+    for (let s = 0; s <= steps; s++) {
+      const u = s / steps;
+      ctx.setTransform(1 + (tf.k - 1) * u, 0, 0, 1 + (tf.k - 1) * u,
+        tf.ctr[0] * (1 - (1 + (tf.k - 1) * u)), tf.ctr[1] * (1 - (1 + (tf.k - 1) * u)) - tf.up * u);
+      ctx.beginPath(); path(f);
+      const shade = mix(wall, [0, 0, 0], 0.35 * (1 - u));
+      ctx.fillStyle = rgba(shade, 1); ctx.fill();
+    }
+    // 3. the raised surface: the country's own satellite texture, moved up
+    ctx.save();
+    applyT(tf);
+    ctx.beginPath(); path(f); ctx.clip();
+    ctx.drawImage(glCanvas, 0, 0);
+    // light the top a little brighter than the ground
+    ctx.fillStyle = `rgba(255,255,255,${0.08 * st.lift})`; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    ctx.save(); applyT(tf); drawGlow(f, col, g, pulse); ctx.restore();
+  } else {
+    ctx.save(); drawGlow(f, col, g, pulse); ctx.restore();
+  }
+}
+
+function drawGlow(f, col, g, pulse) {
+  ctx.beginPath(); path(f);
+  ctx.globalCompositeOperation = "source-over";
+  ctx.fillStyle = rgba(col, 0.26 * g); ctx.fill();
+  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = rgba(col, 0.12 * g); ctx.fill();
+  ctx.globalCompositeOperation = "source-over";
+  ctx.lineJoin = "round";
+  ctx.shadowColor = rgba(col, 0.95 * g);
+  ctx.shadowBlur = 38 * g * pulse;
+  ctx.lineWidth = 3.2; ctx.strokeStyle = rgba(mix(col, [255, 255, 255], 0.35), g);
+  ctx.stroke(); ctx.stroke();
+  ctx.shadowBlur = 0;
+  ctx.lineWidth = 1.4; ctx.strokeStyle = `rgba(255,255,255,${0.9 * g})`;
+  ctx.stroke();
+}
+
+function drawLabel(c, i, st) {
+  if (st.label <= 0 || st.labelOut >= 1) return;
+  const col = c.color;
+  const yBase = H * 0.755;
+  const outA = 1 - ease(st.labelOut);
+  const outY = -40 * ease(st.labelOut);
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, outY);
+  ctx.globalAlpha = outA;
+  ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
+
+  // number chip
+  const chipA = easeOut(prog(st.label, 0, 0.35));
+  ctx.globalAlpha = outA * chipA;
+  ctx.font = "700 38px 'Inter Display', Inter, sans-serif";
+  ctx.fillStyle = rgba(col, 1);
+  ctx.fillText(`0${i + 1} / 0${COUNTRIES.length}`, W / 2, yBase - 150 + 20 * (1 - chipA));
+
+  // name, letters rising one by one
+  ctx.font = "900 136px 'Inter Display', Inter, sans-serif";
+  const letters = [...c.name];
+  ctx.letterSpacing = "4px";
+  const widths = letters.map(ch => ctx.measureText(ch).width + 4);
+  const total = d3.sum(widths) - 4;
+  let x = W / 2 - total / 2;
+  ctx.textAlign = "left";
+  letters.forEach((ch, j) => {
+    const u = easeBack(prog(st.label, 0.05 + j * 0.045, 0.4 + j * 0.045));
+    const a = clamp01(prog(st.label, 0.05 + j * 0.045, 0.25 + j * 0.045));
+    ctx.globalAlpha = outA * a;
+    const y = yBase + 60 * (1 - u);
+    ctx.shadowColor = rgba(col, 0.9); ctx.shadowBlur = 34;
+    ctx.fillStyle = "#fff";
+    ctx.fillText(ch, x, y);
+    ctx.shadowColor = "rgba(0,0,0,0.6)"; ctx.shadowBlur = 12; ctx.shadowOffsetY = 6;
+    ctx.fillText(ch, x, y);
+    ctx.shadowOffsetY = 0; ctx.shadowBlur = 0;
+    x += widths[j];
+  });
+
+  // underline bar wipes out from the centre
+  const bar = ease(prog(st.label, 0.25, 0.7));
+  ctx.globalAlpha = outA;
+  ctx.shadowColor = rgba(col, 1); ctx.shadowBlur = 20;
+  ctx.fillStyle = rgba(col, 1);
+  const bw = (total + 40) * bar;
+  ctx.fillRect(W / 2 - bw / 2, yBase + 34, bw, 8);
+  ctx.shadowBlur = 0;
+
+  // region subtitle
+  const subA = easeOut(prog(st.label, 0.55, 0.9));
+  ctx.globalAlpha = outA * subA;
+  ctx.textAlign = "center";
+  ctx.letterSpacing = "10px";
+  ctx.font = "600 46px 'Inter Display', Inter, sans-serif";
+  ctx.fillStyle = "rgba(235,242,255,0.95)";
+  ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 14;
+  ctx.fillText(c.sub.toUpperCase(), W / 2, yBase + 112 + 16 * (1 - subA));
+  ctx.restore();
+  ctx.letterSpacing = "0px";
+}
+
+function drawChrome(t) {
+  // header + progress dots + vignette
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75);
+  vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.55)");
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+  const top = ctx.createLinearGradient(0, 0, 0, 330);
+  top.addColorStop(0, "rgba(0,0,0,0.65)"); top.addColorStop(1, "rgba(0,0,0,0)");
+  ctx.fillStyle = top; ctx.fillRect(0, 0, W, 330);
+  const bot = ctx.createLinearGradient(0, H * 0.6, 0, H);
+  bot.addColorStop(0, "rgba(0,0,0,0)"); bot.addColorStop(0.55, "rgba(0,0,0,0.42)"); bot.addColorStop(1, "rgba(0,0,0,0.6)");
+  ctx.fillStyle = bot; ctx.fillRect(0, H * 0.6, W, H * 0.4);
+
+  const inA = easeOut(prog(t, 0.1, 0.9));
+  ctx.save();
+  ctx.globalAlpha = inA;
+  ctx.textAlign = "center";
+  ctx.font = "800 64px 'Inter Display', Inter, sans-serif";
+  ctx.letterSpacing = "3px";
+  ctx.fillStyle = "#fff"; ctx.shadowColor = "rgba(0,0,0,0.7)"; ctx.shadowBlur = 16;
+  ctx.fillText("KELILING DUNIA", W / 2, 190 - 20 * (1 - inA));
+  ctx.font = "500 34px 'Inter Display', Inter, sans-serif";
+  ctx.letterSpacing = "6px";
+  ctx.fillStyle = "rgba(210,225,255,0.9)";
+  ctx.fillText("4 NEGARA · 3 BENUA", W / 2, 245 - 20 * (1 - inA));
+  ctx.letterSpacing = "0px";
+  ctx.shadowBlur = 0;
+  // progress dots
+  const n = COUNTRIES.length, gap = 64, y = 300;
+  COUNTRIES.forEach((c, i) => {
+    const s = segStart(i);
+    const active = prog(t, s + 1.25, s + 2.0) * (1 - prog(t, s + SEG, s + SEG + 0.4));
+    const done = t > s + SEG;
+    const x = W / 2 + (i - (n - 1) / 2) * gap;
+    ctx.beginPath(); ctx.arc(x, y, 9 + 5 * active, 0, Math.PI * 2);
+    ctx.fillStyle = active > 0.01 ? rgba(c.color, 0.5 + 0.5 * active) : done ? rgba(c.color, 0.55) : "rgba(255,255,255,0.28)";
+    if (active > 0.01) { ctx.shadowColor = rgba(c.color, 1); ctx.shadowBlur = 18 * active; }
+    ctx.fill(); ctx.shadowBlur = 0;
+  });
+  ctx.restore();
+}
+
+function drawOutro(t) {
+  const u = prog(t, OUTRO + 0.9, OUTRO + 1.8);
+  if (u <= 0) return;
+  ctx.save();
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.textAlign = "center";
+  ctx.globalAlpha = easeOut(u);
+  ctx.font = "800 44px 'Inter Display', Inter, sans-serif";
+  ctx.letterSpacing = "1px";
+  const names = COUNTRIES.map(c => c.name);
+  const sep = "  ·  ";
+  const full = names.join(sep);
+  let x = W / 2 - ctx.measureText(full).width / 2;
+  ctx.textAlign = "left";
+  ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 14;
+  names.forEach((nm, i) => {
+    ctx.fillStyle = rgba(COUNTRIES[i].color, 1);
+    ctx.fillText(nm, x, H * 0.82 + 30 * (1 - easeOut(u)));
+    x += ctx.measureText(nm).width;
+    if (i < names.length - 1) { ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.fillText(sep, x, H * 0.82 + 30 * (1 - easeOut(u))); x += ctx.measureText(sep).width; }
+  });
+  ctx.restore();
+  ctx.letterSpacing = "0px";
+}
+
+function drawFrame(t) {
+  const cam = camera(t);
+  drawGlobe(cam);
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  drawBorders(cam);
+  const states = COUNTRIES.map((c, i) => stateFor(i, t));
+  // in the outro every country glows again as the globe turns
+  if (t > OUTRO) {
+    const g = easeOut(prog(t, OUTRO + 0.6, OUTRO + 1.6));
+    states.forEach(s => { s.glow = Math.max(s.glow, g); s.lift = 0; });
+  }
+  // draw visited/inactive first, the active (lifted) one last
+  const order = COUNTRIES.map((c, i) => i).sort((a, b) => states[a].lift - states[b].lift);
+  for (const i of order) { ctx.setTransform(1, 0, 0, 1, 0, 0); drawCountry(COUNTRIES[i], states[i], cam, t); }
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  drawChrome(t);
+  COUNTRIES.forEach((c, i) => drawLabel(c, i, states[i]));
+  drawOutro(t);
+  // fade in from / out to black
+  const fade = Math.max(1 - prog(t, 0, 0.6), prog(t, DURATION - 0.5, DURATION));
+  if (fade > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(0,0,0,${fade})`; ctx.fillRect(0, 0, W, H); }
+}
+
+async function init() {
+  const [world, base, meta] = await Promise.all([
+    d3.json("vendor/countries-50m.json"),
+    loadImage("assets/base-8192.jpg"),
+    d3.json("assets/detail.json"),
+  ]);
+  detailMeta = meta;
+  const all = topojson.feature(world, world.objects.countries);
+  land = topojson.merge(world, world.objects.countries.geometries);
+  borders = topojson.mesh(world, world.objects.countries, (a, b) => a !== b);
+  for (const c of COUNTRIES) {
+    c.feature = all.features.find(f => f.id === c.id);
+    c.cam = fitCamera(c);
+  }
+  gl.activeTexture(gl.TEXTURE0);
+  makeTexture(base, gl.REPEAT);
+  const imgs = await Promise.all(COUNTRIES.map(c => loadImage(`assets/detail-${c.key}.jpg`)));
+  COUNTRIES.forEach((c, i) => { gl.activeTexture(gl.TEXTURE1); detailTex[c.key] = makeTexture(imgs[i], gl.CLAMP_TO_EDGE); });
+  buildKeys();
+  await document.fonts.load("900 100px 'Inter Display'");
+  await document.fonts.load("600 40px 'Inter Display'");
+}
+
+window.DURATION = DURATION;
+window.FPS = FPS;
+window.renderFrame = t => { drawFrame(t); gl.finish(); return true; };
+window.ready = init().then(() => {
+  if (new URLSearchParams(location.search).has("render")) return;
+  document.body.classList.add("preview");          // live preview in a normal browser
+  const start = performance.now();
+  const loop = now => { drawFrame(((now - start) / 1000) % DURATION); requestAnimationFrame(loop); };
+  requestAnimationFrame(loop);
+});
+</script>
+</body>
+</html>
