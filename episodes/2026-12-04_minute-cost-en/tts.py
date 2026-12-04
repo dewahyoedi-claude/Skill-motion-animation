@@ -5,8 +5,8 @@ from kokoro_onnx.tokenizer import Tokenizer
 K = Kokoro("/tmp/claude-0/kokoro/kokoro-v1.0.onnx", "/tmp/claude-0/kokoro/voices-v1.0.bin")
 T = Tokenizer()
 segs = json.load(open("narration.json"))
-SR = 24000; LEAD = 0.5; TAIL = 2.2; TARGET = 60.0
-VOICE = {"N": ("am_fenrir", 1.12), "J": ("am_puck", 1.12)}
+SR = 24000; LEAD = 0.5; TAIL = 2.0; TARGET = 60.0
+VOICE = {"N": ("am_fenrir", 1.18), "J": ("am_puck", 1.15)}
 clips = []
 for s in segs:
     v, sp = VOICE[s["who"]]

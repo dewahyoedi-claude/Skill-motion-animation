@@ -1,16 +1,170 @@
 [
- {"id":"s1n","sc":1,"who":"N","text":"Have you ever wondered how much money you spend, just by being alive?"},
- {"id":"s1j","sc":1,"who":"J","text":"You mean... every single minute?"},
- {"id":"s2n","sc":2,"who":"N","text":"Let's compare the estimated monthly living costs of twenty countries, including housing and everyday expenses."},
- {"id":"s2j","sc":2,"who":"J","text":"Let's see which country makes every minute the most expensive!"},
- {"id":"s3n","sc":3,"who":"N","text":"In Nepal, it's less than one cent per minute. Indonesia costs around one point three cents."},
- {"id":"s3j","sc":3,"who":"J","text":"That's less than two cents!"},
- {"id":"s4n","sc":4,"who":"N","text":"Across Asia, the cost rises. Japan and South Korea are already above two cents per minute."},
- {"id":"s4j","sc":4,"who":"J","text":"So living in Asia isn't equally cheap!"},
- {"id":"s5n","sc":5,"who":"N","text":"In Europe, North America and Australia, the costs climb to around four to six cents per minute."},
- {"id":"s5j","sc":5,"who":"J","text":"That's several times more than Indonesia!"},
- {"id":"s6n","sc":6,"who":"N","text":"But Switzerland takes the lead in our comparison. Around seven and a half cents, for every minute!"},
- {"id":"s6j","sc":6,"who":"J","text":"Wow! That's expensive, just to stay alive!"},
- {"id":"s7n","sc":7,"who":"N","text":"From Nepal to Switzerland, the cost of living changes dramatically."},
- {"id":"s7j","sc":7,"who":"J","text":"What country are you watching from? Tell us in the comments!"}
+{
+"id": "s1n",
+"sc": 1,
+"who": "N",
+"text": "Have you ever wondered how much money you spend, just by being alive?"
+},
+{
+"id": "s1j",
+"sc": 1,
+"who": "J",
+"text": "You mean... every single minute?"
+},
+{
+"id": "s2n",
+"sc": 2,
+"who": "N",
+"text": "Let's compare living costs, including housing, in twenty countries. In cents per minute!"
+},
+{
+"id": "NPL",
+"sc": 3,
+"who": "N",
+"text": "Nepal: point eight four cents."
+},
+{
+"id": "EGY",
+"sc": 3,
+"who": "N",
+"text": "Egypt: point nine."
+},
+{
+"id": "IND",
+"sc": 3,
+"who": "N",
+"text": "India: point nine five."
+},
+{
+"id": "BGD",
+"sc": 3,
+"who": "N",
+"text": "Bangladesh: point nine nine."
+},
+{
+"id": "IDN",
+"sc": 3,
+"who": "N",
+"text": "Indonesia: one point two six."
+},
+{
+"id": "s3j",
+"sc": 3,
+"who": "J",
+"text": "All under two cents!"
+},
+{
+"id": "PHL",
+"sc": 4,
+"who": "N",
+"text": "The Philippines: one point four one."
+},
+{
+"id": "VNM",
+"sc": 4,
+"who": "N",
+"text": "Vietnam: one point four seven."
+},
+{
+"id": "CHN",
+"sc": 4,
+"who": "N",
+"text": "China: one point five three."
+},
+{
+"id": "MYS",
+"sc": 4,
+"who": "N",
+"text": "Malaysia: one point eight nine."
+},
+{
+"id": "THA",
+"sc": 4,
+"who": "N",
+"text": "Thailand: two point oh four."
+},
+{
+"id": "KOR",
+"sc": 4,
+"who": "N",
+"text": "South Korea: two point four nine."
+},
+{
+"id": "JPN",
+"sc": 4,
+"who": "N",
+"text": "Japan: two point five seven."
+},
+{
+"id": "s4j",
+"sc": 4,
+"who": "J",
+"text": "Asia isn't equally cheap!"
+},
+{
+"id": "FRA",
+"sc": 5,
+"who": "N",
+"text": "France: four point oh two."
+},
+{
+"id": "DEU",
+"sc": 5,
+"who": "N",
+"text": "Germany: four point oh eight."
+},
+{
+"id": "CAN",
+"sc": 5,
+"who": "N",
+"text": "Canada: four point six four."
+},
+{
+"id": "GBR",
+"sc": 5,
+"who": "N",
+"text": "The U K: five point five five."
+},
+{
+"id": "AUS",
+"sc": 5,
+"who": "N",
+"text": "Australia: five point six nine."
+},
+{
+"id": "USA",
+"sc": 5,
+"who": "N",
+"text": "The U S: five point eight four."
+},
+{
+"id": "SGP",
+"sc": 6,
+"who": "N",
+"text": "Singapore: seven point one seven."
+},
+{
+"id": "CHE",
+"sc": 6,
+"who": "N",
+"text": "Switzerland: seven point five seven."
+},
+{
+"id": "s6j",
+"sc": 6,
+"who": "J",
+"text": "Wow! Expensive, just to stay alive!"
+},
+{
+"id": "s7n",
+"sc": 7,
+"who": "N",
+"text": "From Nepal to Switzerland, the cost of living changes dramatically."
+},
+{
+"id": "s7j",
+"sc": 7,
+"who": "J",
+"text": "What country are you watching from? Tell us in the comments!"
+}
 ]
