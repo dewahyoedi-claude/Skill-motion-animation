@@ -18,8 +18,10 @@ const DATA = [
 const N = DATA.length, VMAX = 0.0757;
 const SC = {}; TIMING.segs.forEach(s => { if (SC[s.sc] == null) SC[s.sc] = s.t0 - 0.3; });
 SC[8] = window.DURATION;
-GROUPS.forEach(G => { const list = DATA.filter(d => d.sc === G.sc); let t = SC[G.sc]; list.forEach((d, k) => { d.t0 = t; d.g = G; d.k = k; t += k < G.slots.length ? G.slots[k] : 0; d.t1 = k < list.length - 1 ? t : SC[G.sc + 1]; }); });
+DATA.forEach(d => { d.g = GROUPS.find(G => G.sc === d.sc); d.t0 = SEG[d.id].t0 - 0.25; });   // one card per country, timed to its name
+DATA.forEach((d, k) => { d.t1 = k < N - 1 ? DATA[k + 1].t0 : SC[7]; });
 const money = v => '$' + v.toFixed(4);
+const cents = v => (v * 100).toFixed(2) + '¢';
 const ENDCARD = SEG.s7j.t0 + SEG.s7j.dur + 0.15;
 
 /* ---------------------------------------------------------------- EXTRA FLAGS */
@@ -165,7 +167,7 @@ function card(d, t) {
   g += flag(d.id, CX + 50 + (1 - fa) * -60, CY + 126, 250 * fa, -4 + 3 * Math.sin(t * 3), 2 * Math.sin(t * 4));
   g += outlined(CX + 330, CY + 200, d.name, Math.min(88, Math.floor(600 / (d.name.length * 0.58))), '#FFFFFF');
   const mo = Math.round(d.v * MIN_PER_MONTH * clamp(cu));
-  g += `<text x="${CX + 332}" y="${CY + 256}" ${FB} font-size="32" fill="${big ? '#cdbfa6' : '#6b5a40'}">≈ $${mo.toLocaleString('en-US')} per month</text>`;
+  g += `<text x="${CX + 332}" y="${CY + 256}" ${FB} font-size="30" fill="${big ? '#cdbfa6' : '#6b5a40'}">${money(d.v)} / min · ≈ $${mo.toLocaleString('en-US')} / month</text>`;
   // landmark panel: slow cinematic push-in
   const S = SKY[d.lm], z = 1 + 0.06 * clamp(lt / 3);
   g += `<g clip-path="url(#panelclip)"><rect x="${PX}" y="${PY}" width="${PW}" height="${PHT}" fill="url(#sky_${d.lm})"/>
@@ -175,9 +177,9 @@ function card(d, t) {
   for (let k = 0; k < nc; k++) { const ph = ((lt * (0.7 + rnd(k, 8) * 0.5) + rnd(k, 9)) % 1.2) / 1.2; g += coin(PX + 40 + rnd(k, 7) * (PW - 80), PY - 30 + ph * (PHT + 60), 16, ph * 400); }
   g += `</g><rect x="${PX}" y="${PY}" width="${PW}" height="${PHT}" rx="30" fill="none" stroke="${OUT}" stroke-width="6"/>`;
   // counter
-  const ry = CY + 720, txt = money(d.v * cu);
+  const ry = CY + 720, txt = cents(d.v * cu);
   g += `<g transform="translate(${CX + 60},${ry}) scale(${f(pop * 100) / 100})">${outlined(0, 0, txt, big ? 136 : 124, col)}</g>`;
-  g += `<text x="${CX + (big ? 570 : 540)}" y="${ry}" ${FD} font-size="56" fill="${big ? '#fff' : OUT}">/ MIN</text>`;
+  g += `<text x="${CX + (big ? 470 : 440)}" y="${ry}" ${FD} font-size="56" fill="${big ? '#fff' : OUT}">PER MINUTE</text>`;
   // coin stack meter on the right
   const stack = Math.round(1 + 11 * d.v / VMAX * clamp(cu));
   for (let k = 0; k < stack; k++) g += `<g transform="translate(${CX + 860},${CY + 740 - k * 16})"><ellipse rx="46" ry="14" fill="#F5B82E" stroke="${OUT}" stroke-width="4"/></g>`;
@@ -199,7 +201,7 @@ function sticker(x, y, lt, lines, fill, rot, col = OUT) {
 function ranking(t, idx) {
   const x = 430, y = 1080, w = 628;
   let g = `<rect x="${x}" y="${y}" width="${w}" height="410" rx="34" fill="#2B2118" opacity=".84"/>
-  <text x="${x + w / 2}" y="${y + 50}" text-anchor="middle" ${FD} font-size="36" fill="#FFE14D">COST PER MINUTE</text>
+  <text x="${x + w / 2}" y="${y + 50}" text-anchor="middle" ${FD} font-size="36" fill="#FFE14D">CENTS PER MINUTE</text>
   <text x="${x + w / 2}" y="${y + 396}" text-anchor="middle" ${FB} font-size="21" fill="#cdbfa6">Estimated living costs incl. housing</text>`;
   const shown = DATA.slice(0, idx + 1).slice(-6).reverse();
   shown.forEach((d, k) => {
@@ -210,7 +212,7 @@ function ranking(t, idx) {
     g += `<g transform="translate(${f(slide)},0)" opacity="${f((k === 0 ? a : 1 - k * 0.11) * 100) / 100}">${flag(d.id, x + 20, ry - 2, 54)}
       <text x="${x + 86}" y="${f(ry + 28)}" ${FB} font-size="${d.name.length > 11 ? 20 : 24}" fill="#fff">${d.name}</text>
       <rect x="${x + 280}" y="${f(ry + 6)}" width="${f(bw)}" height="26" rx="13" fill="${heatColor(d.v / VMAX)}" stroke="#fff" stroke-width="3"/>
-      <text x="${f(x + 290 + bw)}" y="${f(ry + 29)}" ${FD} font-size="24" fill="#fff">${money(d.v)}</text></g>`;
+      <text x="${f(x + 290 + bw)}" y="${f(ry + 29)}" ${FD} font-size="24" fill="#fff">${cents(d.v)}</text></g>`;
   });
   return g;
 }
@@ -222,11 +224,10 @@ function jake(t, x = 222, y = FLOOR, scale = 0.76, facing = 1) {
   const e = envAt(t), talking = e > 0.08, sg = segAt(t), id = sg ? sg.id : '', lt = sg ? t - sg.t0 : 0;
   let base = 'happy', move = talking ? M.talkFront(t) : M.idleFront(t);
   if (t < SC[2]) { base = t > SEG.s1j.t0 - 0.4 ? 'surprised' : 'curious'; }
-  if (id === 's2j') { move = M.point(t); base = 'happy'; }
+  if (t > SC[2] + 1.5 && t < SC[3]) { move = M.point(t); base = 'happy'; }
   if (id === 's3j') { move = M.cheer(lt); base = 'laugh'; }
   if (id === 's4j') { move = M.shrug(lt); base = 'curious'; }
-  if (id === 's5j') { base = 'surprised'; }
-  if (id === 's6n' && lt > 3.2) { base = 'surprised'; }
+  if (t > SEG.CHE.t0 - 0.2 && t < SEG.CHE.t0 + 1.5) { base = 'surprised'; }
   if (id === 's6j') { move = M.jumpFront(lt); base = 'scared'; }
   if (t > SEG.s7j.t0 - 0.2) { move = talking ? M.waveFront(t) : M.cheer(t - SEG.s7j.t0); base = 'happy'; }
   const E = Object.assign({}, R.EXPR[base]);
@@ -279,28 +280,27 @@ function scene2(t) {
   const ma = eOut(lt / 0.6);
   g += `<g transform="translate(40,${f(300 + (1 - ma) * -80)}) scale(1)" opacity="${f(ma * 100) / 100}"><rect x="-10" y="-10" width="1020" height="540" rx="40" fill="#3BA7E8" stroke="${OUT}" stroke-width="7"/>
     <g clip-path="url(#mapclip)">${worldMap()}</g>`;
-  DATA.forEach((d, k) => { const a = eBack((lt - 2.0 - k * 0.12) / 0.35); if (a <= 0) return; const [x, y] = proj(d.lon, d.lat);
+  DATA.forEach((d, k) => { const a = eBack((lt - 1.6 - k * 0.07) / 0.35); if (a <= 0) return; const [x, y] = proj(d.lon, d.lat);
     g += `<g transform="translate(${f(x)},${f(y)}) scale(${f(a * 100) / 100})"><path d="M0,0 L-14,-26 A16,16 0 1,1 14,-26 Z" fill="${heatColor(d.v / VMAX)}" stroke="${OUT}" stroke-width="4"/><circle cy="-34" r="6" fill="#fff"/></g>`; });
   g += `</g>`;
-  const pa = eOut((lt - 2.0) / 0.4);
-  if (pa > 0) g += `<g transform="translate(540,300) scale(${f(eBack((lt - 2.0) / 0.4) * 100) / 100})">${pill(-170, -46, 340, 92, '#FF3D7F', '20 COUNTRIES', 50)}</g>`;
+  const pa = eOut((lt - 1.6) / 0.4);
+  if (pa > 0) g += `<g transform="translate(540,300) scale(${f(eBack((lt - 1.6) / 0.4) * 100) / 100})">${pill(-170, -46, 340, 92, '#FF3D7F', '20 COUNTRIES', 50)}</g>`;
   // calculator
-  const ca = eBack((lt - 0.5) / 0.5);
+  const ca = eBack((lt - 0.2) / 0.4);
   if (ca > 0) {
     g += `<g transform="translate(700,1240) rotate(${f(4 + 2 * Math.sin(t * 2))}) scale(${f(ca * 100) / 100})"><rect x="-230" y="-330" width="460" height="640" rx="44" fill="#4A4E6A" stroke="${OUT}" stroke-width="9"/>
       <rect x="-190" y="-290" width="380" height="150" rx="18" fill="#BDE8B0" stroke="${OUT}" stroke-width="6"/>`;
-    const steps = [[1.0, '$ PER MONTH', '#2B2118'], [3.2, '÷ 43,800 MIN', '#2B2118'], [5.0, '= $ PER MIN', '#C8102E']];
+    const steps = [[0.5, '$ PER MONTH', '#2B2118'], [2.4, '÷ 43,800 MIN', '#2B2118'], [3.6, '= ¢ PER MIN', '#C8102E']];
     let shown = steps.filter(s => lt > s[0]).slice(-2);
     shown.forEach((s, k) => { const a = eOut((lt - s[0]) / 0.25); g += `<text x="170" y="${-235 + k * 64 + (shown.length === 1 ? 32 : 0)}" text-anchor="end" font-family="'Courier New', monospace" font-weight="900" font-size="46" fill="${s[2]}" opacity="${f(a * 100) / 100}">${s[1]}</text>`; });
     const keys = ['7', '8', '9', '÷', '4', '5', '6', '×', '1', '2', '3', '−', '0', '.', '=', '+'];
     keys.forEach((kname, k) => { const r = Math.floor(k / 4), c = k % 4, kx = -180 + c * 96, ky = -110 + r * 100;
-      const press = [3.2, 3.5, 5.0].some(tp => lt > tp && lt < tp + 0.15) && (kname === '÷' && lt < 3.4 || kname === '=' && lt > 4.9) ? 6 : 0;
+      const press = [2.4, 3.6].some(tp => lt > tp && lt < tp + 0.15) && (kname === '÷' && lt < 3 || kname === '=' && lt > 3.5) ? 6 : 0;
       g += `<rect x="${kx}" y="${ky + press}" width="80" height="80" rx="18" fill="${'÷×−+='.includes(kname) ? '#FF9F1C' : '#F4EFE6'}" stroke="${OUT}" stroke-width="5"/><text x="${kx + 40}" y="${ky + 56 + press}" text-anchor="middle" ${FD} font-size="44" fill="${OUT}">${kname}</text>`; });
     g += `</g>`;
   }
   g += pill(110, 60, 860, 96, '#FFFFFF', 'COST OF 1 MINUTE OF LIFE', 52, OUT);
   g += jake(t, 210, FLOOR, 0.76);
-  g += bubbleTag(330, 1000, t, 's2j');
   return g;
 }
 
@@ -359,13 +359,13 @@ window.frame = function (t) {
     g += `<g transform="translate(${f(540 + dx + shake * Math.sin(t * 90))},${f(631 + shake * Math.cos(t * 77))}) scale(${f(z * 1000) / 1000}) rotate(${f(rot)}) translate(-540,-631)">${card(d, t)}</g>`;
     g += speedLines(t, Math.max(1 - enter * 1.6, exit > 0 ? exit : 0), dir);
     g += topBar(t, idx);
-    const jid = { 3: 's3j', 4: 's4j', 5: 's5j', 6: 's6j' }[d.sc], ba = bubbleAlpha(t, jid);
+    const jid = { 3: 's3j', 4: 's4j', 6: 's6j' }[d.sc], ba = bubbleAlpha(t, jid);
     g += `<g opacity="${f((1 - clamp(ba)) * 100) / 100}">${ranking(t, idx)}</g>`;
     g += jake(t);
     g += bubbleTag(750, 1340, t, jid, 'left');
     // group stickers
-    const st = { NPL: [0.5, ['LESS THAN', '1 CENT!'], '#7CE06A', -7], IDN: [0.6, ['≈ 1.3', 'CENTS'], '#FFE14D', 6], JPN: [0.5, ['ABOVE', '2 CENTS!'], '#FF9F1C', -6],
-      USA: [0.6, ['4–6 CENTS', 'ZONE'], '#FF3D7F', 6, '#fff'], CHE: [1.6, ['#1 MOST', 'EXPENSIVE'], '#FFE14D', -6] }[d.id];
+    const st = { NPL: [0.5, ['LESS THAN', '1 CENT!'], '#7CE06A', -7], JPN: [0.5, ['ABOVE', '2 CENTS!'], '#FF9F1C', -6],
+      CHE: [1.6, ['#1 MOST', 'EXPENSIVE'], '#FFE14D', -6] }[d.id];
     if (st && lt > st[0]) g += sticker(830, 600, lt - st[0], st[1], st[2], st[3], st[4] || OUT);
   }
   if (t < 0.3) g += `<rect width="${W}" height="${H}" fill="#000" opacity="${f(1 - t / 0.3)}"/>`;

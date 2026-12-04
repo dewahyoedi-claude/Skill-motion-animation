@@ -73,13 +73,8 @@ sc = {}
 for sg in T["segs"]:
     sc.setdefault(sg["sc"], sg["t0"] - 0.3)
 sc[8] = DUR
-groups = {3: (["NPL","EGY","IND","BGD","IDN"], [1.6,.55,.55,.55]), 4: (["PHL","VNM","CHN","MYS","THA","KOR","JPN"], [.5,.5,.5,.5,.55,1.6]),
-          5: (["FRA","DEU","CAN","GBR","AUS","USA"], [1.3]*5), 6: (["SGP","CHE"], [2.0])}
-cards = []
-for g, (ids, slots) in groups.items():
-    t = sc[g]
-    for k, c in enumerate(ids):
-        cards.append((c, t, g)); t += slots[k] if k < len(slots) else 0
+order = ["NPL", "EGY", "IND", "BGD", "IDN", "PHL", "VNM", "CHN", "MYS", "THA", "KOR", "JPN", "FRA", "DEU", "CAN", "GBR", "AUS", "USA", "SGP", "CHE"]
+cards = [(c, S[c]["t0"] - 0.25, S[c]["sc"]) for c in order]   # one card per country, timed to its name
 # hook: ticking clock + coins
 for k in range(int(sc[2] * 2)):
     add(sfx, clocktick(k % 2 == 0), k * 0.5, 0.5); add(sfx, clink(), k * 0.5 + 0.12, 0.18, 0.4 * (k % 2 * 2 - 1))
@@ -87,10 +82,10 @@ for tp in (0.3, 0.9, 1.5): add(sfx, pop(), tp, 0.4)
 j1 = S["s1j"]["t0"]; add(sfx, whoosh(0.5), j1 - 0.7, 0.4); add(sfx, boing(), j1 - 0.2, 0.35)
 # scene 2
 add(sfx, whoosh(), sc[2] - 0.1, 0.5)
-for k in range(20): add(sfx, pop(), sc[2] + 2.0 + k * 0.12, 0.2, (k % 2) - 0.5)
-add(sfx, pop(), sc[2] + 2.0, 0.4)
-for tp in (1.0, 3.2, 3.5, 5.0): add(sfx, beep(1500 + 200 * (tp > 4)), sc[2] + tp, 0.3)
-add(sfx, ding(1568), sc[2] + 5.05, 0.3)
+for k in range(20): add(sfx, pop(), sc[2] + 1.6 + k * 0.07, 0.2, (k % 2) - 0.5)
+add(sfx, pop(), sc[2] + 1.6, 0.4)
+for tp in (0.5, 2.4, 3.6): add(sfx, beep(1500 + 200 * (tp > 3)), sc[2] + tp, 0.3)
+add(sfx, ding(1568), sc[2] + 3.65, 0.3)
 # cards
 for i, (c, t0, g) in enumerate(cards):
     big = g == 6
@@ -100,7 +95,7 @@ for i, (c, t0, g) in enumerate(cards):
     add(sfx, ding(1046 + 25 * i), ce, 0.28)
     if big: add(sfx, boom(), ce, 0.45 if c == "SGP" else 0.7)
 add(sfx, riser(1.2), sc[6] - 1.1, 0.25); add(sfx, cheer(), cards[-1][1] + 1.3, 0.3)
-for c, d in (("NPL", 0.5), ("IDN", 0.6), ("JPN", 0.5), ("USA", 0.6), ("CHE", 1.6)):
+for c, d in (("NPL", 0.5), ("JPN", 0.5), ("CHE", 1.6)):
     tc = [x for x in cards if x[0] == c][0][1]; add(sfx, pop(), tc + d, 0.4)
 # scene 7
 add(sfx, whoosh(), sc[7] - 0.1, 0.5)
