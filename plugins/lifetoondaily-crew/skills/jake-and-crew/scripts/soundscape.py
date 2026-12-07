@@ -17,6 +17,8 @@ spec.json:
   ],
   "fade_in": 0.6, "fade_out": 1.0, "seed": 7
 }
+Story sound: scripts/cues.js builds this spec from a scene's window.STORY block, so the sound follows the action.
+Beds added in v1.2: field, drone, tension, stadium. Effects added in v1.2: kick, punch, bounce, clap, cheer (dur), bonk, land, swish, rotor (dur).
 Needs numpy + scipy (pip install numpy scipy).
 """
 import json, sys
@@ -98,7 +100,21 @@ def chatter(gain=0.05):
         add(s, rng.uniform(0, DUR - d), rng.uniform(-0.9, 0.9), gain)
 def room(gain=0.03): stereo_bed(lambda s: lp(noise(seed=s), 400), gain)
 
+def drone_hum(gain=0.05):
+    rotor = sum(np.sin(2 * np.pi * f0 * t + k) / (i + 1) for i, (f0, k) in enumerate([(92, 0), (184, 1), (276, 2)]))
+    stereo_bed(lambda s: rotor * (0.75 + 0.25 * np.sin(2 * np.pi * 11 * t + s)) * (0.6 if s == 1 else 1.0), gain)
+    stereo_bed(lambda s: lp(noise(seed=s + 21), 900) * 0.4, gain * 0.6)
+def heartbeat(gain=0.22, bpm=72):
+    per = 60.0 / bpm; tb = 0.2
+    while tb < DUR:
+        add(fx_thud() * 0.5, tb, 0.0, gain); add(fx_thud() * 0.35, tb + 0.18, 0.0, gain * 0.8); tb += per
+def crowd(gain=0.05):
+    stereo_bed(lambda s: bp(noise(seed=s + 40), 500, 2600, 2) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.2 * t + s)), gain)
 BEDS = {
+  'field': lambda: (stereo_bed(lambda s: wind(s, 1200), 0.07), birds(0.6, 0.03, 0.06), crowd(0.015)),
+  'drone': lambda: (drone_hum(0.06), stereo_bed(lambda s: wind(s, 700), 0.03)),
+  'tension': lambda: (heartbeat(0.16), stereo_bed(lambda s: bp(noise(seed=s + 5), 3000, 6000) * 0.02, 1.0)),
+  'stadium': lambda: (crowd(0.07), stereo_bed(lambda s: wind(s, 900), 0.03)),
   'jungle': lambda: (stereo_bed(lambda s: wind(s), 0.09), stream(0.035), insects(0.05), crickets(), birds()),
   'forest': lambda: (stereo_bed(lambda s: wind(s), 0.10), birds(0.8), crickets(0.015)),
   'beach': lambda: (waves(), stereo_bed(lambda s: wind(s, 1500), 0.05), birds(0.3, 0.02, 0.04)),
@@ -141,6 +157,10 @@ def fx_toucan():
         n = int(0.09 * SR); tt = np.arange(n) / SR; saw = 2 * ((tt * 340) % 1) - 1
         s = bp(saw + 0.3 * noise(n), 300, 2400, 2) * np.hanning(n); i = int(j * 0.12 * SR); out[i:i + n] += s
     return out
+def fx_chime():
+    n = int(1.2 * SR); tt = np.arange(n) / SR
+    return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.4) / (k + 1) for k, f in enumerate([1320, 1760, 2640]))
+
 def fx_sizzle(d=3.0):
     n = int(d * SR); tt = np.arange(n) / SR
     hiss = hp(noise(n), 3500) * (0.6 + 0.4 * np.abs(np.sin(2 * np.pi * 0.7 * tt)))
@@ -155,9 +175,39 @@ def fx_chew():
         n = int(0.07 * SR); tt = np.arange(n) / SR
         s = bp(noise(n), 300, 1800, 2) * np.sin(np.pi * tt / tt[-1]) ** 2; i = int(j * 0.16 * SR); out[i:i + n] += s
     return out
-def fx_chime():
-    n = int(1.2 * SR); tt = np.arange(n) / SR
-    return sum(np.sin(2 * np.pi * f * tt) * np.exp(-tt / 0.4) / (k + 1) for k, f in enumerate([1320, 1760, 2640]))
+def fx_kick():
+    n = int(0.35 * SR); tt = np.arange(n) / SR
+    return np.sin(2 * np.pi * 110 * tt) * np.exp(-tt / 0.06) * 0.9 + bp(noise(n), 1500, 4000, 2) * np.exp(-tt / 0.01) * 0.6
+def fx_punch():
+    n = int(0.25 * SR); tt = np.arange(n) / SR
+    return np.sin(2 * np.pi * 75 * tt) * np.exp(-tt / 0.05) + bp(noise(n), 800, 3500, 2) * np.exp(-tt / 0.02) * 0.7
+def fx_bounce():
+    n = int(0.3 * SR); tt = np.arange(n) / SR
+    return np.sin(2 * np.pi * 260 * tt) * np.exp(-tt / 0.04) * 0.6 + bp(noise(n), 2000, 6000, 2) * np.exp(-tt / 0.008) * 0.3
+def fx_clap():
+    out = np.zeros(int(0.35 * SR))
+    for j in range(2):
+        n = int(0.05 * SR); i = int(j * 0.09 * SR); out[i:i + n] += bp(noise(n), 900, 4500, 2) * np.exp(-np.arange(n) / SR / 0.012)
+    return out
+def fx_cheer(dur):
+    n = int(dur * SR); tt = np.linspace(0, dur, n)
+    env = np.clip(tt / 0.4, 0, 1) * np.exp(-np.maximum(tt - 0.6, 0) / max(dur * 0.45, 0.3))
+    return bp(noise(n), 700, 3200, 2) * env * 0.9
+def fx_bonk():
+    n = int(0.3 * SR); tt = np.arange(n) / SR; f = 700 * np.exp(-tt * 9) + 140
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-tt / 0.12)
+def fx_land():
+    n = int(0.4 * SR); tt = np.arange(n) / SR
+    return lp(noise(n), 350) * np.exp(-tt / 0.12) * 0.9 + np.sin(2 * np.pi * 70 * tt) * np.exp(-tt / 0.06) * 0.5
+def fx_swish():
+    n = int(0.45 * SR); x = noise(n); sw = np.linspace(0, 1, n)
+    return (bp(x, 900, 2500, 2) * (1 - sw) + bp(x, 3000, 9000, 2) * sw) * np.hanning(n) ** 2
+
+def fx_rotor(dur):
+    n = int(dur * SR); tt = np.arange(n) / SR
+    rotor = sum(np.sin(2 * np.pi * f0 * tt + k) / (i + 1) for i, (f0, k) in enumerate([(92, 0), (184, 1), (276, 2)]))
+    env = np.clip(tt / 0.6, 0, 1) * np.clip((dur - tt) / 0.6, 0, 1)
+    return (rotor * (0.75 + 0.25 * np.sin(2 * np.pi * 11 * tt)) * 0.5 + lp(noise(n), 900) * 0.2) * env
 
 st = spec.get('steps')
 if st:
@@ -169,7 +219,7 @@ if st:
             if ts < a: continue
             if ts > b or ts > DUR - 0.3: break
             add(fx_step(st.get('surface', 'leaves')), ts, st.get('pan', 0), 0.22 + rng.uniform(-0.04, 0.04))
-GAIN = {'step': 0.22, 'sniff': 0.25, 'whoosh': 0.5, 'pop': 0.35, 'boing': 0.3, 'thud': 0.45, 'toucan': 0.35, 'bird': 0.08, 'chime': 0.25, 'sizzle': 0.12, 'chew': 0.3}
+GAIN = {'rotor': 0.5, 'kick': 0.6, 'punch': 0.5, 'bounce': 0.35, 'clap': 0.3, 'cheer': 0.35, 'bonk': 0.35, 'land': 0.4, 'swish': 0.35, 'step': 0.22, 'sniff': 0.25, 'whoosh': 0.5, 'pop': 0.35, 'boing': 0.3, 'thud': 0.45, 'toucan': 0.35, 'bird': 0.08, 'chime': 0.25, 'sizzle': 0.12, 'chew': 0.3}
 for e in spec.get('events', []):
     ty, at, pan = e['type'], e['t'], e.get('pan', 0.0); g = e.get('gain', GAIN.get(ty, 0.3))
     if ty == 'step': add(fx_step(e.get('surface', 'leaves')), at, pan, g)
@@ -183,9 +233,18 @@ for e in spec.get('events', []):
     elif ty == 'toucan': add(fx_toucan(), at, pan, g)
     elif ty == 'bird': add(chirp(1900, 1100, 0.35, 0.1), at, pan, g)
     elif ty == 'chime': add(fx_chime(), at, pan, g)
-    elif ty == 'sizzle': add(fx_sizzle(e.get('dur', 3.0)), at, pan, g)
-    elif ty == 'chew': add(fx_chew(), at, pan, g)
 
+    elif ty == 'sizzle': add(fx_sizzle(float(e.get('dur', 3.0))), at, pan, g)
+    elif ty == 'chew': add(fx_chew(), at, pan, g)
+    elif ty == 'kick': add(fx_kick(), at, pan, g)
+    elif ty == 'punch': add(fx_punch(), at, pan, g)
+    elif ty == 'bounce': add(fx_bounce(), at, pan, g)
+    elif ty == 'clap': add(fx_clap(), at, pan, g)
+    elif ty == 'cheer': add(fx_cheer(float(e.get('dur', 2.5))), at, pan, g)
+    elif ty == 'bonk': add(fx_bonk(), at, pan, g)
+    elif ty == 'land': add(fx_land(), at, pan, g)
+    elif ty == 'swish': add(fx_swish(), at, pan, g)
+    elif ty == 'rotor': add(fx_rotor(float(e.get('dur', 2.0))), at, pan, g)
 # ------------------------------------------------------------------ master
 fade = np.ones(N)
 fi = int(spec.get('fade_in', 0.6) * SR); fo = int(spec.get('fade_out', 1.0) * SR)

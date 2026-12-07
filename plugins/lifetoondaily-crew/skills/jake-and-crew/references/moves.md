@@ -42,6 +42,33 @@ Keep `sh + el` under ~175° unless the hand should cross over the head.
 | `slipFall(t, 3.6)` | one-shot | slip, land on the bottom, dazed, kneel, stand |
 | `waveFront`, `cheer`, `dance(t,T,variant 0/1)`, `talkFront`, `shrug` | loop | front-view |
 
+### Human actions (v1.1)
+| Move | Kind | Notes |
+|---|---|---|
+| `sitFloorCross(t)` | loop | sitting on the floor, legs folded, hands on knees; `groundAll` |
+| `lieProne(t)` | loop | lying on the stomach (tiarap), head looking around; `groundAll` |
+| `pushUp(t, T=1.3)` | loop | plank push-up: arms bend by `bell(t,T)`, toes and hands stay on the floor |
+| `squat(t, T=1.6)` | loop | squat and rise, arms forward for balance |
+| `kick(t, 1.0)` | one-shot | front kick with the near leg; impact at `R.where(id, o, 'ankle_f')` near t ≈ 0.46 of the duration |
+| `punch(t, 0.8)` | one-shot | jab with the near fist; impact at `'wrist_f'` near t ≈ 0.4 |
+| `handshake(t)` | loop | near arm extended at chest height; put two characters facing each other and place them so the wrists meet (use `R.where(id, {x:0, facing}, 'wrist_f')`) |
+| `highFive(t, 1.1)` | one-shot | arm up, slap, recoil |
+| `throwBall(t, 1.1)` | one-shot | windup, release and follow-through; release at t ≈ 0.6 of the duration |
+| `flip(t, 1.25)` | one-shot | forward somersault: crouch, tuck, `bodyRot` 0→360, lift arc, landing; land dust at t ≈ 0.97 |
+| `spinFront(t, T=1.2)` | loop | front-view 3D turn (`pose.turn`); pair with an orbiting camera |
+
+Because `keyed` now uses a Catmull-Rom spline, a key's velocity carries into the next key (smooth follow-through),
+and holding a pose means putting two identical keys in a row.
+
+Bell helper: `R.bell(t, T)` returns a 0→1→0 cosine cycle, for any move that loops between two poses.
+
+Foot contact: the solver sets the lowest contact point on the ground. For poses lying on the floor, use
+`groundAll:true`. Check the stills for floating toes or hands that sink through the floor.
+
+### Front-view turn
+`pose.turn` (radians) squeezes the whole figure horizontally by `cos(turn)`, with a minimum of 14% so the figure stays
+visible as a sliver at 90°. Use it for spins or for turning a character to the side without a new drawing.
+
 ## Making a new move
 ```js
 const reach = R.pose({ spine: 30, arms: { f: { sh: 100, el: 10, hand: 'open' } } });          // side by default
