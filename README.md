@@ -7,8 +7,8 @@ Claude Code skills and plugins for cartoon animation.
 /plugin marketplace add dewahyoedi-claude/Skill-motion-animation
 /plugin install lifetoondaily-crew@skill-motion-animation
 ```
-- **`lifetoondaily-crew`** (`plugins/lifetoondaily-crew/`): Jake, Emma, Kwame and Budi, a code-drawn cartoon crew with a full
-  movement rig, swappable outfits, scene templates, synthesized sound and an MP4 renderer for LifeToonDaily Shorts.
+- **`lifetoondaily-crew`** (`plugins/lifetoondaily-crew/`): Jake, Emma, Kwame and Budi, a code-drawn cartoon crew in a detailed, sun-lit 3D world, with a full
+  movement rig, cinematic 3D cameras, swappable outfits, scene templates, synthesized sound and an MP4 renderer for LifeToonDaily Shorts.
 
 ## Project skills
 - `.claude/skills/cartoon-motion/`: the **cartoon-motion** skill, copied from

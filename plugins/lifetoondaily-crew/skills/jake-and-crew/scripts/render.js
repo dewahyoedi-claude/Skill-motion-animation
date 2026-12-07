@@ -4,7 +4,7 @@
  *   node render.js <scene.js> <out.mp4> [--audio file.wav] [--fps 30] [--workers 4] [--width 1080 --height 1920]
  *   node render.js <scene.js> --preview 1.5,4,9.2 [--outdir preview]     (stills only, for checking)
  *
- * A scene file is plain browser JS. It may use window.ToonRig and must define:
+ * A scene file is plain browser JS. It may use window.ToonRig, window.Props, window.World3D and must define:
  *   window.DURATION = <seconds>;
  *   window.frame = function (t) { document.getElementById('root').innerHTML = '<svg markup>'; };
  * Optional: window.EXTRA_DEFS = '<linearGradient …/>'  (added to <defs> before the first frame).
@@ -19,7 +19,8 @@ const out = preview ? null : path.resolve(args[1]);
 const FPS = +opt('fps', 30), WORKERS = +opt('workers', 4), Wd = +opt('width', 1080), Ht = +opt('height', 1920);
 const audio = opt('audio', null);
 const here = __dirname;
-const rig = fs.readFileSync(path.join(here, 'toonrig.js'), 'utf8');
+// The rig and the helper libraries are injected into every scene page, in this order.
+const rig = ['toonrig.js', 'props.js', 'world3d.js', 'depth.js'].map(n => fs.readFileSync(path.join(here, n), 'utf8')).join('\n;\n');
 const R = require(path.join(here, 'toonrig.js'));
 
 const work = preview ? path.resolve(opt('outdir', path.join(path.dirname(scene), 'preview')))

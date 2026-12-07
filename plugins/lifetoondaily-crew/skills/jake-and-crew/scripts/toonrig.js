@@ -143,11 +143,40 @@ function mix(a, b, u) { // recursive numeric lerp; non-numerics switch at u>=.5
 }
 function pose(over, base = STAND) { return deepMerge(clone(base), over || {}); }
 function deepMerge(a, b) { for (const k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') deepMerge(a[k], b[k]); else a[k] = b[k]; } return a; }
-function keyed(t, keys) { // keys: [[time, pose], ...] eased
-  if (t <= keys[0][0]) return keys[0][1];
-  for (let i = 0; i < keys.length - 1; i++) { const [ta, pa] = keys[i], [tb, pb] = keys[i + 1]; if (t <= tb) return mix(pa, pb, ease((t - ta) / (tb - ta))); }
-  return keys[keys.length - 1][1];
+/* Catmull-Rom (cubic Hermite) blend of four neighbouring poses. Velocity is continuous at every key,
+ * so motion flows through the keys instead of stopping and starting (the old ease-per-segment look). */
+function hmix(p0, p1, p2, p3, u) {
+  if (typeof p1 === 'number' && typeof p2 === 'number') {
+    const a = typeof p0 === 'number' ? p0 : p1, d = typeof p3 === 'number' ? p3 : p2;
+    const m1 = (p2 - a) / 2, m2 = (d - p1) / 2, u2 = u * u, u3 = u2 * u;
+    return (2 * u3 - 3 * u2 + 1) * p1 + (u3 - 2 * u2 + u) * m1 + (-2 * u3 + 3 * u2) * p2 + (u3 - u2) * m2;
+  }
+  if (p1 && p2 && typeof p1 === 'object' && typeof p2 === 'object') {
+    const o = {};
+    for (const k of new Set([...Object.keys(p1), ...Object.keys(p2)])) {
+      let a = p1[k], b = p2[k];
+      if (a === undefined) a = typeof b === 'number' ? 0 : b;
+      if (b === undefined) b = typeof a === 'number' ? 0 : a;
+      o[k] = hmix(p0 && typeof p0 === 'object' ? p0[k] : undefined, a, b, p3 && typeof p3 === 'object' ? p3[k] : undefined, u);
+    }
+    return o;
+  }
+  return u < 0.5 ? p1 : p2; // strings, booleans: switch halfway
 }
+function keyed(t, keys) { // keys: [[time, pose], ...] smooth spline through the keys
+  const n = keys.length;
+  if (t <= keys[0][0]) return keys[0][1];
+  for (let i = 0; i < n - 1; i++) {
+    const [ta, pa] = keys[i], [tb, pb] = keys[i + 1];
+    if (t <= tb) {
+      const p0 = (keys[i - 1] || keys[i])[1], p3 = (keys[i + 2] || keys[i + 1])[1];
+      return hmix(p0, pa, pb, p3, clamp((t - ta) / (tb - ta)));
+    }
+  }
+  return keys[n - 1][1];
+}
+/* Cycle helpers: a 0..1 bell that rests at both ends (use for push-ups, squats, sway). */
+const bell = (t, T) => (1 - Math.cos(2 * Math.PI * t / T)) / 2;
 
 /* -------------------------------------------------------------------- MOVES (return pose for time t) */
 const MOVES = {
@@ -220,7 +249,57 @@ const MOVES = {
     if (u > 0.06 && u < 0.2) { P.lift = 90 * Math.sin((u - 0.06) / 0.14 * Math.PI); P.ground = true; P.groundAll = true; }
     return P;
   },
+  // ---------- human actions (side view). Added v2: sit, lie, kick, punch, handshake, throw, flip, squat
+  sitFloorCross(t) { const b = Math.sin(t * 1.6); return pose({ spine: 3 + 0.8 * b, head: 2 * b, groundAll: true,
+    arms: { f: { sh: 22, el: 58, hand: 'open' }, b: { sh: 18, el: 60, hand: 'open' } },
+    legs: { f: { hip: 84, knee: -172, foot: 0 }, b: { hip: 78, knee: -166, foot: 0 } } }); },
+  lieProne(t) { const b = Math.sin(t * 1.8); return pose({ spine: 90, head: -26 + 6 * b, groundAll: true,
+    arms: { f: { sh: -90, el: 4, hand: 'open' }, b: { sh: -86, el: 6, hand: 'open' } },
+    legs: { f: { hip: -86, knee: -2, foot: 4 }, b: { hip: -90, knee: -4, foot: 6 } } }); },
+  pushUp(t, T = 1.3) { // plank push-up: the legs angle down so the toes reach the floor as the body rises and falls
+    const u = bell(t, T); return pose({ spine: 90, head: -26, groundAll: true,
+      arms: { f: { sh: -90, el: 2 + 62 * u, hand: 'open' }, b: { sh: -86, el: 4 + 64 * u, hand: 'open' } },
+      legs: { f: { hip: -54 - 7 * u, knee: -2, foot: 4 }, b: { hip: -59 - 7 * u, knee: -4, foot: 6 } } }); },
+  squat(t, T = 1.6) { const u = bell(t, T); return pose({ spine: 2 + 24 * u, head: -4, ground: true,
+    arms: { f: { sh: 70 + 10 * u, el: 30, hand: 'open' }, b: { sh: 64 + 10 * u, el: 34, hand: 'open' } },
+    legs: { f: { hip: 84 * u, knee: -84 * u, foot: 0 }, b: { hip: 84 * u - 4, knee: -84 * u + 4, foot: 0 } } }); },
+  kick(t, D_ = 1.0) { // front kick with the near leg, one-shot
+    const u = t / D_, guard = { f: { sh: 120, el: 60, hand: 'fist' }, b: { sh: 110, el: 70, hand: 'fist' } };
+    const chamber = pose({ spine: 6, head: -4, arms: guard, legs: { f: { hip: 58, knee: -112, foot: 40 }, b: { hip: -4, knee: -6 } } });
+    const extend = pose({ spine: -4, head: 2, arms: guard, legs: { f: { hip: 92, knee: 0, foot: 67 }, b: { hip: -8, knee: -4 } } });
+    const recoil = pose({ spine: 4, head: -2, arms: guard, legs: { f: { hip: 62, knee: -100, foot: 40 }, b: { hip: -2, knee: -6 } } });
+    return keyed(u, [[0, pose({})], [0.22, chamber], [0.4, extend], [0.52, extend], [0.7, recoil], [0.9, pose({})], [1, pose({})]]);
+  },
+  punch(t, D_ = 0.8) { // jab with the near fist, one-shot
+    const u = t / D_, guard = pose({ spine: 4, head: -4, arms: { f: { sh: 60, el: 110, hand: 'fist' }, b: { sh: 40, el: 120, hand: 'fist' } } });
+    const jab = pose({ spine: 14, head: -8, arms: { f: { sh: 92, el: 4, hand: 'fist' }, b: { sh: 40, el: 120, hand: 'fist' } }, legs: { f: { hip: 14, knee: -12 }, b: { hip: -18, knee: -6 } } });
+    return keyed(u, [[0, pose({})], [0.22, guard], [0.4, jab], [0.55, jab], [0.9, guard], [1, pose({})]]);
+  },
+  handshake(t) { const b = Math.sin(t * 3.2); return pose({ spine: 4, head: -6 + b, legs: { f: { hip: 4, knee: -4 }, b: { hip: -4, knee: -4 } },
+    arms: { f: { sh: 84, el: 12 + 3 * b, hand: 'open' }, b: { sh: -6, el: 30 } } }); },
+  highFive(t, D_ = 1.1) { // raise, slap, recoil; one-shot
+    const u = t / D_, up = pose({ spine: 2, arms: { f: { sh: 96, el: 84, hand: 'open' }, b: { sh: -10, el: 24 } } });
+    const slap = pose({ spine: 8, head: -6, arms: { f: { sh: 118, el: 40, hand: 'open' }, b: { sh: -10, el: 24 } } });
+    return keyed(u, [[0, pose({})], [0.3, up], [0.45, up], [0.56, slap], [0.66, up], [0.85, up], [1, pose({})]]);
+  },
+  throwBall(t, D_ = 1.1) { // windup, release, follow-through; one-shot
+    const u = t / D_;
+    const wind = pose({ spine: -6, head: 6, arms: { f: { sh: -50, el: 100, hand: 'fist' }, b: { sh: 10, el: 40 } }, legs: { f: { hip: -12, knee: -8 }, b: { hip: 14, knee: -10 } } });
+    const release = pose({ spine: 14, head: -10, arms: { f: { sh: 150, el: 6, hand: 'open' }, b: { sh: -20, el: 30 } }, legs: { f: { hip: 18, knee: -10 }, b: { hip: -16, knee: -6 } } });
+    const follow = pose({ spine: 12, head: -12, arms: { f: { sh: 118, el: 20, hand: 'open' }, b: { sh: -10, el: 24 } }, legs: { f: { hip: 16, knee: -10 }, b: { hip: -18, knee: -6 } } });
+    return keyed(u, [[0, pose({})], [0.3, wind], [0.5, wind], [0.62, release], [0.8, follow], [1, pose({})]]);
+  },
+  flip(t, D_ = 1.25) { // forward somersault: tuck, rotate 360 degrees about the pelvis, land
+    const u = t / D_;
+    const crouch = pose({ spine: 24, head: -12, arms: { f: { sh: -40, el: 30 }, b: { sh: -30, el: 30 } }, legs: { f: { hip: 48, knee: -82, foot: 20 }, b: { hip: 40, knee: -78, foot: 20 } } });
+    const tuck = pose({ spine: 0, arms: { f: { sh: 150, el: 60 }, b: { sh: 140, el: 60 } }, legs: { f: { hip: 96, knee: -120, foot: 0 }, b: { hip: 96, knee: -118, foot: 0 } } });
+    const P = keyed(u, [[0, pose({})], [0.16, crouch], [0.3, tuck], [0.72, tuck], [0.84, crouch], [1, pose({})]]);
+    P.bodyRot = 360 * ease(clamp((u - 0.2) / 0.6));
+    P.lift = 170 * Math.sin(clamp((u - 0.12) / 0.76) * Math.PI);
+    return P;
+  },
   // ---------- front-view moves
+  spinFront(t, T = 1.2) { return pose({ turn: 2 * Math.PI * t / T, lift: 0, arms: { l: { sh: 58, el: 12, hand: 'open' }, r: { sh: 58, el: 12, hand: 'open' } } }, STAND_FRONT); },
   waveFront(t) { const w = Math.sin(t * 9); return pose({ arms: { r: { sh: 125, el: 22 + 24 * w, hand: 'open' }, l: { sh: 10, el: 6 } }, head: 4 * Math.sin(t * 2), breath: t * 2.2 }, STAND_FRONT); },
   cheer(t, T = 0.9) {
     const p = (t % T) / T, up = Math.sin(p * Math.PI);
@@ -315,6 +394,7 @@ function groundOffset(C, P, J) {
       }
     }
     if (P.groundAll) add(0, 26);
+    if (P.groundAll && P.spine > 60) add(J.shoulder[0], J.shoulder[1] + 26); // chest on the floor (prone, push-ups)
   }
   for (const y of pts) maxY = Math.max(maxY, y);
   return -maxY;
@@ -631,9 +711,13 @@ function draw(id, o) {
   }
   const sq = P.squash || 1;
   const shadow = o.shadow === false ? '' : `<ellipse cx="${f(o.x)}" cy="${f(o.y + 4)}" rx="${f(90 * sc * Math.max(0.4, 1 - (P.lift || 0) / 400))}" ry="${f(14 * sc)}" fill="#000" opacity="${f(0.14 * Math.max(0.3, 1 - (P.lift || 0) / 300) * 100) / 100}"/>`;
-  return shadow + `<g transform="translate(${f(o.x)},${f(o.y)}) scale(${f(fc * sc * (2 - sq) * 1000) / 1000},${f(sc * sq * 1000) / 1000}) translate(0,${f(gy)}) rotate(${f(P.bodyRot || 0)})">${g}</g>`;
+  const turn = turnScale(P.turn); // 3D turn: the front view narrows to a sliver at 90 degrees and mirrors past it
+  return shadow + `<g transform="translate(${f(o.x)},${f(o.y)}) scale(${f(fc * sc * (2 - sq) * turn * 1000) / 1000},${f(sc * sq * 1000) / 1000}) translate(0,${f(gy)}) rotate(${f(P.bodyRot || 0)})">${g}</g>`;
 }
 
+/** turnScale(a): horizontal squeeze for a front view turned by angle a (radians). Never exactly 0, so the
+ *  character stays visible as a thin sliver at the edge-on moment. */
+function turnScale(a) { const c = Math.cos(a || 0); return (c < 0 ? -1 : 1) * (0.14 + 0.86 * Math.abs(c)); }
 /** where(id, opts, joint) -> [x,y] screen position of a joint (e.g. 'wrist_f', 'head', 'wrist_r') */
 function where(id, o, jn) {
   const C = typeof id === 'string' ? CHARACTERS[id] : id, P = o.pose || STAND;
@@ -641,8 +725,8 @@ function where(id, o, jn) {
   const J = P.view === 'front' ? solveFront(C, P) : solveSide(C, P);
   const gy = (P.ground === false ? -(C.body.leg[0] + C.body.leg[1] + (P.view === 'front' ? 22 : 18)) : groundOffset(C, P, J)) - (P.lift || 0);
   let [x, y] = J[jn]; [x, y] = rot(x, y, P.bodyRot || 0); y += gy;
-  return [o.x + x * fc * sc * (2 - sq), o.y + y * sc * sq];
+  return [o.x + x * fc * sc * (2 - sq) * turnScale(P.turn), o.y + y * sc * sq];
 }
-const ToonRig = { where, CHARACTERS, OUTFITS, EXPR, MOVES, STAND, STAND_FRONT, pose, mix, keyed, draw, defs, ease, lerp, clamp };
+const ToonRig = { where, CHARACTERS, OUTFITS, EXPR, MOVES, STAND, STAND_FRONT, pose, mix, hmix, keyed, bell, draw, defs, ease, lerp, clamp };
 if (typeof module !== 'undefined') module.exports = ToonRig; else root.ToonRig = ToonRig;
 })(typeof window !== 'undefined' ? window : globalThis);
