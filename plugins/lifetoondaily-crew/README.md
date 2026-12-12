@@ -2,8 +2,13 @@
 
 ![Jake & Crew](skills/jake-and-crew/assets/crew_wardrobe.png)
 
-A Claude Code plugin with one skill, **`jake-and-crew`**. Ask Claude for a Jake (or Jake & friends) video and it
-plans the shots, writes the scene, previews stills, synthesizes the sound and renders a 9:16 MP4, all in code.
+A Claude Code plugin with two skills:
+- **`jake-and-crew`**: ask Claude for a Jake (or Jake & friends) video and it plans the shots, writes the scene, previews stills,
+  synthesizes the sound and renders a 9:16 MP4, all in code.
+- **`lifetoon-3d`** (Lifetoon 3D): the realistic version. Real 3D sets with scanned PBR materials, HDRI skies, soft shadows and
+  CC0 scanned props (three.js, rendered on CPU), with the 2D crew acting on top, energetic voices, a loud scene-matched score,
+  subtitles, a thumbnail and copy-ready description and tags. Reference: `episodes/2026-12-07_buried_cities/`.
+  Setup: `cd skills/lifetoon-3d && npm i`, then `python3 skills/lifetoon-3d/scripts/fetch_assets.py <episode>/assets.json`.
 
 ## Install
 ```
@@ -35,6 +40,10 @@ Requirements on the machine that renders: Node with Playwright, ffmpeg, Python 3
 | `templates/moves_gallery_scene.js` | every human move on one QA sheet |
 | `templates/move_test_scene.js` | every move and prop |
 | `references/*.md` | characters, moves and poses, outfits, scenes, camera and sound |
+| `skills/lifetoon-3d/SKILL.md` | Lifetoon 3D workflow, look standard and QC list |
+| `skills/lifetoon-3d/scripts/` | `render3d.js` (renderer), `lib3d.js` (PBR set helpers), `fetch_assets.py` (CC0 asset download) |
+| `skills/lifetoon-3d/templates/episode/` | a complete episode to copy: lines, TTS, timeline + lip-sync, shots, 8 sets, score, thumbnail |
+| `skills/lifetoon-3d/references/` | asset catalogue and set recipes |
 
 Quick manual use:
 ```

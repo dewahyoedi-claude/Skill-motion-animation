@@ -3,7 +3,7 @@ name: jake-and-crew
 description: Make LifeToonDaily cartoon videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed crew, Jake (host), Emma, Kwame and Budi, drawn and animated entirely in code (SVG + Playwright + ffmpeg, synthesized sound, no AI image/video services or credits). Human actions (sit, lie down, push-ups, kicks, punches, flips, handshakes, high fives, throws, spins), every video set in a detailed, sun-lit 3D world (shaded buildings with real window depth, roofs, 3D props, consistent shadows), a 3D camera, and fast energetic cuts. Use when the user asks for a Jake / Jake & friends / LifeToonDaily video, episode, short, scene, character sheet, new outfit, new pose or move, a 3D or action scene, or a new crew member.
 ---
 
-# Jake & Crew (v1.5)
+# Jake & Crew (v1.8)
 
 Every video uses the same four characters, drawn by `scripts/toonrig.js`. Their faces, hair, skin, build and colour
 palette are **locked**: never redraw them by hand or describe them to an image model. Only the outfit, pose,
@@ -17,6 +17,11 @@ expression, scene and camera change per story.
 | **Budi** | warm tan skin, neat side-parted black hair | `budi_casual` |
 
 Reference picture: `assets/crew_wardrobe.png` (all four in every outfit, plus side views).
+
+## Realistic sets: use the Lifetoon 3D skill
+For realistic, real-material 3D (documentaries, "high detail" or "realistic" briefs) use the **lifetoon-3d** skill
+(`../lifetoon-3d/SKILL.md`): three.js PBR sets, HDRI skies, scanned props, with this skill's crew drawn on top.
+The SVG `Depth` world below stays for stylised cartoons and quick drafts.
 
 ## Visual standard: detailed 3D world (REQUIRED for every video)
 Every video, still and thumbnail must look like `templates/town_square_depth_scene.js` (the approved reference look).
@@ -103,6 +108,33 @@ Required on every video (see "Visual standard"). Template: `templates/town_squar
   and a solid prop close to the camera (fountain, cone).
 - Optional: `D.lens({ aperture, focus })` adds depth-of-field blur, but only use it if the user asks for it.
 
+### More sets (v1.6, `scripts/depth_sets.js`, loaded after depth.js)
+Example: `episodes/2026-12-07_buried_cities/scene_src.js` (8 sets: city, river valley, Pompeii, layered block, desert, tomb, dig, cutaway).
+- **Terrain**: `D.terrain(cam, {x0,x1,z0,z1,step,h:(x,z)=>y,col:(x,z,y)=>color,water,waterCol})` returns depth-sorted quads.
+  Push them into the same item list as buildings: raising `h` over time buries things (flood silt, ash, dunes).
+- **Cut-aways**: `D.section(cam, {x0,x1,z,d,yb,layers:[{y0,y1,col,tex:'soil'|'gravel'|'rubble'|'ash'}],glow:{i,a}})` draws lit strata;
+  embed finds with `D.sectionKit` (`wall pot road pipe column coins mosaic beam bones`). Add the section as the *front-most* item
+  (`z: -1e9`) when the camera is below ground, so it hides the bases of everything behind the cut.
+- **Builders**: `room` (interior), `tower` (modern glass), `hut`, `roman` (houses, shops, `ruin`), `temple`, `mountain`, `plume`,
+  `pylon`, `obelisk`, `ecol` (papyrus column), `palm`, `vase`, `chest`, `sarcophagus`, `bucket`, `tent`, and flat background people `extra`.
+- **Screen effects**: `rain`, `ash`, `sandWind`, `rays`, `motes`.
+- **Builders draw at y = 0**: for a raised floor, project with a camera shifted by the floor height (`{...cam, y: cam.y - floor}`).
+
+### Props (v1.7, `scripts/depth_props.js`): fill every set, nothing should look empty
+- City: `car` (moving traffic), `roofKit` (AC units, water tank, vents, antenna), `rail`, `crosswalk`, `sidewalk`, `hydrant`, `bin`, `billboard`.
+- Countryside: `fence` (follows terrain), `field` (crop rows), `haystack`, `boat`, `reeds`, `rock`; `D.tree(cam, x, z, s, pal, true)` has no planter.
+- Roman: `awning`, `cart`, `fountainR`, `plant`, `amphoraRack`. Egypt: `colossus`, `sphinx`, `flag` (waving), `glyphs` (carved wall marks).
+- Dig: `ladder`, `scaffold`, `wheelbarrow`, `sieve`, `tape`. Screen life: `smoke`, `birds`, `dust`, `sunGlare`.
+- Rule of thumb: every shot has a foreground prop, people or animals moving in the midground, and a detailed skyline or backdrop
+  (pyramids, a volcano, towers). Busy sets render slower (about 2 to 3 frames a second), so preview stills before the full render.
+
+### Voices and music (v1.7)
+- Energetic delivery: Kokoro speed about 1.3 to 1.4, a small pitch lift (resample 25/24), presence EQ and soft compression
+  (`episodes/2026-12-07_buried_cities/tts.py`). Keep gaps between lines short (about 0.12 s).
+- Score every scene with its own cue that matches the place and the moment (`episodes/2026-12-07_buried_cities/mix.py`):
+  city brass theme and drums, pastoral flute, storm tremolo and timpani, Roman fanfare, eruption choir and taiko, marimba build,
+  Egyptian oud and doumbek, tomb harp and ney, discovery celesta, finale reprise. Keep the score clearly audible (v1.8: about 7 dB under the voices while they speak, 4 dB between lines; light ducking 0.72, soft clip, loudnorm to -14 LUFS at the mux).
+
 ## Pacing and energy (default for action or "energetic" briefs)
 - Cut every **0.8–1.6 s**. Each shot does one thing: one move, one camera idea.
 - Every cut is a **wipe** (`Fx.wipe`), a flash or a whip, and gets a matching whoosh or thud in the sound spec.
@@ -122,6 +154,9 @@ R.where('budi', sameOpts, 'wrist_f')            // joint position on screen: hol
 - Front-view moves: `idleFront waveFront cheer dance(t,T,variant) talkFront jumpFront shrug spinFront`.
 - Expressions: `neutral happy laugh surprised curious sad scared angry thinking determined dizzy talkA talkO` + `blink`.
 - Talking: alternate `talkA`/`talkO` about 8 times a second while the line plays; `talkFront` adds hand gestures.
+- **Audio-driven lip-sync (v1.6)**: with real voice takes, use `expr.mouth = 'vis'` and `expr.vis = {open, wide, round, teeth}` (0..1)
+  per frame, measured from the audio (see `build_timeline.py` in the buried-cities episode). Only the speaker gets `vis`;
+  the listener keeps a closed mouth (`smallsmile`, `flat`), blinks, nods and looks at the speaker.
 - Smooth poses: `R.keyed(t, [[time, pose], ...])` is a Catmull-Rom spline (velocity continuous at every key).
   New poses: `R.pose({...})`; details and angle conventions in `references/moves.md`.
 - Front view 3D turn: `pose.turn` (radians). The figure squeezes to a sliver and mirrors past 90°.

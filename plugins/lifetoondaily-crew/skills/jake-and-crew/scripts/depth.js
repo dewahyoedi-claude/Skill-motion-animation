@@ -140,7 +140,7 @@ function groundShadows(cam, list, o = {}) {
 }
 /* character shadow: shear the character's own silhouette onto the ground along the same sun as everything else */
 function charShadow(cam, svg, wx, wz, worldH, sx, sy, screenH, o = {}) {
-  const g = toGround(wx, worldH, wz), tip = cam.proj(g[0], 0, g[2]); if (!tip) return '';
+  const by = o.y || 0, g = toGround(wx, worldH, wz), tip = cam.proj(g[0], by, g[2]); if (!tip) return '';
   const c = -(tip.sx - sx) / screenH, d = -(tip.sy - sy) / screenH;
   if (!used.has('dch')) used.set('dch', `<filter id="dch" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB"><feFlood flood-color="#2A1630"/><feComposite in2="SourceAlpha" operator="in"/><feGaussianBlur stdDeviation="2"/></filter>`);
   if (!used.has('dao')) used.set('dao', `<radialGradient id="dao"><stop offset="0" stop-color="#1E0F16" stop-opacity=".5"/><stop offset="1" stop-color="#1E0F16" stop-opacity="0"/></radialGradient>`);
@@ -397,9 +397,9 @@ function bench(cam, x, z, s = 1) {
   for (let k = 0; k < 2; k++) g += box(cam, x - 130 * s, x + 130 * s, 100 * s + k * 28 * s, 120 * s + k * 28 * s, z + 36 * s, z + 44 * s, wood);
   return { z: depthOf(cam, x, 60, z), svg: g, shadow: [boxShadow(x - 130 * s, x + 130 * s, 82 * s, z - 34 * s, z + 34 * s)] };
 }
-function tree(cam, x, z, s = 1, pal = 'green') {
+function tree(cam, x, z, s = 1, pal = 'green', wild = false) { // wild: no planter (countryside)
   const P = { green: ['#6FA75A', '#5B9449', '#7FB86A'], dark: ['#4F8446', '#3F7039', '#5E9452'], autumn: ['#D9963A', '#C77A2C', '#E3AE4E'] }[pal] || ['#6FA75A', '#5B9449', '#7FB86A'];
-  let g = box(cam, x - 70 * s, x + 70 * s, 0, 30 * s, z - 70 * s, z + 70 * s, '#BFB6A8') + lathe(cam, { x, z, y: 30 * s, N: 12, cols: '#7A5230', prof: [[22 * s, 0], [18 * s, 120 * s], [14 * s, 250 * s], [8 * s, 330 * s]] });
+  let g = (wild ? '' : box(cam, x - 70 * s, x + 70 * s, 0, 30 * s, z - 70 * s, z + 70 * s, '#BFB6A8')) + lathe(cam, { x, z, y: 30 * s, N: 12, cols: '#7A5230', prof: [[22 * s, 0], [18 * s, 120 * s], [14 * s, 250 * s], [8 * s, 330 * s]] });
   const R = rng(Math.round(x * 7 + z)), blobs = [];
   for (let i = 0; i < 13; i++) { const a = R() * 6.2832, rr = R() * 90 * s, yy = (250 + R() * 190) * s; blobs.push([x + Math.cos(a) * rr, yy, z + Math.sin(a) * rr, (62 + R() * 40) * s, P[i % 3]]); }
   blobs.sort((a, b) => depthOf(cam, b[0], b[1], b[2]) - depthOf(cam, a[0], a[1], a[2]));

@@ -1,0 +1,104 @@
+---
+name: lifetoon-3d
+description: Make LifeToon 3D videos, the realistic version of LifeToonDaily Shorts (9:16, 1080x1920). High-complexity 3D sets with real materials (scanned PBR textures, HDRI skies, soft sun shadows, scanned props) built in three.js and rendered on CPU, with the 2D crew (Jake, Kwame, Emma, Budi) acting on top, audio-driven lip-sync, energetic voices, a loud scene-matched score, Indonesian or other subtitles, an end card, a thumbnail and copy-ready title, description and tags. Use when the user asks for a "Lifetoon 3D" / realistic 3D / real-material / high-detail 3D documentary or explainer Short, or to remake a LifeToonDaily video with realistic sets.
+---
+
+# Lifetoon 3D (v1.0)
+
+The approved look is `episodes/2026-12-07_buried_cities/buried_cities.mp4` ("Why are ancient civilizations always buried
+underground?"). Frames from it: `assets/look_reference.jpg`; thumbnail: `assets/thumbnail_reference.jpg`.
+The user called it "very good graphical and 3d video" and asked for it as this skill. Every Lifetoon 3D video matches that standard.
+
+## The look (required)
+- **Real 3D sets with real materials.** Every surface uses a scanned PBR material (colour, normal, roughness, AO) at its true
+  scale: asphalt, paving, brick, plaster, marble, sandstone, thatch, sand, soil, rock, wood, brushed metal, gold, velvet.
+  No flat colours on big surfaces (small painted details and emissive lights are fine).
+- **Real light.** An HDRI sky for each location (background + image lighting), one soft-shadow sun or warm practical lights
+  (torches, museum spots), ACES filmic tone mapping, fog for aerial depth. Interiors: dark background, low HDRI fill, strong practicals.
+- **Real scale.** Metres everywhere. The crew are 1.8 m. Buildings, doors, columns and tools have real sizes.
+- **Dense detail in every shot.** Foreground props, a busy midground and a deep backdrop (skyline, volcano, pyramids, tents).
+  Use scanned models (vases, chests, ladders, tools, lamps, trees, rocks, statues) plus built geometry (columns, roofs, walls).
+- **Things happen in 3D.** Each scene has a physical change that tells the fact: flood water rising, mud burying huts, an eruption
+  column with ash filling the street, soil layers rising over miniature towns, dunes swallowing a temple, strata lighting up.
+- **The crew stay flat 2D cartoons** (LifeToonDaily brand rule, locked designs from the jake-and-crew skill), drawn as an overlay
+  at the projected position of their feet, with a contact shadow and an occlusion pool. Never place 3D objects between the
+  camera and the crew. The listener's mouth stays closed; only the speaker lip-syncs.
+- **Everything sharp** (no focus blur). Camera moves every shot: drone sweeps, cranes, push-ins, a dive into the ground.
+- Hard cuts with a short white flash between scenes, a soft vignette, fade in and out.
+
+## Requirements
+- Node + Playwright (Chromium is preinstalled in cloud sessions), ffmpeg, Python 3 with numpy, scipy, soundfile, Pillow.
+- three.js: `cd <this skill> && npm i` (pinned 0.170.0).
+- The **jake-and-crew** skill next to this one (the crew rig `toonrig.js` and the overlay helpers are loaded from
+  `../jake-and-crew/scripts`; or set `TOONRIG_DIR`).
+- Kokoro TTS for the voices (in cloud sessions: `/opt/ttsenv/bin/python`).
+- Assets: `python3 scripts/fetch_assets.py <episode>/assets.json` downloads them to `~/.cache/lifetoon3d` (or `$LIFETOON3D_CACHE`).
+  All sources are **CC0** (ambientCG textures, Poly Haven HDRIs and models): safe for monetised videos, no credit needed.
+  No GPU is needed: Chromium renders WebGL on SwiftShader.
+
+## Workflow
+1. **Copy the template**: `cp -r templates/episode episodes/<date>_<slug>` and edit there. It is the complete buried-cities
+   episode, so every piece has a working example.
+2. **Script** `lines.json`: one object per line `{id: "s1a", who: "jake"|"kwame"|..., en, id_sub}`. Two lines per scene works
+   well (question, answer), 6 to 8 scenes, 45 to 60 s. Mark subtitle keywords with `*stars*` (shown yellow).
+3. **Voices** `tts.py`: fast and energetic (Kokoro speed 1.3 to 1.4, a +0.7 semitone lift via resample 24/25, presence EQ, soft
+   compression). Jake = `am_michael`, Kwame = `bm_george`. Writes `audio/<id>.wav`.
+4. **Timeline + lip-sync** `build_timeline.py`: places the lines (gap 0.12 s), measures visemes from the real audio, splits
+   subtitles into cards of at most 2 lines, writes `timeline.js` and `dialogue.wav`.
+5. **Assets** `assets.json`: list the textures, HDRIs and models the sets use (catalogue: `references/assets.md`), then fetch them.
+6. **Sets** `sets3d.js` (ES module, one async builder per scene) and **shots** `shots.js` (cameras in metres, crew, overlays).
+   Shared layout and timing go in `window.EP` inside `shots.js`, so the sets and the crew agree. Recipes: `references/sets.md`.
+7. **Preview stills** after every change, and look at them:
+   `node scripts/render3d.js <ep> --preview 1.0,4.5,9,12 [--outdir dir]` (about 5 s a still), then join them into a contact sheet.
+   Check the QC list below before the full render.
+8. **Score** `mix.py`: a separate cue for each scene, matched to place and action, plus SFX. The music must be clearly audible:
+   about 7 dB under the voices while they speak and 4 dB under them between lines (light ducking 0.72), soft clip.
+9. **Render**: `node scripts/render3d.js <ep> video_noaudio.mp4 --workers 3` (run it in the background; about 1.2 to 2.5 s a frame
+   on 4 CPUs, so roughly 30 to 60 min for a minute of video). Each worker renders a contiguous block of frames.
+10. **Mux** with loudness for Shorts:
+    `ffmpeg -i video_noaudio.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart <name>.mp4`
+11. **Thumbnail**: render a strong frame with `--nosubs`, then `python3 make_thumb.py <still> thumbnail.jpg [tagY]`
+    (big two-colour title, a red tag and an arrow pointing at the key thing).
+12. **Copy**: `PUBLISH.md` with titles (English plus a local-language option), descriptions, tags, hashtags and a pinned comment.
+13. Send the video, thumbnail and PUBLISH.md to the user. Never upload or post anywhere unless they ask.
+
+## Episode file contract
+- `timeline.js`: `window.TL = {duration, scenes: [[t0,t1],...], lines: [{id, who, t0, t1, v: visemes, ...}], subs: [...]}`.
+- `shots.js` (classic script, loaded after the rig): defines `window.SHOT(t) -> {i, cam, svg, s}`.
+  `cam = {x, y, z, yaw, pitch, f, roll}` in **metres** (z forward into the picture, +pitch looks down, f = focal length in px; f 1000
+  is about a 88 degree vertical view). The overlay world uses 400 units per metre (`U`), so `W3.camera` gets `x*U, y*U, z*U`.
+  `svg` holds the crew, people, weather, labels, flashes, subtitles and the end card. Supports `window.NO_SUBS`.
+- `sets3d.js` (ES module): `export default [async (L, THREE) => ({ scene, exposure, update(t, shot, camera) }), ...]`, one per
+  scene index. Build static geometry with the `L.*` helpers, keep handles to anything animated, and change them in `update`.
+
+## lib3d.js helpers (metres, z forward; the library flips z for three.js)
+| Helper | Use |
+|---|---|
+| `L.mat(id, {tile, tint, rough, metal, nscale, only:'cnra', physical, side, emissive})` | ambientCG PBR material; `tile` = metres per repeat |
+| `L.plain({color, roughness, metalness, physical:{clearcoat}, map})` | untextured or canvas-textured material (glass, car paint, paint) |
+| `L.box(x0,x1,y0,y1,z0,z1,mat,{dynamic,parent,cast,rot})` | box; static ones are merged per material by `L.flush()` |
+| `L.cyl(x,y0,z,r,h,mat,{r2,seg,open})`, `L.sphere`, `L.lathe(x,y,z,[[r,y]..],mat)`, `L.tube([[x,y,z]..],r,mat)`, `L.geo(geometry,mat)` | shapes, columns, pots, ropes, any geometry in world coords |
+| `L.terrain(x0,x1,z0,z1,nx,nz,h(x,z),mat)` -> mesh with `.setH(fn)` | ground, dunes, hills, rising mud / ash / sand layers |
+| `await L.model(name)`, `L.place(model,x,y,z,{fit,s,ry,tint,parent})` | Poly Haven scanned model; `fit` = height in metres |
+| `await L.sky(hdri,{rot,bgI,envI,bg:false})` | sky + image lighting |
+| `L.sun([dx,dy,dz],I,color,{r,cx,cz,map})`, `L.spot`, `L.point(...,{shadow})` | lights (point-light shadows are slow: one at most) |
+| `L.puff(x,y,z,size,color,opacity)`, `L.smokeTex()` | smoke, steam, ash and eruption sprites |
+| `L.canvasTex(w,h,draw)` | painted murals, signs, mosaics, tape, labels, helipads |
+| `L.group(parent)`, `L.rng(seed)`, `L.worldUV(geo,tile)` | groups to show or hide (ruin vs intact, above vs below ground), seeded randomness |
+
+## QC checklist (look at stills before rendering)
+- The crew's feet sit on the rendered ground (same numbers in `EP` for both files), in the frame, above the subtitles (feet at
+  about y 1300 or higher); nothing 3D in front of them.
+- No blown-out sky or crushed interior: adjust `bgI`, `envI`, `exposure`, light intensities. Bright textures (white concrete) get a
+  darker `tint`.
+- No camera inside a building or terrain, no empty voids at the frame edges (extend ground, strata and walls well past the view).
+- Sprites far away need `material.fog = false` (otherwise the fog swallows them); a dark-sky event needs a tinted dome, not just
+  a dimmer HDRI.
+- Every scene shows its fact physically and has foreground, midground and backdrop detail.
+- Music clearly audible over the whole video; integrated loudness about -14 LUFS.
+
+## Performance notes
+- Keep a set under about 1.5 M triangles: heavy scanned trees (`jacaranda_tree` 312k) a few at a time, avoid models over 1 M.
+- `update()` may rebuild a terrain each frame (fine for about 25k vertices); skip the rebuild when the value did not change.
+- Shadow maps: one 2048 sun, plus at most one shadowed spot or point light.
+- Asset cache is about 600 MB for a full episode; models are 1K textures, HDRIs 2K.

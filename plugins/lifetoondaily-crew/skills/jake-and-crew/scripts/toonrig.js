@@ -480,6 +480,25 @@ const EXPR = {
   talkA: { brow: [-2, 0, -2, 0], eyes: 'open', mouth: 'talkA' },
   talkO: { brow: [-2, 0, -2, 0], eyes: 'open', mouth: 'talkO' }
 };
+/* visMouth: audio-driven viseme mouth. v = {open 0..1 (jaw), wide 0..1 (spread, E/I), round 0..1 (O/U/W), teeth 0..1 (S/F/T),
+ * close 0..1 (M/B/P lips pressed)}. cx, cy: mouth centre; k: size (side view is smaller). */
+function visMouth(v, cx, cy, k, lc) {
+  const open = clamp(v.open || 0) * (1 - clamp(v.close || 0)), wide = clamp(v.wide || 0), round = clamp(v.round || 0), teeth = clamp(v.teeth || 0);
+  const w = (15 + 7 * wide - 7 * round) * k, h = (1.5 + 24 * open) * k;
+  if (h < 3.2 * k) { // lips together: a soft line, slightly pressed for M/B/P
+    const pr = (v.close || 0) > 0.5 ? 2 : 0;
+    return `<path d="M${f(cx - w)},${f(cy + 1)} Q${f(cx)},${f(cy + 5 * k - pr)} ${f(cx + w)},${f(cy + 1)}" stroke="${OUT}" stroke-width="${f(4.5 * Math.max(k, 0.8))}" fill="none" stroke-linecap="round"/>`;
+  }
+  const top = cy - 1 * k, bot = cy + h, rr = 0.55 + 0.45 * round;
+  const d = `M${f(cx - w)},${f(cy)} Q${f(cx - w * 0.5)},${f(top - h * 0.12 * rr)} ${f(cx)},${f(top - h * 0.1)} Q${f(cx + w * 0.5)},${f(top - h * 0.12 * rr)} ${f(cx + w)},${f(cy)}`
+    + ` Q${f(cx + w * (0.85 + 0.15 * round))},${f(bot)} ${f(cx)},${f(bot)} Q${f(cx - w * (0.85 + 0.15 * round))},${f(bot)} ${f(cx - w)},${f(cy)} Z`;
+  const id = 'vm' + Math.round(cx) + '_' + Math.round(cy * 10);
+  let g = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="#5B1F22"/>`;
+  g += `<g clip-path="url(#${id})"><ellipse cx="${f(cx)}" cy="${f(bot + 2 * k)}" rx="${f(w * 0.7)}" ry="${f(Math.max(3, h * 0.38))}" fill="#E07A7A"/>`;
+  if (teeth > 0.05 || open > 0.35) g += `<rect x="${f(cx - w)}" y="${f(top - h * 0.2)}" width="${f(2 * w)}" height="${f(Math.min(h * 0.32, 8 * k) + teeth * 3 * k)}" fill="#FFFFFF"/>`;
+  g += `</g><path d="${d}" fill="none" stroke="${OUT}" stroke-width="${f(4 * Math.max(k, 0.8))}" stroke-linejoin="round"/>`;
+  return g;
+}
 function faceFront(C, E, blink, t) {
   const ex = 27, ey = 8; let g = '';
   const [dl, tl, dr, tr] = E.brow;
@@ -515,6 +534,7 @@ function faceFront(C, E, blink, t) {
   else if (m === 'flat') g += `<path d="M-14,54 L14,54" stroke="${OUT}" stroke-width="4.5" stroke-linecap="round"/>`;
   else if (m === 'flatsmile') g += `<path d="M-16,52 Q0,58 16,52" stroke="${OUT}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
   else if (m === 'side') g += `<path d="M2,54 L18,51" stroke="${OUT}" stroke-width="4.5" stroke-linecap="round"/>`;
+  else if (m === 'vis') g += visMouth(E.vis || {}, 0, 50, 1, lc);
   else if (m === 'talkA') g += `<path d="M-14,49 Q0,47 14,49 Q12,66 0,66 Q-12,66 -14,49 Z" fill="${lc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
   else if (m === 'talkO') g += `<ellipse cx="0" cy="55" rx="8" ry="8" fill="${lc}" stroke="${OUT}" stroke-width="4"/>`;
   else g += `<path d="M-14,50 Q0,60 14,50" stroke="${OUT}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`;
@@ -596,6 +616,7 @@ function headSide(C, O, E, blink, t) {
   const m = E.mouth, lc = C.lips;
   if (m === 'grin' || m === 'laugh') g += `<path d="M22,44 Q36,${m === 'laugh' ? 68 : 60} 48,42 Z" fill="${lc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
   else if (m === 'o' || m === 'talkO') g += `<ellipse cx="40" cy="50" rx="6" ry="9" fill="${lc}" stroke="${OUT}" stroke-width="3.5"/>`;
+  else if (m === 'vis') g += visMouth(E.vis || {}, 38, 47, 0.72, lc);
   else if (m === 'talkA') g += `<path d="M28,45 L48,43 Q46,60 37,60 Q29,58 28,45 Z" fill="${lc}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
   else if (m === 'frown' || m === 'wavy') g += `<path d="M26,52 Q37,44 47,50" stroke="${OUT}" stroke-width="4" fill="none" stroke-linecap="round"/>`;
   else if (m === 'flat' || m === 'side') g += `<path d="M28,48 L47,46" stroke="${OUT}" stroke-width="4" stroke-linecap="round"/>`;

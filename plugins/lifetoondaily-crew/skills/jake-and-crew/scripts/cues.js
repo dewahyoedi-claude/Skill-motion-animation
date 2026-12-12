@@ -19,7 +19,7 @@ if (!scenePath || !outPath) { console.error('usage: node cues.js <scene.js> <sou
 const here = __dirname, win = {};
 const ctx = { window: win, console, document: { getElementById: () => ({ innerHTML: '' }) } };
 vm.createContext(ctx);
-for (const f of ['toonrig.js', 'props.js', 'world3d.js', 'depth.js']) vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), ctx);
+for (const f of ['toonrig.js', 'props.js', 'world3d.js', 'depth.js', 'depth_sets.js', 'depth_props.js']) vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), ctx);
 vm.runInContext(fs.readFileSync(path.resolve(scenePath), 'utf8'), ctx);
 
 const S = win.STORY;

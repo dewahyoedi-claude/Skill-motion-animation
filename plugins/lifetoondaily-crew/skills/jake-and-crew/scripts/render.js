@@ -20,7 +20,7 @@ const FPS = +opt('fps', 30), WORKERS = +opt('workers', 4), Wd = +opt('width', 10
 const audio = opt('audio', null);
 const here = __dirname;
 // The rig and the helper libraries are injected into every scene page, in this order.
-const rig = ['toonrig.js', 'props.js', 'world3d.js', 'depth.js'].map(n => fs.readFileSync(path.join(here, n), 'utf8')).join('\n;\n');
+const rig = ['toonrig.js', 'props.js', 'world3d.js', 'depth.js', 'depth_sets.js', 'depth_props.js'].map(n => fs.readFileSync(path.join(here, n), 'utf8')).join('\n;\n');
 const R = require(path.join(here, 'toonrig.js'));
 
 const work = preview ? path.resolve(opt('outdir', path.join(path.dirname(scene), 'preview')))

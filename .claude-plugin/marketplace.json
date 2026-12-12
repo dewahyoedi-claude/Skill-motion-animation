@@ -10,8 +10,8 @@
     {
       "name": "lifetoondaily-crew",
       "source": "./plugins/lifetoondaily-crew",
-      "description": "Jake & Crew: code-drawn cartoon characters in a detailed, sun-lit 3D world, with moves, outfits, cinematic cameras, scenes and sound for LifeToonDaily Shorts.",
-      "version": "1.5.0",
+      "description": "Jake & Crew: code-drawn cartoon characters in a detailed 3D world, with moves, outfits, cinematic cameras, scenes and sound for LifeToonDaily Shorts. Includes Lifetoon 3D: realistic three.js sets with scanned PBR materials, HDRI skies and CC0 props, with the crew acting on top.",
+      "version": "1.9.0",
       "category": "creative"
     }
   ]
