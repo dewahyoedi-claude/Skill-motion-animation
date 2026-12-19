@@ -2,7 +2,11 @@
 
 ![Jake & Crew](skills/jake-and-crew/assets/crew_wardrobe.png)
 
-A Claude Code plugin with two skills:
+A Claude Code plugin with three skills:
+- **`lifetoon-standard`** (start here): the approved LifeToonDaily house style for every new video, modelled on the Komodo,
+  Lake Toba, Sarung and Klakson episodes: 60 s at 60 fps, realistic 3D sets and animals, Jake as sole narrator (Kokoro),
+  real Wikimedia photos, maps, fact cards, Bahasa word-by-word captions, original score, thumbnail and SEO. Template:
+  `skills/lifetoon-standard/templates/episode/`.
 - **`jake-and-crew`**: ask Claude for a Jake (or Jake & friends) video and it plans the shots, writes the scene, previews stills,
   synthesizes the sound and renders a 9:16 MP4, all in code.
 - **`lifetoon-3d`** (Lifetoon 3D): the realistic version. Real 3D sets with scanned PBR materials, HDRI skies, soft shadows and

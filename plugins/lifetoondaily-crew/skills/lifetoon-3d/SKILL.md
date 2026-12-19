@@ -3,6 +3,9 @@ name: lifetoon-3d
 description: Make LifeToon 3D videos, the realistic version of LifeToonDaily Shorts (9:16, 1080x1920). High-complexity 3D sets with real materials (scanned PBR textures, HDRI skies, soft sun shadows, scanned props) built in three.js and rendered on CPU, with the 2D crew (Jake, Kwame, Emma, Budi) acting on top, audio-driven lip-sync, energetic voices, a loud scene-matched score, Indonesian or other subtitles, an end card, a thumbnail and copy-ready title, description and tags. Use when the user asks for a "Lifetoon 3D" / realistic 3D / real-material / high-detail 3D documentary or explainer Short, or to remake a LifeToonDaily video with realistic sets.
 ---
 
+> **New LifeToonDaily videos follow the house standard in `../lifetoon-standard/SKILL.md`** (the approved Komodo / Toba /
+> Sarung / Klakson style, the owner's rules and the full workflow). This skill provides the tools it uses.
+
 # Lifetoon 3D (v1.0)
 
 The approved look is `episodes/2026-12-07_buried_cities/buried_cities.mp4` ("Why are ancient civilizations always buried
@@ -41,8 +44,9 @@ The user called it "very good graphical and 3d video" and asked for it as this s
    episode, so every piece has a working example.
 2. **Script** `lines.json`: one object per line `{id: "s1a", who: "jake"|"kwame"|..., en, id_sub}`. Two lines per scene works
    well (question, answer), 6 to 8 scenes, 45 to 60 s. Mark subtitle keywords with `*stars*` (shown yellow).
-3. **Voices** `tts.py`: fast and energetic (Kokoro speed 1.3 to 1.4, a +0.7 semitone lift via resample 24/25, presence EQ, soft
-   compression). Jake = `am_michael`, Kwame = `bm_george`. Writes `audio/<id>.wav`.
+3. **Voices** `tts.py`: fast and energetic (Kokoro speed 1.25 to 1.3, presence EQ, soft compression, no pitch shift so the
+   voices keep their natural timbre). Jake = `am_liam`, Kwame = `am_fenrir` (both American, chosen by the channel owner).
+   Only free, local TTS: never ElevenLabs or any other paid voice service. Writes `audio/<id>.wav`.
 4. **Timeline + lip-sync** `build_timeline.py`: places the lines (gap 0.12 s), measures visemes from the real audio, splits
    subtitles into cards of at most 2 lines, writes `timeline.js` and `dialogue.wav`.
 5. **Assets** `assets.json`: list the textures, HDRIs and models the sets use (catalogue: `references/assets.md`), then fetch them.
@@ -53,8 +57,10 @@ The user called it "very good graphical and 3d video" and asked for it as this s
    Check the QC list below before the full render.
 8. **Score** `mix.py`: a separate cue for each scene, matched to place and action, plus SFX. The music must be clearly audible:
    about 7 dB under the voices while they speak and 4 dB under them between lines (light ducking 0.72), soft clip.
-9. **Render**: `node scripts/render3d.js <ep> video_noaudio.mp4 --workers 3` (run it in the background; about 1.2 to 2.5 s a frame
-   on 4 CPUs, so roughly 30 to 60 min for a minute of video). Each worker renders a contiguous block of frames.
+9. **Render**: `node scripts/render3d.js <ep> video_noaudio.mp4 --workers 3 --fps 60` (run it in the background). Finals are
+   60 fps so camera moves look smooth, not choppy; 30 fps is the default only for quick tests. About 1.2 to 2.5 s a frame on
+   4 CPUs, so roughly 1 to 2 hours for a minute of video at 60 fps. Each worker renders a contiguous block of frames.
+   For size, re-encode 2-pass at about 10 Mbit/s for 60 fps.
 10. **Mux** with loudness for Shorts:
     `ffmpeg -i video_noaudio.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart <name>.mp4`
 11. **Thumbnail**: render a strong frame with `--nosubs`, then `python3 make_thumb.py <still> thumbnail.jpg [tagY]`

@@ -1,0 +1,5 @@
+{
+ "textures": ["Ground037", "Ground048", "Ground049C", "Bark007", "Bark012", "Wood049", "Planks037A", "WoodSiding008", "CorrugatedSteel007A"],
+ "hdris": ["kloofendal_48d_partly_cloudy_puresky", "qwantani_sunset_puresky"],
+ "models": ["rock_07", "rock_09", "boulder_01", "shrub_02", "shrub_04", "fern_02", "dead_tree_trunk", "stone_01", "tree_stump_01", "wooden_bucket_01", "wooden_crate_01"]
+}

@@ -45,7 +45,7 @@ export function boot(SETS, CFG) {
   function makeLib() {
     const scene = new THREE.Scene();
     const batches = new Map();   // material -> [geometry]
-    const L = { THREE, scene, renderer, camera, DEG };
+    const L = { THREE, scene, renderer, camera, DEG, A };
     const V = (x, y, z) => new THREE.Vector3(x, y, -z);
     L.V = V;
     async function loadTex(path, srgb) {
@@ -56,6 +56,13 @@ export function boot(SETS, CFG) {
       TEX.set(path, p); return p;
     }
     const pending = [];
+    // any image from the asset cache (path relative to it, e.g. 'maps/earth_8k.jpg'); returned at once, loaded before the first render
+    L.tex = (rel, o = {}) => {
+      const t = texLoader.load(`${A}/${rel}`); t.wrapS = t.wrapT = o.clamp ? THREE.ClampToEdgeWrapping : THREE.RepeatWrapping;
+      if (o.srgb !== false) t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = o.aniso || 8;
+      pending.push(new Promise(res => { const t0 = Date.now(); const chk = () => (t.image && t.image.complete !== false && t.image.width) || Date.now() - t0 > 30000 ? res() : setTimeout(chk, 20); chk(); }));
+      return t;
+    };
     // A material is returned at once; its maps arrive before the first render (L.ready awaits them).
     L.mat = (id, o = {}) => {
       const M = o.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial;

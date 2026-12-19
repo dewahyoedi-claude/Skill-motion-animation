@@ -5,10 +5,10 @@ For an on-screen change, cover the swap with a `puff()` cloud (see `templates/mo
 
 | Character | Outfits |
 |---|---|
-| Jake | `jake_explorer` (approved default), `jake_casual`, `jake_rain`, `jake_formal` |
+| Jake | `jake_explorer` (approved default), `jake_casual`, `jake_rain`, `jake_formal`, `jake_winter` (blue parka, red scarf, fur ushanka) |
 | Emma | `emma_casual`, `emma_dress` (floral sundress), `emma_explorer` (sun hat), `emma_winter` (coat + scarf) |
 | Kwame | `kwame_casual`, `kwame_print` (West-African-style printed shirt), `kwame_explorer`, `kwame_formal` |
-| Budi | `budi_casual`, `budi_batik` (batik shirt + peci), `budi_explorer` (cap), `budi_formal` |
+| Budi | `budi_casual`, `budi_batik` (batik shirt + peci), `budi_explorer` (cap), `budi_formal`, `budi_winter` (orange parka, yellow scarf, grey ushanka) |
 
 ## Schema
 ```js
@@ -18,7 +18,7 @@ my_outfit: {
             buttons: bool, pocket: bool, pattern: 'batik'|'print'|'floral' (optional), coat: <length below the waist> },
   bottom: { type: 'pants'|'shorts'|'skirt', color, shade, belt: <colour>, pattern (skirts) },
   shoes:  { type: 'boots'|'sneakers'|'sandals'|'flats'|'formal', color },
-  hat: 'peci'|'explorer'|'sunhat'|'cap' (optional), capColor,
+  hat: 'peci'|'explorer'|'sunhat'|'cap'|'ushanka' (optional), capColor, hatColor (ushanka fur),
   extras: ['backpack','tie','scarf','necklace'], tie: <colour>, scarf: <colour>
 }
 ```

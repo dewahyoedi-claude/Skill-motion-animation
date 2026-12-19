@@ -3,6 +3,9 @@ name: jake-and-crew
 description: Make LifeToonDaily cartoon videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed crew, Jake (host), Emma, Kwame and Budi, drawn and animated entirely in code (SVG + Playwright + ffmpeg, synthesized sound, no AI image/video services or credits). Human actions (sit, lie down, push-ups, kicks, punches, flips, handshakes, high fives, throws, spins), every video set in a detailed, sun-lit 3D world (shaded buildings with real window depth, roofs, 3D props, consistent shadows), a 3D camera, and fast energetic cuts. Use when the user asks for a Jake / Jake & friends / LifeToonDaily video, episode, short, scene, character sheet, new outfit, new pose or move, a 3D or action scene, or a new crew member.
 ---
 
+> **New LifeToonDaily videos follow the house standard in `../lifetoon-standard/SKILL.md`** (the approved Komodo / Toba /
+> Sarung / Klakson style, the owner's rules and the full workflow). This skill provides the tools it uses.
+
 # Jake & Crew (v1.8)
 
 Every video uses the same four characters, drawn by `scripts/toonrig.js`. Their faces, hair, skin, build and colour

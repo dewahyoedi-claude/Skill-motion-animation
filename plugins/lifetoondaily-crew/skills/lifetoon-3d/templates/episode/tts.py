@@ -1,11 +1,11 @@
 """Kokoro voices for the buried-cities episode, energetic cut: fast delivery, a slight pitch lift, presence EQ and compression.
-Jake = am_michael (American), Kwame = bm_george (British).  Run with /opt/ttsenv/bin/python tts.py"""
+Jake = am_liam, Kwame = am_fenrir (both American), no pitch lift so the voices keep their natural timbre.  Run with /opt/ttsenv/bin/python tts.py"""
 import json, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, resample_poly
 from kokoro import KPipeline
 L = json.load(open('lines.json'))
 # (lang, voice, kokoro speed, pitch lift as a resample ratio up/down: 25/24 = +0.7 semitone and 4% faster)
-V = {'jake': ('a', 'am_michael', 1.36, (24, 25)), 'kwame': ('b', 'bm_george', 1.28, (24, 25))}
+V = {'jake': ('a', 'am_liam', 1.3, (1, 1)), 'kwame': ('a', 'am_fenrir', 1.26, (1, 1))}
 SR = 24000
 def energize(a):
     a = a + sosfilt(butter(2, [2200, 5500], btype='band', fs=SR, output='sos'), a) * 0.55      # presence / clarity

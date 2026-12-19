@@ -53,9 +53,11 @@ const CHARACTERS = {
 
 /* ====================================================================== OUTFITS
  * top:   {color, shade, sleeve:'short'|'rolled'|'long'|'none', neck:'collar'|'tee'|'vneck'|'round', buttons, pocket, pattern, coat:len}
- * bottom:{type:'pants'|'shorts'|'skirt', color, shade, belt}
+ * bottom:{type:'pants'|'shorts'|'skirt'|'sarong', color, shade, belt, pattern} (sarong: a long tube cloth with a rolled waist; len px, panel = colour of the
+ *         'kepala' band; patterns 'sar1' maroon check, 'sar2' green check, 'sar3' blue check, 'sar4' purple+gold songket, 'sar5' brown batik)
  * shoes: {type:'boots'|'sneakers'|'sandals'|'flats'|'formal', color}
- * hat:   'peci'|'explorer'|'cap'|'sunhat'|null ; extras: ['backpack','tie','scarf','necklace']
+ * hat:   'peci'|'explorer'|'cap'|'sunhat'|'ushanka'|'yakut'|'hijab'|'turban'|'udeng'|'ninja'|'helmet'|null (helmet: a half-face motorbike helmet with a clear visor, hatColor; turban/udeng: hatColor; ninja: a sarung wrapped over the head, eyes showing, fill = bottom pattern or hatColor; hijab: hatColor; use hairStyle 'none') (fur colour: hatColor; yakut band: hatBand, hatBead) ;
+ * top.trim: fur colour for coat hem + collar; top.ornament/ornament2: embroidered band down the coat front (Yakut style); extras: ['backpack','tie','scarf','necklace','sling'] (sling: a batik carrying cloth across the body with a baby; slingColor)
  */
 const OUTFITS = {
   // Jake
@@ -63,6 +65,8 @@ const OUTFITS = {
     bottom: { type: 'pants', color: '#D2B97F', shade: '#B89F66', belt: '#5A3A20' }, shoes: { type: 'boots', color: '#6E4528' }, extras: ['backpack'] },
   jake_casual: { label: 'Casual', top: { color: '#3F7CC0', shade: '#2F63A0', sleeve: 'short', neck: 'tee' },
     bottom: { type: 'pants', color: '#33476B', shade: '#263752' }, shoes: { type: 'sneakers', color: '#E8E4DA' } },
+  jake_winter: { label: 'Winter (Siberia)', top: { color: '#2F5E9E', shade: '#244A7E', sleeve: 'long', neck: 'collar', buttons: true, pocket: true, coat: 74 },
+    bottom: { type: 'pants', color: '#2E2A33', shade: '#211E25' }, shoes: { type: 'boots', color: '#3B2A1E' }, extras: ['scarf', 'backpack'], scarf: '#D94B3B', hat: 'ushanka', hatColor: '#6B4A32' },
   jake_formal: { label: 'Formal', top: { color: '#F4F2EC', shade: '#D9D5CB', sleeve: 'long', neck: 'collar', buttons: true },
     bottom: { type: 'pants', color: '#26304A', shade: '#1B2338', belt: '#1A1A1A' }, shoes: { type: 'formal', color: '#2A1B12' }, extras: ['tie'], tie: '#B23A3A' },
   jake_rain: { label: 'Raincoat', top: { color: '#F2C230', shade: '#D6A51C', sleeve: 'long', neck: 'collar', buttons: true, coat: 70 },
@@ -93,7 +97,11 @@ const OUTFITS = {
   budi_formal: { label: 'Formal', top: { color: '#F4F2EC', shade: '#D9D5CB', sleeve: 'long', neck: 'collar', buttons: true },
     bottom: { type: 'pants', color: '#22283A', shade: '#181D2A', belt: '#151515' }, shoes: { type: 'formal', color: '#1A120C' }, extras: ['tie'], tie: '#8E2B3A' },
   budi_explorer: { label: 'Explorer', top: { color: '#9AA86A', shade: '#808E52', sleeve: 'rolled', neck: 'collar', buttons: true, pocket: true },
-    bottom: { type: 'shorts', color: '#B89F66', shade: '#9E8650', belt: '#5A3A20' }, shoes: { type: 'boots', color: '#6E4528' }, hat: 'cap', capColor: '#C0392B' }
+    bottom: { type: 'shorts', color: '#B89F66', shade: '#9E8650', belt: '#5A3A20' }, shoes: { type: 'boots', color: '#6E4528' }, hat: 'cap', capColor: '#C0392B' },
+  budi_winter: { label: 'Winter (Siberia)', top: { color: '#D0612E', shade: '#AE4D22', sleeve: 'long', neck: 'collar', buttons: true, pocket: true, coat: 74 },
+    bottom: { type: 'pants', color: '#33476B', shade: '#263752' }, shoes: { type: 'boots', color: '#3B2A1E' }, extras: ['scarf'], scarf: '#F2C230', hat: 'ushanka', hatColor: '#8A8178' },
+  budi_sarung: { label: 'Sarung + koko + peci', top: { color: '#F4F2EC', shade: '#D9D5CB', sleeve: 'long', neck: 'round', buttons: true },
+    bottom: { type: 'sarong', color: '#7A1F2B', shade: '#561520', pattern: 'sar1', panel: '#1E2A4A' }, shoes: { type: 'sandals', color: '#3A2A1E' }, hat: 'peci' }
 };
 
 function defs() {
@@ -115,8 +123,20 @@ function defs() {
     <g fill="#FFFFFF" opacity=".9"><circle cx="8" cy="8" r="3"/><circle cx="12" cy="8" r="3"/><circle cx="10" cy="4.5" r="3"/><circle cx="10" cy="11.5" r="3"/></g>
     <circle cx="10" cy="8" r="2" fill="#F2C230"/>
     <g fill="#F7B6C2"><circle cx="25" cy="24" r="2.6"/><circle cx="29" cy="24" r="2.6"/><circle cx="27" cy="21" r="2.6"/><circle cx="27" cy="27" r="2.6"/></g>
-  </pattern>`;
+  </pattern>` + SARONG_PATS;
 }
+// woven sarong checks: a base colour, two stripe colours and a thin accent thread
+const plaid = (id, base, a, b, th, sz = 44) => `<pattern id="pat-${id}" patternUnits="userSpaceOnUse" width="${sz}" height="${sz}">
+    <rect width="${sz}" height="${sz}" fill="${base}"/>
+    <rect x="${sz * 0.12}" width="${sz * 0.3}" height="${sz}" fill="${a}" opacity=".55"/><rect y="${sz * 0.12}" width="${sz}" height="${sz * 0.3}" fill="${a}" opacity=".55"/>
+    <rect x="${sz * 0.62}" width="${sz * 0.1}" height="${sz}" fill="${b}" opacity=".6"/><rect y="${sz * 0.62}" width="${sz}" height="${sz * 0.1}" fill="${b}" opacity=".6"/>
+    <rect x="${sz * 0.84}" width="${sz * 0.035}" height="${sz}" fill="${th}"/><rect y="${sz * 0.84}" width="${sz}" height="${sz * 0.035}" fill="${th}"/></pattern>`;
+const SARONG_PATS = plaid('sar1', '#7A1F2B', '#1E2A4A', '#B8404A', '#E8C35A') + plaid('sar2', '#2E5E3E', '#12301F', '#5E9A6A', '#E8E0C8')
+  + plaid('sar3', '#2A4A7A', '#12223F', '#5A7AB0', '#D9D2C0') + plaid('sar6', '#4A3A2A', '#2A1E14', '#8A6A4A', '#E8D8B0')
+  + `<pattern id="pat-sar4" patternUnits="userSpaceOnUse" width="40" height="40"><rect width="40" height="40" fill="#5A2E6E"/>
+    <path d="M20,4 L36,20 L20,36 L4,20 Z" fill="none" stroke="#E2B64A" stroke-width="3"/><circle cx="20" cy="20" r="4" fill="#E2B64A"/><circle cx="0" cy="0" r="3" fill="#E2B64A"/><circle cx="40" cy="40" r="3" fill="#E2B64A"/><circle cx="0" cy="40" r="3" fill="#E2B64A"/><circle cx="40" cy="0" r="3" fill="#E2B64A"/></pattern>
+  <pattern id="pat-sar5" patternUnits="userSpaceOnUse" width="36" height="36"><rect width="36" height="36" fill="#6A3A1E"/>
+    <path d="M0,18 Q9,6 18,18 T36,18" fill="none" stroke="#E8CFA0" stroke-width="4"/><circle cx="9" cy="28" r="3" fill="#E8CFA0"/><circle cx="27" cy="8" r="3" fill="#E8CFA0"/><path d="M0,34 L36,34" stroke="#2A1A10" stroke-width="3"/></pattern>`;
 
 /* ====================================================================== POSES
  * side pose: {view:'side', spine, head, arms:{f:{sh,el,hand}, b:{...}}, legs:{f:{hip,knee,foot}, b:{...}}, lift, bodyRot, ground}
@@ -228,6 +248,20 @@ const MOVES = {
       arms: { f: { sh: 98 + 14 * s, el: 32 - 16 * s, hand: 'fist' }, b: { sh: 98 - 14 * s, el: 32 + 16 * s, hand: 'fist' } },
       legs: { f: { hip: 45 + 30 * s, knee: -70 - 30 * s, foot: 0 }, b: { hip: 45 - 30 * s, knee: -70 + 30 * s, foot: 0 } } });
   },
+  shovel(t, T = 1.9) { // side view, loop: dig the blade in low, lift the load, fling it forward, swing back
+    const u = ((t / T) % 1 + 1) % 1;
+    const dig = pose({ spine: 32, head: -16, arms: { f: { sh: -8, el: 10, hand: 'fist' }, b: { sh: -32, el: 52, hand: 'fist' } }, legs: { f: { hip: 34, knee: -40, foot: 6 }, b: { hip: -14, knee: -26, foot: 0 } } });
+    const lift = pose({ spine: 14, head: -10, arms: { f: { sh: 26, el: 30, hand: 'fist' }, b: { sh: -12, el: 80, hand: 'fist' } }, legs: { f: { hip: 22, knee: -20 }, b: { hip: -12, knee: -12 } } });
+    const fling = pose({ spine: 4, head: -8, arms: { f: { sh: 78, el: 10, hand: 'fist' }, b: { sh: 36, el: 72, hand: 'fist' } }, legs: { f: { hip: 20, knee: -10 }, b: { hip: -16, knee: -8 } } });
+    return keyed(u, [[0, dig], [0.16, dig], [0.42, lift], [0.58, fling], [0.68, fling], [1, dig]]);
+  },
+  carry(t, T = 1.2) { // side-view walk holding something at the chest with both hands (ice block, firewood, a parcel)
+    const p = MOVES.walk(t, T), b = Math.sin(4 * Math.PI * t / T);
+    p.arms.f = { sh: 64 + 2 * b, el: 58, hand: 'fist' }; p.arms.b = { sh: 58 + 2 * b, el: 66, hand: 'fist' }; p.spine = 1; return p;
+  },
+  pull(t, T = 1.2) { // side-view walk leaning in, the far hand behind on a rope (sled)
+    const p = MOVES.walk(t, T); p.spine = 12; p.head = -8; p.arms.b = { sh: -38, el: 4, hand: 'fist' }; return p;
+  },
   sitChair(t) { const b = Math.sin(t * 2); return pose({ spine: -4, head: 2 * b, groundFeetOnly: true, arms: { f: { sh: 30, el: 50 }, b: { sh: 25, el: 55 } }, legs: { f: { hip: 88, knee: -88, foot: 0 }, b: { hip: 84, knee: -84, foot: 0 } } }); },
   sitGround(t) { const b = Math.sin(t * 2); return pose({ spine: -8 + b, head: 4, arms: { f: { sh: -40, el: 0, hand: 'open' }, b: { sh: -50, el: 0 } }, legs: { f: { hip: 70, knee: -30, foot: 20 }, b: { hip: 66, knee: -60, foot: 20 } }, groundAll: true }); },
   kneel(t) { const b = Math.sin(t * 2); return pose({ spine: 2 + b, head: -2, arms: { f: { sh: 20, el: 60 }, b: { sh: -10, el: 20 } }, legs: { f: { hip: 88, knee: -92, foot: 2 }, b: { hip: -8, knee: -82, foot: -30 } }, groundAll: true }); },
@@ -314,6 +348,12 @@ const MOVES = {
     return pose({ spine: -6 * s, head: 6 * s, lift: 8 * bounce,
       arms: { l: { sh: 90 + 30 * s, el: 90, hand: 'open' }, r: { sh: 90 - 30 * s, el: 90, hand: 'open' } },
       legs: { l: { hip: 10 + 8 * s, knee: 26 * bounce }, r: { hip: 10 - 8 * s, knee: 26 * bounce } } }, STAND_FRONT);
+  },
+  walkFront(t, T = 1.0) { // walking toward the camera (or away): knees lift in turn, arms swing, small bob
+    const p = 2 * Math.PI * t / T, s = Math.sin(p), a = Math.max(0, s), b = Math.max(0, -s);
+    return pose({ head: 2 * Math.sin(2 * p), lift: 7 * Math.abs(s), breath: t * 2.2,
+      arms: { l: { sh: 14 + 18 * s, el: 16 + 14 * a, hand: 'open' }, r: { sh: 14 - 18 * s, el: 16 + 14 * b, hand: 'open' } },
+      legs: { l: { hip: 3, knee: 38 * a }, r: { hip: 3, knee: 38 * b } } }, STAND_FRONT);
   },
   talkFront(t) { const a = Math.sin(t * 2.6); return pose({ head: 3 * a, arms: { l: { sh: 30 + 12 * a, el: 70 + 15 * a, hand: 'open' }, r: { sh: 26 - 10 * a, el: 75, hand: 'open' } }, breath: t * 2.2 }, STAND_FRONT); },
   jumpFront(t, D_ = 1.2) {
@@ -560,14 +600,69 @@ function hairFront(C, layer) {
   if (st === 'sidepart') return `<path d="M-70,6 C-80,-52 -46,-88 0,-88 C50,-88 80,-52 70,6 C66,-16 60,-30 48,-38 C30,-46 4,-42 -16,-52 C-24,-36 -50,-34 -60,-22 C-66,-12 -68,-4 -70,6 Z" fill="${h}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-16,-52 Q-10,-70 -4,-82" stroke="${hi}" stroke-width="3" fill="none"/><path d="M10,-66 Q40,-72 60,-50" stroke="${hi}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   return '';
 }
+function shadeHex(c, k) {   // lighten (k>0) or darken (k<0) a #rrggbb colour
+  const n = parseInt(c.slice(1), 16), ch = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)));
+  return '#' + ch.map(v => v.toString(16).padStart(2, '0')).join('');
+}
+// tall Siberian (Yakut) fur hat: a high fur crown, a beaded band, fur flaps over the ears; dx shifts it for the side view
+function yakutHat(O, dx) {
+  const c = O.hatColor || '#5A3E2A', d = shadeHex(c, -0.25), b = O.hatBand || '#B8282E', hi = shadeHex(c, 0.28);
+  let g = `<path d="M${-70 + dx},-60 L${-78 + dx},-6 Q${-64 + dx},8 ${-50 + dx},-6 L${-48 + dx},-60 Z M${70 + dx},-60 L${78 + dx},-6 Q${64 + dx},8 ${50 + dx},-6 L${48 + dx},-60 Z" fill="${d}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+  g += `<path d="M${-64 + dx},-70 Q${-70 + dx},-176 ${dx},-182 Q${70 + dx},-176 ${64 + dx},-70 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+  g += `<path d="M${-40 + dx},-150 q8,-8 16,0 M${-8 + dx},-160 q8,-8 16,0 M${24 + dx},-150 q8,-8 16,0 M${-30 + dx},-118 q8,-8 16,0 M${10 + dx},-124 q8,-8 16,0" stroke="${hi}" stroke-width="3.5" fill="none"/>`;
+  g += `<path d="M${-72 + dx},-58 Q${dx},-74 ${72 + dx},-58 L${70 + dx},-88 Q${dx},-104 ${-70 + dx},-88 Z" fill="${b}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+  for (let i = -3; i <= 3; i++) g += `<path d="M${i * 18 + dx},${-87 + Math.abs(i) * 1.5} l7,8 l-7,8 l-7,-8 Z" fill="${O.hatBead || '#F2D36B'}" stroke="${OUT}" stroke-width="2"/>`;
+  g += `<circle cx="${dx}" cy="-184" r="9" fill="${hi}" stroke="${OUT}" stroke-width="4"/>`;
+  return g;
+}
 function hat(C, O, view) {
   const H = O.hat; if (!H) return '';
   if (view === 'front') {
+    if (H === 'ushanka') { const c = O.hatColor || '#6B4A32', d = shadeHex(c, -0.22);
+      return `<path d="M-66,-58 L-76,-2 Q-64,10 -52,-4 L-50,-58 Z" fill="${d}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M66,-58 L76,-2 Q64,10 52,-4 L50,-58 Z" fill="${d}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-62,-62 Q-66,-122 0,-124 Q66,-122 62,-62 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-72,-58 Q0,-74 72,-58 L70,-90 Q0,-108 -70,-90 Z" fill="${d}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-58,-80 q6,-6 12,0 M-30,-86 q6,-6 12,0 M2,-88 q6,-6 12,0 M32,-86 q6,-6 12,0" stroke="${shadeHex(c, 0.25)}" stroke-width="3" fill="none"/>`; }
+    if (H === 'yakut') return yakutHat(O, 0);
+    if (H === 'hijab') { const c = O.hatColor || '#3E6FB0', d = shadeHex(c, -0.2), hi = shadeHex(c, 0.25);
+      return `<path fill-rule="evenodd" d="M0,-100 C62,-100 90,-60 90,2 C90,60 78,98 64,114 L-64,114 C-78,98 -90,60 -90,2 C-90,-60 -62,-100 0,-100 Z M0,-58 C36,-58 56,-26 56,12 C56,50 32,72 0,72 C-32,72 -56,50 -56,12 C-56,-26 -36,-58 0,-58 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-56,90 Q0,106 56,90 M-74,-40 Q-80,10 -70,60 M74,-40 Q80,10 70,60" stroke="${d}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-40,-80 Q0,-94 40,-80" stroke="${hi}" stroke-width="4" fill="none" stroke-linecap="round"/>`; }
+    if (H === 'ninja') { const c = O.hatPattern ? `url(#pat-${O.hatPattern})` : (O.hatColor || '#7A1F2B');
+      return `<path fill-rule="evenodd" d="M0,-104 C72,-104 88,-44 88,10 C88,72 52,94 0,94 C-52,94 -88,72 -88,10 C-88,-44 -72,-104 0,-104 Z M-60,-26 Q0,-34 60,-26 L60,22 Q0,30 -60,22 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-4,-102 L-30,-136 L6,-118 L34,-140 L12,-100 Z" fill="${c}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`; }
+    if (H === 'turban') { const c = O.hatColor || '#F2EEE4', d = shadeHex(c, -0.18);
+      return `<path d="M-64,-56 Q-80,-118 -6,-132 Q76,-128 66,-56 Q0,-74 -64,-56 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-60,-70 Q-10,-130 56,-104 M-62,-88 Q0,-118 62,-78 M-40,-112 Q10,-90 64,-66" stroke="${d}" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+    if (H === 'udeng') { const c = O.hatColor || '#5A3A22', d = shadeHex(c, -0.25);
+      return `<path d="M-66,-58 Q-64,-100 0,-106 Q64,-100 66,-58 Q0,-74 -66,-58 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-10,-100 L0,-128 L12,-100 Z" fill="${d}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/><path d="M-60,-74 Q0,-86 60,-74" stroke="${d}" stroke-width="5" fill="none"/>`; }
+    if (H === 'helmet') { const c = O.hatColor || '#C62828', d = shadeHex(c, -0.25), hi = shadeHex(c, 0.35);   // half-face motorbike helmet + clear visor
+      return `<path d="M-78,30 C-90,-40 -62,-104 0,-106 C62,-104 90,-40 78,30 L64,32 C66,-8 56,-40 40,-50 L-40,-50 C-56,-40 -66,-8 -64,32 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-30,-92 Q0,-100 30,-92" stroke="${hi}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-60,-44 Q0,-60 60,-44" stroke="${d}" stroke-width="5" fill="none"/>`
+        + `<path d="M-58,-48 Q0,-64 58,-48 L54,-14 Q0,-26 -54,-14 Z" fill="#BFE4FF" fill-opacity=".35" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`
+        + `<path d="M-64,30 Q-50,60 -20,66 M64,30 Q50,60 20,66" stroke="#2a2a2a" stroke-width="4" fill="none"/>`; }
     if (H === 'peci') return `<path d="M-52,-62 L-48,-104 Q0,-112 48,-104 L52,-62 Q0,-70 -52,-62 Z" fill="#1A1A1E" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-46,-96 Q0,-103 46,-96" stroke="#3a3a42" stroke-width="3" fill="none"/>`;
     if (H === 'explorer') return `<ellipse cx="0" cy="-66" rx="104" ry="20" fill="#C9AE74" stroke="${OUT}" stroke-width="5"/><path d="M-58,-68 Q-56,-118 0,-122 Q56,-118 58,-68 Z" fill="#D8BE84" stroke="${OUT}" stroke-width="5"/><path d="M-56,-80 Q0,-90 56,-80" stroke="#6E4528" stroke-width="9" fill="none"/>`;
     if (H === 'sunhat') return `<ellipse cx="0" cy="-60" rx="118" ry="24" fill="#F0DDA8" stroke="${OUT}" stroke-width="5"/><path d="M-56,-62 Q-52,-112 0,-114 Q52,-112 56,-62 Z" fill="#F4E3B4" stroke="${OUT}" stroke-width="5"/><path d="M-54,-74 Q0,-84 54,-74" stroke="#2E9C94" stroke-width="9" fill="none"/>`;
     if (H === 'cap') return `<path d="M-64,-44 Q-64,-104 0,-106 Q64,-104 64,-44 Q0,-56 -64,-44 Z" fill="${O.capColor || '#C0392B'}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-50,-46 Q0,-30 50,-46 L56,-34 Q0,-14 -56,-34 Z" fill="${O.capColor || '#C0392B'}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/><circle cx="0" cy="-104" r="5" fill="${OUT}"/>`;
   } else {
+    if (H === 'ushanka') { const c = O.hatColor || '#6B4A32', d = shadeHex(c, -0.22);
+      return `<path d="M-40,-58 L-48,-2 Q-36,10 -24,-4 L-20,-58 Z" fill="${d}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-60,-60 Q-62,-122 2,-124 Q64,-120 62,-60 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-66,-56 Q0,-72 70,-58 L68,-90 Q0,-108 -64,-88 Z" fill="${d}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`; }
+    if (H === 'yakut') return yakutHat(O, 6);
+    if (H === 'hijab') { const c = O.hatColor || '#3E6FB0', d = shadeHex(c, -0.2);
+      return `<path d="M52,-62 C10,-104 -80,-90 -86,-4 C-90,60 -68,104 -50,116 L32,116 C40,100 40,84 30,66 C4,72 -12,56 -18,26 C-24,-8 -6,-50 52,-62 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-60,-20 Q-66,40 -46,100" stroke="${d}" stroke-width="4" fill="none" stroke-linecap="round"/>`; }
+    if (H === 'ninja') { const c = O.hatPattern ? `url(#pat-${O.hatPattern})` : (O.hatColor || '#7A1F2B');
+      return `<path fill-rule="evenodd" d="M10,-104 C70,-100 82,-40 82,10 C82,70 50,94 0,94 C-56,94 -88,64 -88,6 C-88,-56 -50,-106 10,-104 Z M-6,-26 L86,-30 L86,22 L-6,20 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-60,-80 L-104,-100 L-86,-66 L-112,-50 L-70,-56 Z" fill="${c}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`; }
+    if (H === 'turban') { const c = O.hatColor || '#F2EEE4', d = shadeHex(c, -0.18);
+      return `<path d="M-60,-54 Q-74,-120 4,-132 Q78,-124 62,-54 Q0,-72 -60,-54 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M-56,-70 Q0,-128 60,-100 M-58,-90 Q4,-118 62,-78" stroke="${d}" stroke-width="5" fill="none" stroke-linecap="round"/>`; }
+    if (H === 'udeng') { const c = O.hatColor || '#5A3A22', d = shadeHex(c, -0.25);
+      return `<path d="M-62,-56 Q-60,-102 4,-106 Q66,-100 64,-56 Q0,-72 -62,-56 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M36,-98 L56,-124 L60,-92 Z" fill="${d}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`; }
+    if (H === 'helmet') { const c = O.hatColor || '#C62828', d = shadeHex(c, -0.25), hi = shadeHex(c, 0.35);
+      return `<path d="M-80,36 C-94,-40 -54,-106 8,-106 C60,-104 84,-76 82,-44 L40,-44 C28,-40 18,-30 14,-16 L-30,-12 C-40,4 -50,22 -54,40 Z" fill="${c}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+        + `<path d="M-30,-88 Q10,-100 46,-88" stroke="${hi}" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M-70,-20 Q-30,-30 10,-24" stroke="${d}" stroke-width="5" fill="none"/>`
+        + `<path d="M36,-50 Q80,-54 96,-36 L88,-6 Q66,-12 40,-12 Z" fill="#BFE4FF" fill-opacity=".35" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`
+        + `<path d="M-40,30 Q-20,62 12,64" stroke="#2a2a2a" stroke-width="4" fill="none"/>`; }
     if (H === 'peci') return `<path d="M-46,-64 L-42,-104 Q6,-112 50,-102 L52,-60 Q0,-70 -46,-64 Z" fill="#1A1A1E" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
     if (H === 'explorer') return `<path d="M-100,-62 Q0,-82 108,-60 Q0,-48 -100,-62 Z" fill="#C9AE74" stroke="${OUT}" stroke-width="5"/><path d="M-54,-68 Q-50,-118 2,-122 Q56,-118 60,-66 Z" fill="#D8BE84" stroke="${OUT}" stroke-width="5"/><path d="M-52,-80 Q0,-90 58,-78" stroke="#6E4528" stroke-width="9" fill="none"/>`;
     if (H === 'sunhat') return `<path d="M-114,-56 Q0,-82 120,-54 Q0,-40 -114,-56 Z" fill="#F0DDA8" stroke="${OUT}" stroke-width="5"/><path d="M-52,-62 Q-48,-112 4,-114 Q54,-110 58,-60 Z" fill="#F4E3B4" stroke="${OUT}" stroke-width="5"/><path d="M-50,-74 Q0,-84 56,-72" stroke="#2E9C94" stroke-width="9" fill="none"/>`;
@@ -638,12 +733,22 @@ function torsoSide(C, O, J, P) {
   if (O.top.neck === 'collar') body += `<path d="M${f(-10 * k)},${-Lt - 6} L${f(10 * k)},${-Lt + 14} L${f(16 * k)},${-Lt - 6} Z" fill="${O.top.shade}" stroke="${OUT}" stroke-width="3.5" stroke-linejoin="round"/>`;
   if (O.extras && O.extras.includes('tie')) body += `<path d="M${f(14 * k)},${-Lt + 10} L${f(26 * k)},${-Lt + 14} L${f(30 * k)},${-Lt + 70} L${f(22 * k)},${-Lt + 80} Z" fill="${O.tie}" stroke="${OUT}" stroke-width="3"/>`;
   if (O.extras && O.extras.includes('scarf')) body += `<path d="M${f(-26 * k)},${-Lt - 4} Q0,${-Lt + 12} ${f(30 * k)},${-Lt - 2} L${f(32 * k)},${-Lt + 14} Q0,${-Lt + 26} ${f(-26 * k)},${-Lt + 12} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="3.5"/><path d="M${f(24 * k)},${-Lt + 10} L${f(40 * k)},${-Lt + 60} L${f(28 * k)},${-Lt + 64} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="3.5"/>`;
+  if (O.top.trim) body += `<path d="M${f(-34 * k)},${-Lt + 2} Q${f(4 * k)},${-Lt - 22} ${f(38 * k)},${-Lt + 4} Q${f(30 * k)},${-Lt + 28} ${f(2 * k)},${-Lt + 30} Q${f(-28 * k)},${-Lt + 26} ${f(-34 * k)},${-Lt + 2} Z" fill="${O.top.trim}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
   return `<g transform="rotate(${f(P.spine)})">${body}</g>`;
 }
-function waistSide(C, O, P) { // pants top / belt / skirt / coat tail, drawn over near leg top
+function waistSide(C, O, P, J) { // pants top / belt / skirt / coat tail, drawn over near leg top
   const B = C.body, k = B.side; let g = '';
   const avg = (P.legs.f.hip + P.legs.b.hip) / 2;
-  if (O.bottom.type === 'skirt') {
+  if (O.bottom.type === 'sarong' && J && avg > 35) {   // sitting: the cloth drapes over the thigh and falls from the knee
+    const K = J.knee_f, A = J.ankle_f, Hm = [K[0] + 0.72 * (A[0] - K[0]), K[1] + 0.72 * (A[1] - K[1])];
+    g += `<path d="M-34,-16 L30,-18 L${f(K[0] + 16)},${f(K[1] - 28)} Q${f(K[0] + 36)},${f(K[1] - 4)} ${f(K[0] + 28)},${f(K[1] + 16)} L${f(Hm[0] + 30)},${f(Hm[1])} Q${f(Hm[0])},${f(Hm[1] + 10)} ${f(Hm[0] - 30)},${f(Hm[1])} L${f(K[0] - 30)},${f(K[1] + 30)} L-36,30 Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<rect x="-35" y="-24" width="70" height="18" rx="8" fill="${O.bottom.shade}" stroke="${OUT}" stroke-width="4" transform="rotate(${f(P.spine * 0.5)})"/>`;
+  } else if (O.bottom.type === 'sarong') {
+    const a = avg * 0.55, spread = Math.abs(P.legs.f.hip - P.legs.b.hip) * 0.9, Ls = O.bottom.len || 150;
+    g += `<g transform="rotate(${f(a)})"><path d="M${f(-31 * k)},-14 L${f(33 * k)},-14 L${f(38 * k + spread)},${Ls} Q0,${Ls + 8} ${f(-36 * k - spread)},${Ls} Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<path d="M${f(30 * k)},-8 L${f(36 * k + spread * 0.9)},${Ls - 4}" stroke="${O.bottom.shade}" stroke-width="5" opacity=".7"/>`
+      + `<rect x="${f(-33 * k)}" y="-22" width="${f(68 * k)}" height="18" rx="8" fill="${O.bottom.shade}" stroke="${OUT}" stroke-width="4"/></g>`;
+  } else if (O.bottom.type === 'skirt') {
     const a = avg * 0.6, spread = Math.abs(P.legs.f.hip - P.legs.b.hip) * 0.6;
     g += `<g transform="rotate(${f(a)})"><path d="M${f(-30 * k)},-12 L${f(32 * k)},-12 L${f(48 * k + spread)},92 Q0,104 ${f(-46 * k - spread)},92 Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/></g>`;
   } else {
@@ -651,7 +756,9 @@ function waistSide(C, O, P) { // pants top / belt / skirt / coat tail, drawn ove
     if (O.bottom.belt) g += `<rect x="${f(-31 * k)}" y="-18" width="${f(65 * k)}" height="14" rx="4" fill="${O.bottom.belt}" stroke="${OUT}" stroke-width="4"/>`;
     g += '</g>';
   }
-  if (O.top.coat) { const a = avg * 0.5; g += `<g transform="rotate(${f(a)})"><path d="M${f(-30 * k)},-20 L${f(34 * k)},-20 L${f(40 * k)},${O.top.coat} L${f(-34 * k)},${O.top.coat} Z" fill="${topFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/></g>`; }
+  if (O.top.coat) { const a = avg * 0.5, c = O.top.coat; g += `<g transform="rotate(${f(a)})"><path d="M${f(-30 * k)},-20 L${f(34 * k)},-20 L${f(40 * k)},${c} L${f(-34 * k)},${c} Z" fill="${topFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`
+    + (O.top.ornament ? `<rect x="${f(24 * k)}" y="-20" width="${f(12 * k)}" height="${c + 18}" fill="${O.top.ornament}" stroke="${OUT}" stroke-width="2.5"/>` : '')
+    + (O.top.trim ? `<path d="M${f(-35 * k)},${c - 18} L${f(41 * k)},${c - 18} L${f(43 * k)},${c + 4} L${f(-37 * k)},${c + 4} Z" fill="${O.top.trim}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>` : '') + '</g>'; }
   return g;
 }
 function backpackSide(C, O, P) {
@@ -682,8 +789,19 @@ function torsoFront(C, O, J, P) {
   if (O.extras && O.extras.includes('necklace')) g += `<path d="M-16,${-Lt + 2} Q0,${-Lt + 22} 16,${-Lt + 2}" stroke="#F2C230" stroke-width="3" fill="none"/><circle cx="0" cy="${-Lt + 14}" r="4" fill="#F2C230" stroke="${OUT}" stroke-width="2"/>`;
   if (O.extras && O.extras.includes('scarf')) g += `<path d="M-30,${-Lt - 6} Q0,${-Lt + 10} 30,${-Lt - 6} L30,${-Lt + 10} Q0,${-Lt + 26} -30,${-Lt + 10} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="4"/><path d="M8,${-Lt + 14} L24,${-Lt + 74} L10,${-Lt + 78} L0,${-Lt + 18} Z" fill="${O.scarf}" stroke="${OUT}" stroke-width="4"/>`;
   if (O.extras && O.extras.includes('backpack')) g += `<path d="M${-sw + 18},${-Lt + 2} L${-sw + 30},${-Lt + 2} L${-sw + 26},-30 L${-sw + 14},-30 Z M${sw - 18},${-Lt + 2} L${sw - 30},${-Lt + 2} L${sw - 26},-30 L${sw - 14},-30 Z" fill="#7A4E2A" stroke="${OUT}" stroke-width="3"/>`;
+  if (O.extras && O.extras.includes('sling')) { const sc = O.slingColor || '#8A5A2A', bx = sw * wa + 4, by = -22;
+    g += `<path d="M${-sw + 6},${-Lt - 2} L${-sw + 34},${-Lt - 8} L${bx + 10},${by - 30} L${bx - 22},${by - 4} Z" fill="${sc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
+    g += `<circle cx="${bx - 2}" cy="${by - 66}" r="24" fill="${C.skin}" stroke="${OUT}" stroke-width="4"/><path d="M${bx - 22},${by - 76} Q${bx - 2},${by - 98} ${bx + 18},${by - 78} Q${bx},${by - 86} ${bx - 22},${by - 76} Z" fill="#1a1412"/><path d="M${bx - 12},${by - 62} q4,4 8,0 M${bx + 2},${by - 62} q4,4 8,0" stroke="${OUT}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    g += `<path d="M${bx - 52},${by - 52} Q${bx - 4},${by - 34} ${bx + 46},${by - 56} Q${bx + 52},${by + 22} ${bx - 2},${by + 30} Q${bx - 52},${by + 22} ${bx - 52},${by - 52} Z" fill="${sc}" stroke="${OUT}" stroke-width="4.5" stroke-linejoin="round"/>`
+      + `<path d="M${bx - 40},${by - 20} Q${bx},${by - 6} ${bx + 40},${by - 22} M${bx - 36},${by + 4} Q${bx},${by + 16} ${bx + 36},${by + 2}" stroke="${shadeHex(sc, 0.35)}" stroke-width="4" fill="none"/>`; }
   // waist
-  if (O.bottom.type === 'skirt') {
+  if (O.bottom.type === 'sarong') {
+    const sp = Math.max(0, (P.legs.l.hip + P.legs.r.hip) * 0.5), Ls = O.bottom.len || 150, x0 = sw * wa + 2;
+    g += `<path d="M${f(-x0)},-16 L${f(x0)},-16 L${f(x0 + 8 + sp)},${Ls} Q0,${Ls + 8} ${f(-x0 - 8 - sp)},${Ls} Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
+    if (O.bottom.panel) g += `<path d="M${f(-x0 * 0.42)},-10 L${f(-x0 * 0.02)},-10 L${f(0.06 * x0 + sp * 0.2)},${Ls + 4} L${f(-x0 * 0.5 - sp * 0.4)},${Ls + 3} Z" fill="${O.bottom.panel}" opacity=".85"/>`;
+    g += `<path d="M${f(x0 * 0.3)},-6 Q${f(x0 * 0.4)},${Ls * 0.5} ${f(x0 * 0.32 + sp * 0.4)},${Ls - 2}" stroke="${O.bottom.shade}" stroke-width="4" fill="none" opacity=".6"/>`;
+    g += `<path d="M${f(-x0 - 3)},-26 Q0,-16 ${f(x0 + 3)},-26 L${f(x0 + 4)},-6 Q0,4 ${f(-x0 - 4)},-6 Z" fill="${O.bottom.shade}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
+  } else if (O.bottom.type === 'skirt') {
     const sp = (P.legs.l.hip + P.legs.r.hip) * 0.6;
     g += `<path d="M${f(-sw * wa)},-14 L${f(sw * wa)},-14 L${f(sw * wa + 18 + sp)},96 Q0,108 ${f(-sw * wa - 18 - sp)},96 Z" fill="${botFill(O)}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/>`;
   } else {
@@ -692,6 +810,12 @@ function torsoFront(C, O, J, P) {
     if (O.bottom.belt) g += `<rect x="${f(-sw * wa - 2)}" y="-20" width="${f(2 * sw * wa + 4)}" height="15" rx="4" fill="${O.bottom.belt}" stroke="${OUT}" stroke-width="4"/><rect x="-9" y="-22" width="18" height="18" rx="3" fill="none" stroke="#E2C27A" stroke-width="4"/>`;
   }
   if (O.top.coat) g += `<path d="M${f(-sw * wa - 6)},-20 L${f(sw * wa + 6)},-20 L${f(sw * wa + 16)},${O.top.coat} L${f(-sw * wa - 16)},${O.top.coat} Z" fill="${tf}" stroke="${OUT}" stroke-width="5" stroke-linejoin="round"/><path d="M0,-20 L0,${O.top.coat}" stroke="${OUT}" stroke-width="3"/>`;
+  // embroidered band down the front opening (Yakut style) and fur trim at the hem and collar
+  if (O.top.ornament) { const oc = O.top.ornament, y1 = O.top.coat || -8; g += `<rect x="-11" y="${-Lt + 10}" width="22" height="${f(y1 + Lt - 10)}" fill="${oc}" stroke="${OUT}" stroke-width="3"/>`;
+    for (let y = -Lt + 22; y < y1 - 8; y += 22) g += `<path d="M0,${y - 8} l7,8 l-7,8 l-7,-8 Z" fill="${O.top.ornament2 || '#F2D36B'}"/>`; }
+  if (O.top.trim) { const tc = O.top.trim, c = O.top.coat || 0;
+    if (c) g += `<path d="M${f(-sw * wa - 15)},${c - 18} Q0,${c - 24} ${f(sw * wa + 15)},${c - 18} L${f(sw * wa + 19)},${c + 4} Q0,${c - 2} ${f(-sw * wa - 19)},${c + 4} Z" fill="${tc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`;
+    g += `<path d="M${-sw - 4},${-Lt + 2} Q0,${-Lt - 22} ${sw + 4},${-Lt + 2} Q${sw - 6},${-Lt + 30} 0,${-Lt + 34} Q${-sw + 6},${-Lt + 30} ${-sw - 4},${-Lt + 2} Z" fill="${tc}" stroke="${OUT}" stroke-width="4" stroke-linejoin="round"/>`; }
   return `<g transform="translate(0,${f(-(br - 1) * 150)}) rotate(${f(P.spine || 0)})">${g}</g>`;
 }
 
@@ -723,7 +847,7 @@ function draw(id, o) {
     g += `<g style="filter:brightness(.82)">` + drawArm(C, O, J, 'b', 'side') + hand(C, J.wrist_b, J.foreA_b, P.arms.b.hand) + drawLeg(C, O, J, 'b', 'side') + `</g>`;
     g += backpackSide(C, O, P);
     g += drawLeg(C, O, J, 'f', 'side');
-    g += waistSide(C, O, P);
+    g += waistSide(C, O, P, J);
     g += `<g transform="rotate(${f(P.spine)})"><rect x="${-6}" y="${-C.body.Lt - 24}" width="28" height="34" rx="6" fill="${C.skinS}" stroke="${OUT}" stroke-width="5"/></g>`;
     g += torsoSide(C, O, J, P);
     g += backpackStrap(C, O, P);

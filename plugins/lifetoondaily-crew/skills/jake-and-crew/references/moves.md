@@ -33,6 +33,10 @@ Keep `sh + el` under ~175° unless the hand should cross over the head.
 | `sneak(t, T=1.6)` | loop | crouched tiptoe, ≈ 100·scale px/s (tune by eye) |
 | `jump(t, 1.4)` | one-shot | crouch, take off, air, land with squash |
 | `jumpFront(t, 1.2)` | one-shot | front-view jump |
+| `walkFront(t, T=1.0)` | loop | front-view walk toward/away from the camera (knees lift in turn, arms swing, bob) |
+| `shovel(t, T=1.9)` | loop | side view: dig low (u 0–0.16), lift, fling forward (u ≈ 0.58), swing back; draw the shovel from `wrist_b` through `wrist_f` |
+| `carry(t, T=1.2)` | loop | side-view walk holding a load at the chest (draw it between `wrist_f` and `wrist_b`) |
+| `pull(t, T=1.2)` | loop | side-view walk leaning in, far hand back on a rope (`wrist_b`), e.g. pulling a sled |
 | `crawl(t, T=1.3)` | loop | hands and knees, ≈ 310·scale px/s |
 | `climb(t, T=1.2)` | loop | ladder in front; raise `y` yourself ≈ 150·scale px/s, `shadow:false` |
 | `sitChair(t)` | loop | feet on the floor; chair seat height ≈ `(leg[1]+22)·body.s·scale` |

@@ -12,7 +12,7 @@
  *   D.mountain(cam, {x,z,r,h})            volcano cone                  D.plume(cam, {x,y,z,u,scale})  eruption column (u 0..1)
  *   D.pylon(cam,{x,z,w,d,h,col}) / D.obelisk(cam,{x,z,s}) / D.ecol(cam,{x,z,h,r,col}) / D.palm(cam,x,z,s)
  *   D.vase(cam, x,y,z, s, col, kind) / D.chest(cam, x,z,s) / D.sarcophagus(cam, x,z,s) / D.bucket(cam,x,z,s) / D.tent(cam,{x,z,w,d,h,col})
- *   D.extra(x, y, s, o)                   flat background figure (citizens, archaeologists), outlined like the crew
+ *   D.extra(x, y, s, o)                   flat background figure (citizens, archaeologists), outlined like the crew; o.legs = trouser colour
  *   D.rain(t,o) / D.ash(t,o) / D.sandWind(t,o) / D.rays(o) / D.motes(t,o)   screen-space weather and light
  * Every builder that returns an object gives {svg, z, shadow?}; z is the camera depth used for sorting.
  */
@@ -355,7 +355,7 @@ function extra(x, y, s = 1, o = {}) {
   const col = o.col || '#E9E2D0', skin = o.skin || '#D9A27A', hair = o.hair || '#2A1E18', ph = o.walk || 0, kneel = o.kneel, arm = o.arm || 0;
   const sw = Math.sin(ph) * 20, k = s, legY = kneel ? -40 : -110;
   let g = `<ellipse cx="${f(x)}" cy="${f(y + 2 * k)}" rx="${f(40 * k)}" ry="${f(8 * k)}" fill="#000" opacity=".15"/>`;
-  if (!kneel) for (const a of [sw, -sw]) g += `<path d="M${f(x)},${f(y + legY * k)} l${f(Math.sin(a * 0.0175) * 100 * k)},${f(108 * k)}" stroke="${OUT}" stroke-width="${f(15 * k)}" stroke-linecap="round"/><path d="M${f(x)},${f(y + legY * k)} l${f(Math.sin(a * 0.0175) * 100 * k)},${f(108 * k)}" stroke="${skin}" stroke-width="${f(9 * k)}" stroke-linecap="round"/>`;
+  if (!kneel) for (const a of [sw, -sw]) g += `<path d="M${f(x)},${f(y + legY * k)} l${f(Math.sin(a * 0.0175) * 100 * k)},${f(108 * k)}" stroke="${OUT}" stroke-width="${f(15 * k)}" stroke-linecap="round"/><path d="M${f(x)},${f(y + legY * k)} l${f(Math.sin(a * 0.0175) * 100 * k)},${f(108 * k)}" stroke="${o.legs || skin}" stroke-width="${f((o.legs ? 12 : 9) * k)}" stroke-linecap="round"/>`;
   else g += `<path d="M${f(x - 40 * k)},${f(y)} L${f(x + 30 * k)},${f(y)} L${f(x)},${f(y - 50 * k)} Z" fill="${mix(col, '#2A1A10', 0.3)}" stroke="${OUT}" stroke-width="${f(4 * k)}"/>`;
   const ty = y + (kneel ? -40 : -100) * k;
   g += `<path d="M${f(x - 34 * k)},${f(ty)} L${f(x - 26 * k)},${f(ty - 150 * k)} Q${f(x)},${f(ty - 166 * k)} ${f(x + 26 * k)},${f(ty - 150 * k)} L${f(x + 34 * k)},${f(ty)} Z" fill="${col}" stroke="${OUT}" stroke-width="${f(4.5 * k)}" stroke-linejoin="round"/>`;
