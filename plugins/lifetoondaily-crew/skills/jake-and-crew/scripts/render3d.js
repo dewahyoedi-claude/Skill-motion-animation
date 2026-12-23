@@ -27,6 +27,7 @@ const assets = process.env.LIFETOON3D_CACHE || path.join(require('os').homedir()
 if (!fs.existsSync(three)) throw new Error(`three.js missing: (cd ${skill} && npm i)`);
 if (!fs.existsSync(path.join(scripts, 'toonrig.js'))) throw new Error('crew rig (toonrig.js) not found in scripts/');
 if (!fs.existsSync(assets)) throw new Error(`asset cache missing: python3 ${path.join(here, 'fetch_assets.py')} <episode>/assets.json`);
+for (const f of ['timeline.js', 'shots.js', 'sets3d.js']) if (!fs.existsSync(path.join(ep, f))) throw new Error(`${f} missing in ${ep}` + (f === 'timeline.js' ? ': run build_timeline.py first' : ''));
 const rig = ['toonrig.js', 'props.js', 'world3d.js', 'depth.js', 'depth_sets.js', 'depth_props.js'].map(n => fs.readFileSync(path.join(scripts, n), 'utf8')).join('\n;\n');
 const R = require(path.join(scripts, 'toonrig.js'));
 // rim light for the flat crew: <g filter="url(#rimL)"> (key from the left) or rimR; colours rimL/rimR warm, rimLc/rimRc cool
