@@ -128,6 +128,18 @@ Example: `episodes/2026-12-07_buried_cities/scene_src.js` (8 sets: city, river v
 - Rule of thumb: every shot has a foreground prop, people or animals moving in the midground, and a detailed skyline or backdrop
   (pyramids, a volcano, towers). Busy sets render slower (about 2 to 3 frames a second), so preview stills before the full render.
 
+### ElevenLabs voices: allowed, but always count the cost first (user's standing rule)
+The user allows ElevenLabs for voices in this and later videos. **Before any ElevenLabs generation runs:**
+1. Finish the script first, so nothing is generated twice.
+2. Work out the cost of the whole batch: call the generation tool with `estimate_only: true` for every line (one take each,
+   `generations_count: 1`) and add up the credits. This costs nothing.
+3. Read the balance with `account_get_usage` (`character_limit - character_count`).
+4. Tell the user, before executing: number of lines, voices, total credits, balance now and balance after.
+5. Then generate. If the balance does not cover it, or it is a video or a batch of images, stop and wait for the user's OK.
+6. Count again before any retake or extra line, and report the credits really used at delivery.
+Indonesian voices used so far: Jake `v06ZpJruknpt3roPZg4p` (Daiyan), Kwame `RWiGLY9uXI70QL540WNd` (Putra), narrator
+`Vlt4jqnoS3W7eyQdofEJ` (Kalila), model `eleven_v4`. Example: `episodes/2026-12-23_lomba_jagung/`.
+
 ### Voices and music (v1.7)
 - Energetic delivery: Kokoro speed about 1.3 to 1.4, a small pitch lift (resample 25/24), presence EQ and soft compression
   (`episodes/2026-12-07_buried_cities/tts.py`). Keep gaps between lines short (about 0.12 s).

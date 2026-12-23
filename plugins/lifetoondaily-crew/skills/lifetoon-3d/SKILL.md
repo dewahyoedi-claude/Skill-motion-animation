@@ -102,3 +102,15 @@ The user called it "very good graphical and 3d video" and asked for it as this s
 - `update()` may rebuild a terrain each frame (fine for about 25k vertices); skip the rebuild when the value did not change.
 - Shadow maps: one 2048 sun, plus at most one shadowed spot or point light.
 - Asset cache is about 600 MB for a full episode; models are 1K textures, HDRIs 2K.
+
+## ElevenLabs voices: allowed, but always count the cost first (user's standing rule)
+The user allows ElevenLabs for voices in this and later videos. **Before any ElevenLabs generation runs:**
+1. Finish the script first, so nothing is generated twice.
+2. Work out the cost of the whole batch: call the generation tool with `estimate_only: true` for every line (one take each,
+   `generations_count: 1`) and add up the credits. This costs nothing.
+3. Read the balance with `account_get_usage` (`character_limit - character_count`).
+4. Tell the user, before executing: number of lines, voices, total credits, balance now and balance after.
+5. Then generate. If the balance does not cover it, or it is a video or a batch of images, stop and wait for the user's OK.
+6. Count again before any retake or extra line, and report the credits really used at delivery.
+Indonesian voices used so far: Jake `v06ZpJruknpt3roPZg4p` (Daiyan), Kwame `RWiGLY9uXI70QL540WNd` (Putra), narrator
+`Vlt4jqnoS3W7eyQdofEJ` (Kalila), model `eleven_v4`. Example: `../../episodes/2026-12-23_lomba_jagung/`.
