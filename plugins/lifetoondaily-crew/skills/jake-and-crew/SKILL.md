@@ -18,6 +18,25 @@ expression, scene and camera change per story.
 
 Reference picture: `assets/crew_wardrobe.png` (all four in every outfit, plus side views).
 
+## Living 3D scenes: realistic 3D world, 2D crew, everything moving (user's standing rule, every video)
+The user asked for this look and wants it kept: **"3D realistic visuals, full of relevant objects that are active, cinematic camera
+movement, but the characters stay the same 2D"**, and **"visual objects must be dynamic and active"** (background farmers carrying
+water, chickens running, leaves falling, a tractor driving past).
+1. **World**: realistic 3D set with real materials, light, shadows and scale. **The crew keep their exact flat 2D design.**
+2. **No dead background.** Every outdoor or busy shot shows at least **5 things moving at once**, in three depths:
+   near (falling leaves, grass in the wind, butterflies), middle (animals running or pecking, workers, water), far (vehicles with dust,
+   smoke, wind pump, birds, clouds). At least **2 background people do a real job** (carry water, hoe, water plants, carry harvest).
+3. **Relevant**: each moving object belongs to the topic and place (farm: farmers, tractor, chickens, sprinklers; city: traffic,
+   vendors, cyclists; sea: boats, gulls, fishermen; kitchen: steam, boiling pots, hands at work). No random filler.
+4. **It explains**: the key fact also happens physically in 3D (seeds land, crops grow, roots drink, a balance tips, crates fill).
+5. **Cinematic camera in every shot**: drone dive, crane, orbit, dolly, push-in, low arc, a dive below ground, with a little roll.
+   Never a locked-off camera, never two identical moves in a row. Aim with a look-at helper (`LA` in the template).
+6. **The story stays readable**: movers pass behind the crew, never cover a face, label or subtitle, and never cross in front of the
+   crew (the 2D overlay is drawn on top). Hide animals in tight top-down shots. Movement never stops during dialogue.
+
+For the realistic 3D look use the sibling **lifetoon-3d** skill (`scripts/props3d.js`, `templates/living_farm`). In the drawn cartoon look
+the same rule holds: background people, animals and objects are always doing something.
+
 ## Show the plan first (user's standing rule, every video)
 **Before any production step (voice generation, sound mix, full render), always show the user, in chat and in their language:**
 1. **Narration**: the narrator's full text, line by line.

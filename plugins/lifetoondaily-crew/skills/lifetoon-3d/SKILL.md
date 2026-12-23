@@ -1,9 +1,9 @@
 ---
 name: lifetoon-3d
-description: Make LifeToon 3D videos, the realistic version of LifeToonDaily Shorts (9:16, 1080x1920). High-complexity 3D sets with real materials (scanned PBR textures, HDRI skies, soft sun shadows, scanned props) built in three.js and rendered on CPU, with the 2D crew (Jake, Kwame, Emma, Budi) acting on top, audio-driven lip-sync, energetic voices, a loud scene-matched score, Indonesian or other subtitles, an end card, a thumbnail and copy-ready title, description and tags. Use when the user asks for a "Lifetoon 3D" / realistic 3D / real-material / high-detail 3D documentary or explainer Short, or to remake a LifeToonDaily video with realistic sets.
+description: Make LifeToon 3D videos, the realistic version of LifeToonDaily Shorts (9:16, 1080x1920). High-complexity 3D sets with real materials (scanned PBR textures, HDRI skies, soft sun shadows, scanned props) built in three.js and rendered on CPU, with the 2D crew (Jake, Kwame, Emma, Budi) acting on top, audio-driven lip-sync, energetic voices, a loud scene-matched score, Indonesian or other subtitles, an end card, a thumbnail and copy-ready title, description and tags. Every set is alive: background workers, animals, vehicles, water and leaves move in every shot. Use when the user asks for a "Lifetoon 3D" / realistic 3D / real-material / high-detail 3D documentary or explainer Short, or to remake a LifeToonDaily video with realistic sets.
 ---
 
-# Lifetoon 3D (v1.0)
+# Lifetoon 3D (v1.1)
 
 The approved look is `episodes/2026-12-07_buried_cities/buried_cities.mp4` ("Why are ancient civilizations always buried
 underground?"). Frames from it: `assets/look_reference.jpg`; thumbnail: `assets/thumbnail_reference.jpg`.
@@ -19,6 +19,41 @@ The user called it "very good graphical and 3d video" and asked for it as this s
 Stills need no voices: build the scene on estimated line times (about 2.5 words a second) and swap in the real times later.
 Then wait for the user's OK before generating voices or rendering. If the script or a scene changes afterwards, show the changed
 parts and the new cost again before going on.
+
+## Living 3D scenes: realistic 3D world, 2D crew, everything moving (user's standing rule, every video)
+The user asked for this look and wants it kept: **"3D realistic visuals, full of relevant objects that are active, cinematic camera
+movement, but the characters stay the same 2D"**, and **"visual objects must be dynamic and active"** (background farmers carrying
+water, chickens running, leaves falling, a tractor driving past).
+1. **World**: realistic 3D set with real materials, light, shadows and scale. **The crew keep their exact flat 2D design.**
+2. **No dead background.** Every outdoor or busy shot shows at least **5 things moving at once**, in three depths:
+   near (falling leaves, grass in the wind, butterflies), middle (animals running or pecking, workers, water), far (vehicles with dust,
+   smoke, wind pump, birds, clouds). At least **2 background people do a real job** (carry water, hoe, water plants, carry harvest).
+3. **Relevant**: each moving object belongs to the topic and place (farm: farmers, tractor, chickens, sprinklers; city: traffic,
+   vendors, cyclists; sea: boats, gulls, fishermen; kitchen: steam, boiling pots, hands at work). No random filler.
+4. **It explains**: the key fact also happens physically in 3D (seeds land, crops grow, roots drink, a balance tips, crates fill).
+5. **Cinematic camera in every shot**: drone dive, crane, orbit, dolly, push-in, low arc, a dive below ground, with a little roll.
+   Never a locked-off camera, never two identical moves in a row. Aim with a look-at helper (`LA` in the template).
+6. **The story stays readable**: movers pass behind the crew, never cover a face, label or subtitle, and never cross in front of the
+   crew (the 2D overlay is drawn on top). Hide animals in tight top-down shots. Movement never stops during dialogue.
+
+### Tools for it: `scripts/props3d.js` and `templates/living_farm`
+`import * as P3 from 'lifetoon/props3d.js'` in `sets3d.js` (the renderer maps `lifetoon/` to this skill's scripts). Every mover has
+`update(t, camera)`; collect them in an array and update all of them each frame.
+| Mover | Call |
+|---|---|
+| Background people at work (flat 2D style, but real objects in the set, so crops and walls hide them correctly) | `P3.farmer(L, {act:'carry'|'hoe'|'water'|'basket', x, x1, z, ph, speed, shirt})` |
+| Chickens running in a flock / walking and pecking | `P3.runner(L, {x0,x1,z,n})`, `P3.chicken(L, {x,z,r,seed,col})` |
+| Falling leaves, butterflies, windy grass | `P3.leaves(L, n, [x0,x1,y1,z0,z1])`, `P3.butterflies`, `P3.grass` |
+| Tractor with dust (one ploughing far away, one passing close) | `P3.tractor(L, {x0,x1,z,speed,ph,col})` |
+| Water and wind | `P3.sprinkler`, `P3.canal`, `P3.windpump`, `P3.scarecrow`, `P3.house` (chimney smoke), `P3.banana` |
+| Crops, cobs, seeds, balance | `P3.crop(L, plants, {thin})` with `.set({g, yellow, lean})`, `P3.ear`, `P3.seeds`, `P3.balance` |
+
+`templates/living_farm` is the full example (episode `2026-12-23_lomba_jagung_3d`): farm, cut-away with roots, trial plots. Copy it for a
+new living scene and write new movers the same way (a function that returns `{update(t, camera)}`). Tips learned there:
+- A 3D object in a 2D hand: `handEar()` / `unproj()` in `shots.js` places it at the wrist's 3D position, under the hand drawing.
+- Grass, soil and distant terrain: use `only: 'cna'` (no roughness map), otherwise they sparkle white in the sun.
+- `hash(i)` with a missing argument gives NaN and the object silently disappears: use the wrapper with defaults.
+- Check stills in 4 parallel groups, then a 12 fps draft with sound, before the full 30 fps render.
 
 ## The look (required)
 - **Real 3D sets with real materials.** Every surface uses a scanned PBR material (colour, normal, roughness, AO) at its true

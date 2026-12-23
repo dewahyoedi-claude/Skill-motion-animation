@@ -1,0 +1,14 @@
+[
+{"id":"s1a","who":"kwame","sub":"Jake! *Makin banyak benih,* makin banyak jagung! Betul, kan?"},
+{"id":"s1b","who":"jake","sub":"Belum tentu! Ayo buktikan. *Lahan, air, dan pupuknya sama!*"},
+{"id":"s2a","who":"kwame","sub":"*Satu genggam,* satu lubang! Rapatkan semuanya!"},
+{"id":"s2b","who":"jake","sub":"*Satu lubang, satu benih.* Jaraknya 20 senti, antarbaris 70."},
+{"id":"s3a","who":"narator","sub":"*Tiga bulan* kemudian..."},
+{"id":"s4a","who":"kwame","sub":"Lho?! Kok jagungku *kurus dan ompong?*"},
+{"id":"s4b","who":"jake","sub":"Punyaku besar, *bijinya penuh!*"},
+{"id":"s5a","who":"narator","sub":"","cards":[["Kenapa bisa begitu? Jawabannya:","kenapa"],["*kompetisi.*","kompetisi"],["Pertama, *cahaya.*","pertama"],["Daun yang terlalu rapat *saling menaungi,*","daun"],["jadi *fotosintesis* tiap tanaman turun,","jadi"],["dan *gula* untuk mengisi biji berkurang.","dan"]]},
+{"id":"s5b","who":"narator","sub":"","cards":[["Kedua, *akar.*","kedua"],["Di dalam tanah, akar yang berdesakan","di"],["*berebut air dan nitrogen.*","berebut"],["Akibatnya, batang jadi *kurus dan mudah rebah,*","akibatnya"],["tongkolnya *kecil, bahkan kosong.*","tongkolnya"]]},
+{"id":"s5c","who":"narator","sub":"","cards":[["Terlalu jarang, *lahan terbuang.*","terlalu"],["Terlalu rapat, *panen malah turun.*","terlalu2"],["Hasil terbaik ada di *titik optimal!*","hasil"]]},
+{"id":"s6a","who":"kwame","sub":"Oh... jadi bukan cuma soal *banyaknya benih!*"},
+{"id":"s6b","who":"jake","sub":"Betul! Tanaman juga butuh *ruang untuk tumbuh!*"}
+]

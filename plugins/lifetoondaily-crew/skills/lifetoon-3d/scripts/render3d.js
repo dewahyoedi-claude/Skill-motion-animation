@@ -34,7 +34,7 @@ fs.mkdirSync(work, { recursive: true });
 const html = path.join(work, 'scene.html');
 fs.writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;background:#000;overflow:hidden}#gl,#ov{position:absolute;left:0;top:0;display:block}</style>
-<script type="importmap">{"imports":{"three":"${furl(three)}/build/three.module.js","three/addons/":"${furl(three)}/examples/jsm/"}}</script></head><body>
+<script type="importmap">{"imports":{"three":"${furl(three)}/build/three.module.js","three/addons/":"${furl(three)}/examples/jsm/","lifetoon/":"${furl(here)}/"}}</script></head><body>
 <canvas id="gl" width="${Wd}" height="${Ht}" style="width:${Wd}px;height:${Ht}px"></canvas>
 <svg id="ov" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" xmlns="http://www.w3.org/2000/svg"><defs id="defs">${R.defs()}</defs><g id="root"></g></svg>
 <script>${rig}</script>${args.includes('--nosubs') ? '<script>window.NO_SUBS=true</script>' : ''}
