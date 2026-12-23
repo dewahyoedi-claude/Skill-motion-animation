@@ -84,7 +84,7 @@ boot(SETS, { assets: '${furl(assets)}', width: ${Wd}, height: ${Ht} });
   if (preview) { console.log('preview stills in', work); return; }
   const ff = ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'f_%05d.jpg')];
   if (audio) ff.push('-i', path.resolve(audio)); else ff.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
-  ff.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', String(DUR), '-movflags', '+faststart', out);
+  ff.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '20', '-maxrate', '14M', '-bufsize', '28M', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', String(DUR), '-movflags', '+faststart', out);
   execFileSync('ffmpeg', ff, { stdio: 'inherit' });
   if (!opt('frames', null)) fs.rmSync(work, { recursive: true, force: true });
   console.log('wrote', out);

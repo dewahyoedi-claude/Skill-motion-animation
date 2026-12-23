@@ -111,7 +111,9 @@ Use `import * as LT from 'lifetoon/light3d.js'`:
 3. **Effects that fit the place**: `LT.shafts` (sun rays), `LT.dust` (lit dust), `LT.lamp` (lamps, torches and fires that flicker).
 4. **The crew belong to the light**: wrap them in `<g filter="url(#rimL)">` (warm edge from the left; `rimR` right, `rimLc`/`rimRc` cool).
    The edge is on the side of the key light. Their colours and design do not change.
-5. **Check every still**: faces and labels readable, clouds and white objects not burnt out over large areas, shadows not black, distant hills
+5. **No strobing**: day/night time-lapses and flashes at most about once a second, with soft changes (fast flicker is unpleasant and unsafe for
+   photosensitive viewers).
+6. **Check every still**: faces and labels readable, clouds and white objects not burnt out over large areas, shadows not black, distant hills
    keep their colour (raise the mood's `far` when fog bleaches them), no banding in the sky at full size.
 
 ## Music and background sound (user's standing rule, every video)
