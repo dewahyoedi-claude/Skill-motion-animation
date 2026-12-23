@@ -9,7 +9,7 @@
  * sets3d.js (ES module: export default [async (L, THREE) => ({scene, update(t, shot), exposure}), ...]).
  * cam is in METRES: {x, y, z, yaw, pitch, f, roll} with World3D's conventions (z forward, + pitch looks down).
  * Assets come from $LIFETOON3D_CACHE or ~/.cache/lifetoon3d (run fetch_assets.py first). three.js from the skill's node_modules
- * (cd <skill> && npm i). The crew rig (toonrig.js and helpers) comes from the sibling jake-and-crew skill.
+ * (cd <skill> && npm i). The crew rig (toonrig.js and helpers) is in this folder.
  * Chromium runs WebGL on SwiftShader (CPU); each worker renders a contiguous block of frames so it builds few sets.
  */
 const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process');
@@ -21,11 +21,11 @@ const out = preview ? null : path.resolve(args[1]);
 const FPS = +opt('fps', 30), WORKERS = +opt('workers', 4), Wd = 1080, Ht = 1920;
 const audio = opt('audio', null);
 const here = __dirname, skill = path.resolve(here, '..');
-const scripts = process.env.TOONRIG_DIR || path.resolve(skill, '../jake-and-crew/scripts');
+const scripts = process.env.TOONRIG_DIR || here;
 const three = process.env.LIFETOON3D_THREE || path.join(skill, 'node_modules/three');
 const assets = process.env.LIFETOON3D_CACHE || path.join(require('os').homedir(), '.cache/lifetoon3d');
 if (!fs.existsSync(three)) throw new Error(`three.js missing: (cd ${skill} && npm i)`);
-if (!fs.existsSync(path.join(scripts, 'toonrig.js'))) throw new Error('crew rig not found: install the jake-and-crew skill next to this one or set TOONRIG_DIR');
+if (!fs.existsSync(path.join(scripts, 'toonrig.js'))) throw new Error('crew rig (toonrig.js) not found in scripts/');
 if (!fs.existsSync(assets)) throw new Error(`asset cache missing: python3 ${path.join(here, 'fetch_assets.py')} <episode>/assets.json`);
 const rig = ['toonrig.js', 'props.js', 'world3d.js', 'depth.js', 'depth_sets.js', 'depth_props.js'].map(n => fs.readFileSync(path.join(scripts, n), 'utf8')).join('\n;\n');
 const R = require(path.join(scripts, 'toonrig.js'));

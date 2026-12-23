@@ -1,9 +1,9 @@
 ---
 name: jake-and-crew
-description: Make LifeToonDaily videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed 2D crew, Jake (host), Emma, Kwame and Budi, by default in the Lifetoon 3D look (realistic 3D world full of moving objects, cinematic lighting and camera, topic music on recorded instruments), made entirely in code with no AI image/video credits. Human actions (sit, lie down, push-ups, kicks, punches, flips, handshakes, high fives, throws, spins), a 3D camera, fast energetic cuts, and a drawn cartoon look on request. Use when the user asks for a Jake / Jake & friends / LifeToonDaily video, episode, short, scene, character sheet, new outfit, new pose or move, a 3D or action scene, or a new crew member.
+description: Make LifeToonDaily videos (vertical YouTube Shorts / Reels / TikToks, 1080x1920) and stills starring the fixed 2D crew, Jake (host), Emma, Kwame and Budi, in the Lifetoon 3D look (realistic three.js world with scanned materials, moving background people, animals and vehicles, cinematic lighting and camera, topic music on recorded instruments, lip-sync, drama dialogue with a science explanation, subtitles, thumbnail, title and hashtags), made in code with no AI image/video credits. Also human actions (sit, push-ups, kicks, flips, handshakes, throws) and a drawn cartoon look on request. Use when the user asks for a Jake / Jake & friends / LifeToonDaily / Lifetoon 3D video, episode, short, scene, documentary or explainer, realistic 3D remake, character sheet, new outfit, pose or move, or a new crew member.
 ---
 
-# Jake & Crew (v1.10)
+# Jake & Crew (v2.0)
 
 Every video uses the same four characters, drawn by `scripts/toonrig.js`. Their faces, hair, skin, build and colour
 palette are **locked**: never redraw them by hand or describe them to an image model. Only the outfit, pose,
@@ -18,59 +18,23 @@ expression, scene and camera change per story.
 
 Reference picture: `assets/crew_wardrobe.png` (all four in every outfit, plus side views).
 
-## Default look: Lifetoon 3D (user's standing rule)
-The user wants this skill to match Lifetoon 3D exactly. **Every new Jake & crew video is made in the Lifetoon 3D look**: read
-`../lifetoon-3d/SKILL.md` and follow its workflow, sets, lighting, music and renderer, with the crew from this skill drawn on top in 2D.
-Use the drawn cartoon look (the SVG `Depth` world below) only when the user asks for a cartoon or a quick drawn draft.
+## Two looks, one skill
+- **Realistic 3D (default, "Lifetoon 3D")**: every new video, unless the user asks otherwise. Real 3D world, flat 2D crew on top. Everything below describes it.
+- **Drawn cartoon**: only when the user asks for a cartoon or a quick drawn draft. Read `references/cartoon_look.md` (workflow, camera, sets, props, sound).
+The rules marked "user's standing rule" hold for both looks.
 
-## Living 3D scenes: realistic 3D world, 2D crew, everything moving (user's standing rule, every video)
-The user asked for this look and wants it kept: **"3D realistic visuals, full of relevant objects that are active, cinematic camera
-movement, but the characters stay the same 2D"**, and **"visual objects must be dynamic and active"** (background farmers carrying
-water, chickens running, leaves falling, a tractor driving past).
-1. **World**: realistic 3D set with real materials, light, shadows and scale. **The crew keep their exact flat 2D design.**
-2. **No dead background.** Every outdoor or busy shot shows at least **5 things moving at once**, in three depths:
-   near (falling leaves, grass in the wind, butterflies), middle (animals running or pecking, workers, water), far (vehicles with dust,
-   smoke, wind pump, birds, clouds). At least **2 background people do a real job** (carry water, hoe, water plants, carry harvest).
-3. **Relevant**: each moving object belongs to the topic and place (farm: farmers, tractor, chickens, sprinklers; city: traffic,
-   vendors, cyclists; sea: boats, gulls, fishermen; kitchen: steam, boiling pots, hands at work). No random filler.
-4. **It explains**: the key fact also happens physically in 3D (seeds land, crops grow, roots drink, a balance tips, crates fill).
-5. **Cinematic camera in every shot**: drone dive, crane, orbit, dolly, push-in, low arc, a dive below ground, with a little roll.
-   Never a locked-off camera, never two identical moves in a row. Aim with a look-at helper (`LA` in the template).
-6. **The story stays readable**: movers pass behind the crew, never cover a face, label or subtitle, and never cross in front of the
-   crew (the 2D overlay is drawn on top). Hide animals in tight top-down shots. Movement never stops during dialogue.
+Approved realistic look: `assets/look_reference.jpg`, thumbnail `assets/thumbnail_reference.jpg` (episode `2026-12-07_buried_cities`).
 
-For the realistic 3D look use the sibling **lifetoon-3d** skill (`scripts/props3d.js`, `templates/living_farm`). In the drawn cartoon look
-the same rule holds: background people, animals and objects are always doing something.
-
-## Cinematic lighting (user's standing rule, every video)
-The user asked: **"add lighting effects, and the lighting must be good"**. Flat, evenly lit pictures are not accepted.
-Tools are in the sibling **lifetoon-3d** skill. Use `import * as LT from 'lifetoon/light3d.js'`:
-1. **One rig per set**: `const rig = await LT.rig(L, THREE, {r: 13, cz: 5, sky})`. It gives a key light with soft shadows, sky fill, ground bounce,
-   a rim light from behind, and fog, exposure and grade that match. Return `look: rig.look` from the set: `lib3d.js` then adds
-   bloom on the highlights, a warm glow from the sun's side and the colour grade. The 2D crew, labels and subtitles are not touched.
-2. **Light tells the story**: choose a mood per shot and call `rig.set(a, b, u)` every frame to blend two moods. Moods: `dawn`, `morning`, `noon`,
-   `golden`, `gloom`, `storm`, `night`, `interior`, `studio` (cut-aways and diagrams). Failure = `gloom`, success and finale = `golden`.
-   At least 3 moods in a one-minute video, changing with the story, never at random.
-3. **Effects that fit the place**: `LT.shafts` (sun rays), `LT.dust` (lit dust), `LT.lamp` (lamps, torches and fires that flicker).
-4. **The crew belong to the light**: wrap them in `<g filter="url(#rimL)">` (warm edge from the left; `rimR` right, `rimLc`/`rimRc` cool).
-   The edge is on the side of the key light. Their colours and design do not change.
-5. **Check every still**: faces and labels readable, clouds and white objects not burnt out over large areas, shadows not black, distant hills
-   keep their colour (raise the mood's `far` when fog bleaches them), no banding in the sky at full size.
-
-
-## Music and background sound (user's standing rule, every video)
-The user asked: **"background sound must be realistic music that follows the topic"**. No synthesized beeps or sine-wave tunes.
-1. **Recorded instruments**: `../lifetoon-3d/scripts/realscore.py` plays the score on sampled real instruments (FluidR3, MIT licence, free, 0 credits).
-   Setup: `apt-get install -y fluidsynth fluid-soundfont-gm && pip install mido`.
-2. **Topic decides the band**: `farm`, `nusantara`, `city`, `sea`, `history`, `mystery`, `space`, `sport`, `food`, `tech`, `nature`, `health`. For any other
-   topic add an entry to `TOPICS` (instruments, tempo, key, chords that belong to that place or subject); do not reuse an unrelated one.
-3. **Scenes decide the mood**: `RS.score([(t0, t1, mood), ...], duration, topic)` with `theme`, `light`, `rise`, `sad`, `win`, `tension`, `explain`, `finale`,
-   `button`. Cue borders are the scene cuts, so music and lighting change together.
-4. **Recorded ambience of the place** under the music: birds, wind and crickets (CC0) are in `../lifetoon-3d/assets/sound`. Others: CC0 only, note the source.
-5. **Balance**: level the cues, then music about 10 dB under the voice and 4 to 5 dB up between lines, ambience about 22 dB under the voice. Transcribe the final
-   mix with faster-whisper to confirm that every line is still understood.
-Example: `../lifetoon-3d/templates/living_farm/mix3d.py`. ElevenLabs music is an option only after the cost count and the user's OK (see below).
-
+## Show the plan first (user's standing rule, every video)
+**Before any production step (voice generation, sound mix, full render), always show the user, in chat and in their language:**
+1. **Narration**: the narrator's full text, line by line.
+2. **Visual scenes**: a table with time, setting, action, camera, on-screen text.
+3. **Dialogue**: every character's lines, with who speaks and the emotion.
+4. **ElevenLabs cost**: credits for the whole batch from `estimate_only: true`, the balance now and after (see "ElevenLabs voices").
+5. **Scene screenshots**: a preview still of every scene (`--preview`, checked by you first), sent with SendUserFile.
+Stills need no voices: build the scene on estimated line times (about 2.5 words a second) and swap in the real times later.
+Then wait for the user's OK before generating voices or rendering. If the script or a scene changes afterwards, show the changed
+parts and the new cost again before going on.
 
 ## Drama dialogue: two methods, mockery, proof, science (user's standing rule, every story video)
 The user asked for this conversation technique in every character video: **a narrator explains; one person does it the right way; another does
@@ -113,123 +77,75 @@ proves it with a better result, and science explains why.**
 > NARATOR: "Tiga bulan kemudian..." / KWAME (kaget): "Lho... kok ompong semua?" / JAKE: "Punyaku penuh. Mau kuajari?"
 > NARATOR: "Tanaman yang terlalu rapat berebut cahaya, air, dan nitrogen." / KWAME (malu): "Jadi... yang kosong itu otakku."
 
-## Show the plan first (user's standing rule, every video)
-**Before any production step (voice generation, sound mix, full render), always show the user, in chat and in their language:**
-1. **Narration**: the narrator's full text, line by line.
-2. **Visual scenes**: a table with time, setting, action, camera, on-screen text.
-3. **Dialogue**: every character's lines, with who speaks and the emotion.
-4. **ElevenLabs cost**: credits for the whole batch from `estimate_only: true`, the balance now and after (see "ElevenLabs voices").
-5. **Scene screenshots**: a preview still of every scene (`--preview`, checked by you first), sent with SendUserFile.
-Stills need no voices: build the scene on estimated line times (about 2.5 words a second) and swap in the real times later.
-Then wait for the user's OK before generating voices or rendering. If the script or a scene changes afterwards, show the changed
-parts and the new cost again before going on.
+## Living 3D scenes: realistic 3D world, 2D crew, everything moving (user's standing rule, every video)
+The user asked for this look and wants it kept: **"3D realistic visuals, full of relevant objects that are active, cinematic camera
+movement, but the characters stay the same 2D"**, and **"visual objects must be dynamic and active"** (background farmers carrying
+water, chickens running, leaves falling, a tractor driving past).
+1. **World**: realistic 3D set with real materials, light, shadows and scale. **The crew keep their exact flat 2D design.**
+2. **No dead background.** Every outdoor or busy shot shows at least **5 things moving at once**, in three depths:
+   near (falling leaves, grass in the wind, butterflies), middle (animals running or pecking, workers, water), far (vehicles with dust,
+   smoke, wind pump, birds, clouds). At least **2 background people do a real job** (carry water, hoe, water plants, carry harvest).
+3. **Relevant**: each moving object belongs to the topic and place (farm: farmers, tractor, chickens, sprinklers; city: traffic,
+   vendors, cyclists; sea: boats, gulls, fishermen; kitchen: steam, boiling pots, hands at work). No random filler.
+4. **It explains**: the key fact also happens physically in 3D (seeds land, crops grow, roots drink, a balance tips, crates fill).
+5. **Cinematic camera in every shot**: drone dive, crane, orbit, dolly, push-in, low arc, a dive below ground, with a little roll.
+   Never a locked-off camera, never two identical moves in a row. Aim with a look-at helper (`LA` in the template).
+6. **The story stays readable**: movers pass behind the crew, never cover a face, label or subtitle, and never cross in front of the
+   crew (the 2D overlay is drawn on top). Hide animals in tight top-down shots. Movement never stops during dialogue.
 
-## Drawn cartoon look: detailed 3D world (only when the user asks for the cartoon look)
-In the drawn look, every video, still and thumbnail must look like `templates/town_square_depth_scene.js` (the approved reference look).
-The user approved this look and asked for it on all drawn videos:
-- **The crew stay flat 2D, outlined characters**; **the world is real 3D geometry** built with `window.Depth` (`scripts/depth.js`),
-  seen through a `World3D` camera. No flat painted backdrops, no 2D `Props.*` drawings as the main set dressing.
-- **Detail on everything big**: buildings with shaded faces, facade bricks or texture, recessed windows (reveals, sills, lintels),
-  cornices, roofs (tiles, chimneys) and doors; props as solids (`D.box`, `D.lathe`, `D.sphere`, `D.cone`, `D.lamp`, `D.tree`…);
-  textured ground (`D.paving` or an equivalent textured floor).
-- **One sun** lights every face (`D.shade`) and casts every shadow: builders' `shadow` polygons through `D.groundShadows`,
-  and each character's `D.charShadow`.
-- **Everything sharp: no depth-of-field / focus blur** (leave `D.lens` aperture at 0) unless the user asks for it in that request.
-- **Show the 3D**: in every video, use at least one camera move that turns or rises through the set (orbit, crane, drone, tracking
-  with parallax), and put a solid 3D prop near the camera in at least one shot.
-- **Other settings** (jungle, beach, market, classroom, home, stadium…): build the set at the same level of detail. If `depth.js` has
-  no builder for something, make it from `D.box` / `D.lathe` / `D.sphere` / `D.quad` with `D.shade`, return `{svg, z, shadow}`,
-  and add it to `depth.js` (with a line in this file) so later videos can reuse it.
-- Older templates (`starter`, `jungle_walk`, `action_montage`, `cinematic_drone`, `move_test`) are references for moves, camera
-  and timing only; their flat-drawn sets must be rebuilt in this 3D style before use.
-- Before rendering, look at preview stills and check this standard; a frame that looks flat fails it.
+### Tools for it: `scripts/props3d.js` and `templates/living_farm`
+`import * as P3 from 'lifetoon/props3d.js'` in `sets3d.js` (the renderer maps `lifetoon/` to this skill's scripts). Every mover has
+`update(t, camera)`; collect them in an array and update all of them each frame.
+| Mover | Call |
+|---|---|
+| Background people at work (flat 2D style, but real objects in the set, so crops and walls hide them correctly) | `P3.farmer(L, {act:'carry'|'hoe'|'water'|'basket', x, x1, z, ph, speed, shirt})` |
+| Chickens running in a flock / walking and pecking | `P3.runner(L, {x0,x1,z,n})`, `P3.chicken(L, {x,z,r,seed,col})` |
+| Falling leaves, butterflies, windy grass | `P3.leaves(L, n, [x0,x1,y1,z0,z1])`, `P3.butterflies`, `P3.grass` |
+| Tractor with dust (one ploughing far away, one passing close) | `P3.tractor(L, {x0,x1,z,speed,ph,col})` |
+| Water and wind | `P3.sprinkler`, `P3.canal`, `P3.windpump`, `P3.scarecrow`, `P3.house` (chimney smoke), `P3.banana` |
+| Crops, cobs, seeds, balance | `P3.crop(L, plants, {thin})` with `.set({g, yellow, lean})`, `P3.ear`, `P3.seeds`, `P3.balance` |
 
-## Requirements
-Node with Playwright (`require('playwright')`), ffmpeg, Python 3 with numpy + scipy (`pip install numpy scipy`).
-Check they exist before starting; install only what is missing.
+`templates/living_farm` is the full example (episode `2026-12-23_lomba_jagung_3d`): farm, cut-away with roots, trial plots. Copy it for a
+new living scene and write new movers the same way (a function that returns `{update(t, camera)}`). Tips learned there:
+- A 3D object in a 2D hand: `handEar()` / `unproj()` in `shots.js` places it at the wrist's 3D position, under the hand drawing.
+- Grass, soil and distant terrain: use `only: 'cna'` (no roughness map), otherwise they sparkle white in the sun.
+- `hash(i)` with a missing argument gives NaN and the object silently disappears: use the wrapper with defaults.
+- Trees: use `P3.tree` (25k triangles, crown sways). The scanned `jacaranda_tree` really has 3.9 M triangles and doubles the render time.
+  Profile a set with `LT3D.renderer.info.render.triangles` in the page; stay under about 1.7 M.
+- Long renders: add `--frames DIR`, then the same command resumes after an interruption (about 0.7 s a frame on 4 CPUs with `--workers 4`, one browser per worker).
+- Check stills in 4 parallel groups, then a 12 fps draft with sound, before the full 30 fps render.
 
-## Workflow
+## Cinematic lighting (user's standing rule, every video)
+The user asked: **"add lighting effects, and the lighting must be good"**. Flat, evenly lit pictures are not accepted.
+Use `import * as LT from 'lifetoon/light3d.js'`:
+1. **One rig per set**: `const rig = await LT.rig(L, THREE, {r: 13, cz: 5, sky})`. It gives a key light with soft shadows, sky fill, ground bounce,
+   a rim light from behind, and fog, exposure and grade that match. Return `look: rig.look` from the set: `lib3d.js` then adds
+   bloom on the highlights, a warm glow from the sun's side and the colour grade. The 2D crew, labels and subtitles are not touched.
+2. **Light tells the story**: choose a mood per shot and call `rig.set(a, b, u)` every frame to blend two moods. Moods: `dawn`, `morning`, `noon`,
+   `golden`, `gloom`, `storm`, `night`, `interior`, `studio` (cut-aways and diagrams). Failure = `gloom`, success and finale = `golden`.
+   At least 3 moods in a one-minute video, changing with the story, never at random.
+3. **Effects that fit the place**: `LT.shafts` (sun rays), `LT.dust` (lit dust), `LT.lamp` (lamps, torches and fires that flicker).
+4. **The crew belong to the light**: wrap them in `<g filter="url(#rimL)">` (warm edge from the left; `rimR` right, `rimLc`/`rimRc` cool).
+   The edge is on the side of the key light. Their colours and design do not change.
+5. **No strobing**: day/night time-lapses and flashes at most about once a second, with soft changes (fast flicker is unpleasant and unsafe for
+   photosensitive viewers).
+6. **Check every still**: faces and labels readable, clouds and white objects not burnt out over large areas, shadows not black, distant hills
+   keep their colour (raise the mood's `far` when fog bleaches them), no banding in the sky at full size.
 
-1. **Agree the brief before rendering anything.** Confirm: story / beats, which crew members, outfits, setting,
-   length (Shorts: 15–60 s), sound (ambience only, or with SFX; narration only if the user asks), whether it needs a
-   3D camera or action beats, and anything they said not to do. If the user says "don't make the video before I
-   confirm", show options or stills and stop.
-2. **Plan shots** in a table: time, shot length, who, move, expression, outfit, camera, transition. Use the pacing
-   rules below. Never two identical camera moves in a row; keep every character doing something (idle breathing
-   counts); no frozen poses over ~1.5 s.
-3. **Write the scene** as a scene file (contract in `references/scenes.md`). Build the set in the required detailed 3D look
-   (drawn look: see "Drawn cartoon look" above; Lifetoon 3D look: follow `../lifetoon-3d/SKILL.md`), starting from `templates/town_square_depth_scene.js`. The other templates show moves and camera work:
-   - `templates/starter_scene.js`: simple stage plus a list of beats. Best for most stories.
-   - `templates/cinematic_drone_scene.js`: **cinematic story** (v1.2): drone descent, low-angle tracking, Dutch tilt, dolly zoom (Vertigo), orbit, close-up, drone pull-up. Its sound follows the story (see below).
-   - `templates/action_montage_scene.js`: **3D action template**: a moving perspective camera, a tiled floor, depth-sorted
-     props, eight fast shots with impacts, shake, speed lines and wipe cuts. Copy it for energetic or action episodes.
-   - `templates/town_square_depth_scene.js`: **3D world look** (v1.4, required for every video, the approved reference): flat outlined crew in a detailed, sun-lit 3D town square, with an orbit and a crane-up. See "3D world look" below.
-   - `templates/market_scene.js` + `market_sound.json`: street-market episode (food stalls, sizzle and chew sounds); flat set, rebuild it in 3D.
-   - `templates/jungle_walk_scene.js`: full parallax forest episode (5 camera moves, leaf wipes, sniffing animals).
-     Copy it for nature episodes; swap `CAST`/`OUTFIT`.
-   - `templates/moves_gallery_scene.js`: every human move on one sheet. Use it to check a new move or pose.
-   - `templates/move_test_scene.js`: every move and prop (table, ladder, chair, coconut, banana, puff, stars, notes).
-4. **Preview stills** of key moments and look at them yourself before rendering the whole clip:
-   `node scripts/render.js scene.js --preview 1.5,6,12.4 --outdir preview`
-   Check: feet on the floor, hands not covering faces, props not hiding the action (close-ups hide foreground
-   props), nobody cropped, text inside the safe zone (not in the bottom 20% or at the right edge, where the Shorts UI sits).
-5. **Sound that follows the story**: put the cues in the scene's `window.STORY` block (kick, cheer, bounce, rotor, swish…), each at the frame where the action happens, then run `node scripts/cues.js scene.js sound.json && python3 scripts/soundscape.py sound.json sound.wav`. The same file holds the moves and the camera, so the sound cannot drift from the picture. Older hand-written specs still work: `python3 scripts/soundscape.py spec.json sound.wav`. Beds: `jungle forest beach rain
-   night city market room field drone tension stadium`; effects: `step sniff whoosh pop boing thud toucan bird chime kick punch bounce clap cheer(dur) bonk land swish rotor(dur) sizzle(dur) chew`. Time every effect to the
-   scene (footsteps from the walk period, a whoosh on each cut, a thud on each impact, a pop on outfit changes).
-6. **Render**: `node scripts/render.js scene.js out.mp4 --audio sound.wav` (1080×1920, 30 fps, H.264, AAC,
-   loudness-normalised to −16 LUFS). Then pull 4–6 frames from the MP4 with ffmpeg and inspect them.
-7. **Deliver**: the MP4, a thumbnail frame (the most expressive moment), a title under 60 characters, a 2–3 line
-   description, and hashtags (`#LifeToonDaily #Shorts` + 3–6 topic tags). Never upload or post anywhere unless the
-   user explicitly asks.
+## Music and background sound (user's standing rule, every video)
+The user asked: **"background sound must be realistic music that follows the topic"**. No synthesized beeps or sine-wave tunes.
+1. **Recorded instruments**: `scripts/realscore.py` plays the score on sampled real instruments (FluidR3, MIT licence, free, 0 credits).
+   Setup: `apt-get install -y fluidsynth fluid-soundfont-gm && pip install mido`.
+2. **Topic decides the band**: `farm`, `nusantara`, `city`, `sea`, `history`, `mystery`, `space`, `sport`, `food`, `tech`, `nature`, `health`. For any other
+   topic add an entry to `TOPICS` (instruments, tempo, key, chords that belong to that place or subject); do not reuse an unrelated one.
+3. **Scenes decide the mood**: `RS.score([(t0, t1, mood), ...], duration, topic)` with `theme`, `light`, `rise`, `sad`, `win`, `tension`, `explain`, `finale`,
+   `button`. Cue borders are the scene cuts, so music and lighting change together.
+4. **Recorded ambience of the place** under the music: birds, wind and crickets (CC0) are in `assets/sound`. Others: CC0 only, note the source.
+5. **Balance**: level the cues, then music about 10 dB under the voice and 4 to 5 dB up between lines, ambience about 22 dB under the voice. Transcribe the final
+   mix with faster-whisper to confirm that every line is still understood.
+Example: `templates/living_farm/mix3d.py`. ElevenLabs music is an option only after the cost count and the user's OK (see below).
 
-## Camera language (v1.2, `World3D`)
-- **Drone**: a high camera (`y` 900–1500) with `pitch` 60–85 looks down on the whole field. Descend to ground level
-  with a keyed move (`W3.keyCam`), and pull up again to end on a wide picture. Pair with a `rotor` cue for the whole move.
-- **Low angle**: `y` 20–40 with `pitch` −3 to 0 makes characters heroic. Track a runner by moving `x` with the subject.
-- **Dutch angle**: `roll` in degrees tilts the picture (6–10° for tension). Use it on the key action, then level it.
-- **Dolly zoom (Vertigo)**: `W3.dollyZoom` moves the camera and changes focal length `f` in proportion to the distance,
-  so the subject keeps its size while the background stretches.
-- **Orbit**: move `x` and `z` on a circle and set `yaw` towards the middle; keep `pitch` fixed.
-- **Cuts**: every cut between camera segments gets a wipe (`Fx.wipe`) plus a `swish` cue.
-- Keep the floor under the camera: `cam.floor(... Math.max(zMin, cam.z + 320), ...)` avoids near-plane artefacts when the
-  camera is low; a green ground rect under the floor hides any remaining gap.
-
-## 3D world look (v1.4, `window.Depth`, `scripts/depth.js`)
-The crew stay flat, outlined 2D characters; the *world* is real 3D geometry lit by one sun, everything sharp (no focus blur).
-Required on every drawn-look video (see "Drawn cartoon look"). Template: `templates/town_square_depth_scene.js`.
-- Call `D.begin()` first in `frame(t)` and set `innerHTML = D.defs() + g` (filters and gradients are made on demand).
-- **Buildings**: `D.building(cam, {x, z, w, h, d, brick, trim, roof:'gable'|'flat', roofCol, chimneys, shutters, door, portico, tower})`:
-  shaded faces, facade bricks, quoins, recessed windows with reveals, sills, lintels and keystones, cornices, tile roofs,
-  balustrades, columns, a clock tower. Side faces show their own windows when the camera moves round.
-- **Round solids**: `D.lathe(cam, {x, z, prof:[[r,y],...], cols})` revolves a profile; ready-made `D.cone`, `D.lamp`, `D.bollard`,
-  `D.tree` (shaded sphere foliage), `D.bench` (boxes), `D.cylinder` (tiered fountain; `open: depth` gives a brick shaft with ladder rungs, like a manhole or well).
-- **One sun**: every builder returns `{svg, z, shadow}`; draw all `shadow` polygons with `D.groundShadows(cam, list)` after `D.paving`,
-  then each character's `D.charShadow(...)`, then the depth-sorted items. Faces are lit with `D.shade(col, normal)`.
-- Show off the 3D with camera moves that turn the set: orbits, crane-ups, a long lens (`f` 1250–1450) for big backgrounds,
-  and a solid prop close to the camera (fountain, cone).
-- Optional: `D.lens({ aperture, focus })` adds depth-of-field blur, but only use it if the user asks for it.
-
-### More sets (v1.6, `scripts/depth_sets.js`, loaded after depth.js)
-Example: `episodes/2026-12-07_buried_cities/scene_src.js` (8 sets: city, river valley, Pompeii, layered block, desert, tomb, dig, cutaway).
-- **Terrain**: `D.terrain(cam, {x0,x1,z0,z1,step,h:(x,z)=>y,col:(x,z,y)=>color,water,waterCol})` returns depth-sorted quads.
-  Push them into the same item list as buildings: raising `h` over time buries things (flood silt, ash, dunes).
-- **Cut-aways**: `D.section(cam, {x0,x1,z,d,yb,layers:[{y0,y1,col,tex:'soil'|'gravel'|'rubble'|'ash'}],glow:{i,a}})` draws lit strata;
-  embed finds with `D.sectionKit` (`wall pot road pipe column coins mosaic beam bones`). Add the section as the *front-most* item
-  (`z: -1e9`) when the camera is below ground, so it hides the bases of everything behind the cut.
-- **Builders**: `room` (interior), `tower` (modern glass), `hut`, `roman` (houses, shops, `ruin`), `temple`, `mountain`, `plume`,
-  `pylon`, `obelisk`, `ecol` (papyrus column), `palm`, `vase`, `chest`, `sarcophagus`, `bucket`, `tent`, and flat background people `extra`.
-- **Screen effects**: `rain`, `ash`, `sandWind`, `rays`, `motes`.
-- **Builders draw at y = 0**: for a raised floor, project with a camera shifted by the floor height (`{...cam, y: cam.y - floor}`).
-
-### Props (v1.7, `scripts/depth_props.js`): fill every set, nothing should look empty
-- City: `car` (moving traffic), `roofKit` (AC units, water tank, vents, antenna), `rail`, `crosswalk`, `sidewalk`, `hydrant`, `bin`, `billboard`.
-- Countryside: `fence` (follows terrain), `field` (crop rows), `haystack`, `boat`, `reeds`, `rock`; `D.tree(cam, x, z, s, pal, true)` has no planter.
-- Roman: `awning`, `cart`, `fountainR`, `plant`, `amphoraRack`. Egypt: `colossus`, `sphinx`, `flag` (waving), `glyphs` (carved wall marks).
-- Dig: `ladder`, `scaffold`, `wheelbarrow`, `sieve`, `tape`. Screen life: `smoke`, `birds`, `dust`, `sunGlare`.
-- Rule of thumb: every shot has a foreground prop, people or animals moving in the midground, and a detailed skyline or backdrop
-  (pyramids, a volcano, towers). Busy sets render slower (about 2 to 3 frames a second), so preview stills before the full render.
-
-### ElevenLabs voices: always allowed, but count the cost and get the user's OK every time (standing rule)
+## ElevenLabs voices: always allowed, but count the cost and get the user's OK every time (standing rule)
 The user always allows ElevenLabs (voices, music, sound effects, images, video) as a tool for these videos. **Every single use that
 spends credits still needs a cost count and the user's explicit OK first. No OK, no generation:**
 1. Finish the script first, so nothing is generated twice.
@@ -243,20 +159,100 @@ spends credits still needs a cost count and the user's explicit OK first. No OK,
 Indonesian voices used so far: Jake `v06ZpJruknpt3roPZg4p` (Daiyan), Kwame `RWiGLY9uXI70QL540WNd` (Putra), narrator
 `Vlt4jqnoS3W7eyQdofEJ` (Kalila), model `eleven_v4`. Example: `episodes/2026-12-23_lomba_jagung/`.
 
-### Voices and music (v1.7)
-- Energetic delivery: Kokoro speed about 1.3 to 1.4, a small pitch lift (resample 25/24), presence EQ and soft compression
-  (`episodes/2026-12-07_buried_cities/tts.py`). Keep gaps between lines short (about 0.12 s).
-- Score every scene with its own cue that matches the place and the moment (`episodes/2026-12-07_buried_cities/mix.py`):
-  city brass theme and drums, pastoral flute, storm tremolo and timpani, Roman fanfare, eruption choir and taiko, marimba build,
-  Egyptian oud and doumbek, tomb harp and ney, discovery celesta, finale reprise. Keep the score clearly audible (v1.8: about 7 dB under the voices while they speak, 4 dB between lines; light ducking 0.72, soft clip, loudnorm to -14 LUFS at the mux).
+## The look (required)
+- **Real 3D sets with real materials.** Every surface uses a scanned PBR material (colour, normal, roughness, AO) at its true
+  scale: asphalt, paving, brick, plaster, marble, sandstone, thatch, sand, soil, rock, wood, brushed metal, gold, velvet.
+  No flat colours on big surfaces (small painted details and emissive lights are fine).
+- **Real light.** An HDRI sky for each location (background + image lighting), one soft-shadow sun or warm practical lights
+  (torches, museum spots), ACES filmic tone mapping, fog for aerial depth. Interiors: dark background, low HDRI fill, strong practicals.
+- **Real scale.** Metres everywhere. The crew are 1.8 m. Buildings, doors, columns and tools have real sizes.
+- **Dense detail in every shot.** Foreground props, a busy midground and a deep backdrop (skyline, volcano, pyramids, tents).
+  Use scanned models (vases, chests, ladders, tools, lamps, trees, rocks, statues) plus built geometry (columns, roofs, walls).
+- **Things happen in 3D.** Each scene has a physical change that tells the fact: flood water rising, mud burying huts, an eruption
+  column with ash filling the street, soil layers rising over miniature towns, dunes swallowing a temple, strata lighting up.
+- **The crew stay flat 2D cartoons** (LifeToonDaily brand rule, locked designs, see the table above), drawn as an overlay
+  at the projected position of their feet, with a contact shadow and an occlusion pool. Never place 3D objects between the
+  camera and the crew. The listener's mouth stays closed; only the speaker lip-syncs.
+- **Everything sharp** (no focus blur). Camera moves every shot: drone sweeps, cranes, push-ins, a dive into the ground.
+- Hard cuts with a short white flash between scenes, a soft vignette, fade in and out.
 
-## Pacing and energy (default for action or "energetic" briefs)
-- Cut every **0.8–1.6 s**. Each shot does one thing: one move, one camera idea.
-- Every cut is a **wipe** (`Fx.wipe`), a flash or a whip, and gets a matching whoosh or thud in the sound spec.
-- Strike moments (kick, punch, landing) get `Fx.impact` plus `Fx.shake`; landings get `Fx.dust`.
-- Fast motion gets `Fx.speedLines`. Use it for jabs, flips and runs, not for calm shots.
-- Vary the camera between shots: side profile, low angle, high angle (pitch 20+), drone, Dutch tilt, dolly zoom, orbit.
-- Ease the camera between shots, but keep the characters' motion sharp: `keyed` already gives smooth splines.
+## Requirements
+- Node + Playwright (Chromium is preinstalled in cloud sessions), ffmpeg, Python 3 with numpy, scipy, soundfile, Pillow.
+- three.js: `cd <this skill> && npm i` (pinned 0.170.0).
+- The crew rig `toonrig.js` and the overlay helpers are in `scripts/` too (the drawn cartoon look needs only Node, ffmpeg and Python).
+- Music: `apt-get install -y fluidsynth fluid-soundfont-gm && pip install mido`.
+- Kokoro TTS for the voices (in cloud sessions: `/opt/ttsenv/bin/python`).
+- Assets: `python3 scripts/fetch_assets.py <episode>/assets.json` downloads them to `~/.cache/lifetoon3d` (or `$LIFETOON3D_CACHE`).
+  All sources are **CC0** (ambientCG textures, Poly Haven HDRIs and models): safe for monetised videos, no credit needed.
+  No GPU is needed: Chromium renders WebGL on SwiftShader.
+
+## Workflow
+1. **Copy the template**: `cp -r templates/episode episodes/<date>_<slug>` and edit there. It is the complete buried-cities
+   episode, so every piece has a working example.
+2. **Script** `lines.json`: one object per line `{id: "s1a", who: "jake"|"kwame"|..., en, id_sub}`. Two lines per scene works
+   well (question, answer), 6 to 8 scenes, 45 to 60 s. Mark subtitle keywords with `*stars*` (shown yellow).
+3. **Voices** `tts.py`: fast and energetic (Kokoro speed 1.3 to 1.4, a +0.7 semitone lift via resample 24/25, presence EQ, soft
+   compression). Jake = `am_michael`, Kwame = `bm_george`. Writes `audio/<id>.wav`.
+4. **Timeline + lip-sync** `build_timeline.py`: places the lines (gap 0.12 s), measures visemes from the real audio, splits
+   subtitles into cards of at most 2 lines, writes `timeline.js` and `dialogue.wav`.
+5. **Assets** `assets.json`: list the textures, HDRIs and models the sets use (catalogue: `references/assets.md`), then fetch them.
+6. **Sets** `sets3d.js` (ES module, one async builder per scene) and **shots** `shots.js` (cameras in metres, crew, overlays).
+   Shared layout and timing go in `window.EP` inside `shots.js`, so the sets and the crew agree. Recipes: `references/sets.md`.
+7. **Preview stills** after every change, and look at them:
+   `node scripts/render3d.js <ep> --preview 1.0,4.5,9,12 [--outdir dir]` (about 5 s a still), then join them into a contact sheet.
+   Check the QC list below before the full render.
+8. **Score** `mix3d.py` with `realscore.py` (run it with `CREW_SKILL=<this skill's folder>`): recorded instruments chosen by topic, one cue per scene, plus ambience and SFX (rules and levels
+   in "Music and background sound").
+9. **Render**: `node scripts/render3d.js <ep> video_noaudio.mp4 --workers 4` (run it in the background; about 0.7 s a frame
+   on 4 CPUs, so roughly 20 to 25 min for a minute of video). Each worker renders a contiguous block of frames.
+10. **Mux** with loudness for Shorts:
+    `ffmpeg -i video_noaudio.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart <name>.mp4`
+11. **Thumbnail**: render a strong frame with `--nosubs`, then `python3 make_thumb.py <still> thumbnail.jpg [tagY]`
+    (big two-colour title, a red tag and an arrow pointing at the key thing).
+12. **Copy**: `PUBLISH.md` with titles (English plus a local-language option), descriptions, tags, hashtags and a pinned comment.
+13. Send the video, thumbnail and PUBLISH.md to the user. Never upload or post anywhere unless they ask.
+
+## Episode file contract
+- `timeline.js`: `window.TL = {duration, scenes: [[t0,t1],...], lines: [{id, who, t0, t1, v: visemes, ...}], subs: [...]}`.
+- `shots.js` (classic script, loaded after the rig): defines `window.SHOT(t) -> {i, cam, svg, s}`.
+  `cam = {x, y, z, yaw, pitch, f, roll}` in **metres** (z forward into the picture, +pitch looks down, f = focal length in px; f 1000
+  is about a 88 degree vertical view). The overlay world uses 400 units per metre (`U`), so `W3.camera` gets `x*U, y*U, z*U`.
+  `svg` holds the crew, people, weather, labels, flashes, subtitles and the end card. Supports `window.NO_SUBS`.
+- `sets3d.js` (ES module): `export default [async (L, THREE) => ({ scene, exposure, update(t, shot, camera) }), ...]`, one per
+  scene index. Build static geometry with the `L.*` helpers, keep handles to anything animated, and change them in `update`.
+
+## lib3d.js helpers (metres, z forward; the library flips z for three.js)
+| Helper | Use |
+|---|---|
+| `L.mat(id, {tile, tint, rough, metal, nscale, only:'cnra', physical, side, emissive})` | ambientCG PBR material; `tile` = metres per repeat |
+| `L.plain({color, roughness, metalness, physical:{clearcoat}, map})` | untextured or canvas-textured material (glass, car paint, paint) |
+| `L.box(x0,x1,y0,y1,z0,z1,mat,{dynamic,parent,cast,rot})` | box; static ones are merged per material by `L.flush()` |
+| `L.cyl(x,y0,z,r,h,mat,{r2,seg,open})`, `L.sphere`, `L.lathe(x,y,z,[[r,y]..],mat)`, `L.tube([[x,y,z]..],r,mat)`, `L.geo(geometry,mat)` | shapes, columns, pots, ropes, any geometry in world coords |
+| `L.terrain(x0,x1,z0,z1,nx,nz,h(x,z),mat)` -> mesh with `.setH(fn)` | ground, dunes, hills, rising mud / ash / sand layers |
+| `await L.model(name)`, `L.place(model,x,y,z,{fit,s,ry,tint,parent})` | Poly Haven scanned model; `fit` = height in metres |
+| `await L.sky(hdri,{rot,bgI,envI,bg:false})` | sky + image lighting |
+| `L.sun([dx,dy,dz],I,color,{r,cx,cz,map})`, `L.spot`, `L.point(...,{shadow})` | lights (point-light shadows are slow: one at most) |
+| `L.puff(x,y,z,size,color,opacity)`, `L.smokeTex()` | smoke, steam, ash and eruption sprites |
+| `L.canvasTex(w,h,draw)` | painted murals, signs, mosaics, tape, labels, helipads |
+| `L.group(parent)`, `L.rng(seed)`, `L.worldUV(geo,tile)` | groups to show or hide (ruin vs intact, above vs below ground), seeded randomness |
+
+## QC checklist (look at stills before rendering)
+- The crew's feet sit on the rendered ground (same numbers in `EP` for both files), in the frame, above the subtitles (feet at
+  about y 1300 or higher); nothing 3D in front of them.
+- No blown-out sky or crushed interior: adjust `bgI`, `envI`, `exposure`, light intensities. Bright textures (white concrete) get a
+  darker `tint`.
+- No camera inside a building or terrain, no empty voids at the frame edges (extend ground, strata and walls well past the view).
+- Sprites far away need `material.fog = false` (otherwise the fog swallows them); a dark-sky event needs a tinted dome, not just
+  a dimmer HDRI.
+- Every scene shows its fact physically and has foreground, midground and backdrop detail.
+- Lighting: at least 3 moods that follow the story, rim light on the crew, readable faces, no large burnt areas.
+- Music on recorded instruments, right for the topic, clearly audible over the whole video; integrated loudness about -14 LUFS.
+
+## Performance notes
+- Keep a set under about 1.5 M triangles: no scanned trees (`jacaranda_tree` is 3.9 M, use `P3.tree`), avoid models over 1 M.
+- `update()` may rebuild a terrain each frame (fine for about 25k vertices); skip the rebuild when the value did not change.
+- Shadow maps: one 2048 sun, plus at most one shadowed spot or point light.
+- Asset cache is about 600 MB for a full episode; models are 1K textures, HDRIs 2K.
 
 ## Using the rig (quick reference)
 ```js
@@ -276,17 +272,6 @@ R.where('budi', sameOpts, 'wrist_f')            // joint position on screen: hol
   New poses: `R.pose({...})`; details and angle conventions in `references/moves.md`.
 - Front view 3D turn: `pose.turn` (radians). The figure squeezes to a sliver and mirrors past 90°.
 - Outfits and new ones: `references/outfits.md`. Characters and crew members: `references/characters.md`.
-
-## 3D world and props
-- `window.World3D` (`scripts/world3d.js`): `cam = World3D.camera({x,y,z,yaw,pitch,f,cx,cy})`, then
-  `cam.billboard(x,0,z)` → `{sx, sy, s, z}`: draw a character at `sx, sy` with `scale × s` and sort by `z`.
-  `cam.floor(...)` draws the tiled ground; `cam.box(...)` draws a solid box with only its visible faces.
-  Characters are flat billboards: they gain depth from position, scale and camera motion, not from being rotated in 3D.
-  Only the `turn` pose param rotates a figure in depth.
-- `window.Props` (`scripts/props.js`): `tree(kind: round|pine|palm|tall)`, `bush`, `rock`, `flowers`, `grass`,
-  `mushroom`, `cloud`, `bird`, `butterfly`, `bench`, `lamp`, `fence`, `signpost`, `puddle`, `crate`, `barrel`,
-  plus `scatter(seed, n, box, fn)` and `rng(seed)`. Always use `rng`, never `Math.random`.
-- `Props.Fx`: `shake`, `speedLines`, `impact`, `dust`, `wipe`.
 
 ## Rules
 - **Consistency first.** Use the rig's characters as they are. A new look is a new *outfit*, never a changed face, skin,

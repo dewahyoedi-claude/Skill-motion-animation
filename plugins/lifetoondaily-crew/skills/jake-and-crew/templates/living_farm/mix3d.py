@@ -1,8 +1,9 @@
 """Soundtrack of the 3D version: the same voices and effects, new score on recorded instruments (topic: farm) and recorded birds and wind. No credits.
 Needs dialogue.wav and sfx.wav from ../2026-12-23_lomba_jagung (run its mix.py first)."""
-import json, re, subprocess, sys, numpy as np, soundfile as sf
-sys.path.insert(0, '../../skills/lifetoon-3d/scripts'); import realscore as RS
-SR = 48000; S = '../2026-12-23_lomba_jagung/'; AMB = '../../skills/lifetoon-3d/assets/sound/'
+import json, os, re, subprocess, sys, numpy as np, soundfile as sf
+SKILL = os.environ.get('CREW_SKILL', '../../skills/jake-and-crew')   # folder of the jake-and-crew skill
+sys.path.insert(0, SKILL + '/scripts'); import realscore as RS
+SR = 48000; S = '../2026-12-23_lomba_jagung/'; AMB = SKILL + '/assets/sound/'
 TL = json.loads(re.search(r'window\.TL = (\{.*\});', open('timeline.js').read()).group(1)); DUR = TL['duration']; N = int(DUR * SR)
 LN = {l['id']: l for l in TL['lines']}; t0 = lambda i: LN[i]['t0']
 grow, lo, win, sci, ch, best, end, card = t0('s3a') - .25, t0('s4a') - .12, t0('s4b') - .07, t0('s5a') - .18, t0('s5c') - .14, LN['s5c']['c'][2], t0('s6a') - .14, LN['s6b']['t1'] + .15

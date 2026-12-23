@@ -1,5 +1,5 @@
 {
-  "name": "lifetoon-3d",
+  "name": "jake-and-crew",
   "private": true,
   "description": "Realistic PBR sets for LifeToonDaily: three.js runtime for scripts/render3d.js",
   "dependencies": { "three": "0.170.0" }

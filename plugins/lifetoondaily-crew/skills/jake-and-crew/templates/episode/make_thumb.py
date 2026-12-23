@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Thumbnail (1080x1920) from a subtitle-free realistic frame:
-   node ../../skills/lifetoon-3d/scripts/render3d.js . --preview 51.2 --nosubs --outdir thumb_src
+   node ../../skills/jake-and-crew/scripts/render3d.js . --preview 51.2 --nosubs --outdir thumb_src
    python3 make_thumb.py thumb_src/t_51.20.jpg thumbnail.jpg"""
 import sys
 from PIL import Image, ImageDraw, ImageFont, ImageEnhance, ImageFilter
