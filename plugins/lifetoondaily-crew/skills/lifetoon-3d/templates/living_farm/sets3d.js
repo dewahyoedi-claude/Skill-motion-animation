@@ -1,15 +1,15 @@
 /* Lomba Tanam Jagung, realistic 3D sets: 0 = the farm, 1 = the cut-away (light + roots), 2 = trial plots + the balance table.
  * Metres, z forward. Every set is full of things that work: sprinklers, tractor, wind pump, chickens, canal, smoke, butterflies. */
 import * as P3 from 'lifetoon/props3d.js';
+import * as LT from 'lifetoon/light3d.js';
 const EP = window.EP, { clamp, lerp, ramp, T, wt, LN } = EP, hash = (i, j = 0, k = 0) => EP.hash(i, j, k), sm = u => { u = clamp(u); return u * u * (3 - 2 * u); };
 const load = async (L, names) => Object.fromEntries(await Promise.all(names.map(async n => [n, await L.model(n)])));
 
 /* valley, village and moving background shared by all sets */
 async function valley(L, THREE, o = {}) {
   const scene = L.scene, rnd = L.rng(o.seed || 11), A = [];
-  await L.sky('kloofendal_48d_partly_cloudy_puresky', { rot: o.rot ?? 150, bgI: 0.85, envI: 0.75 });
-  scene.fog = new THREE.Fog(0xb4c8d4, 70, 2300);
-  const sun = L.sun(o.sun || [-0.55, 0.75, -0.5], 3.6, 0xffecd0, { r: o.r || 13, cz: o.cz ?? 5, map: 2048, bias: -0.0006 });
+  const rig = await LT.rig(L, THREE, { r: o.r || 13, cz: o.cz ?? 5, mood: o.mood }), sun = rig.key;
+  A.push(LT.dust(L, 160, o.dust || [-4, 4, 0.2, 3, 0.2, 5]));
   const meadow = L.mat('Grass004', { tile: 3, tint: '#b9c48c', only: 'cna', nscale: 0.5, envI: 0.6 });
   const hill = (x, z) => 9 * sm((z - 55) / 60) * (0.6 + 0.4 * Math.sin(x * 0.05)) + 5 * sm((Math.abs(x) - 34) / 30) + (z > 14 ? 0.15 * Math.sin(x * 0.4) * Math.cos(z * 0.3) : 0);
   L.terrain(-260, 260, o.z0 ?? -40, 260, 120, 90, (x, z) => (o.cut ? 0 : -0.07) + hill(x, z), meadow);
@@ -24,7 +24,7 @@ async function valley(L, THREE, o = {}) {
   // tilled land with a working tractor
   L.terrain(-30, 32, 19, 27, 200, 4, x => 0.05 + 0.05 * Math.sin(x * 9), L.mat('Ground048', { tile: 3, tint: '#c0a080' })); A.push(P3.tractor(L, { x0: -17, x1: 20, y: 0.08, z: 22, speed: 1.7, ph: o.ph ?? 0.35 }), P3.tractor(L, { x0: -19, x1: 19, y: 0, z: 12.9, speed: 3.1, ph: o.ph2 ?? 0.3, col: 0x2f6fb0 }), P3.leaves(L, 90, [-7, 6, 5, 0.25, 9]));
   for (const f of o.folk || []) A.push(P3.farmer(L, f)); for (const f of o.run || []) A.push(P3.runner(L, f));
-  return { sun, MD, hill, A, rnd, scene };
+  return { sun, rig, MD, hill, A, rnd, scene };
 }
 function fence(L, pts, m) { for (let i = 0; i + 1 < pts.length; i++) { const [a, b] = [pts[i], pts[i + 1]], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 1.5)); for (let k = 0; k <= n; k++) L.cyl(lerp(a[0], b[0], k / n), -0.1, lerp(a[1], b[1], k / n), 0.045, 1.15, m, { seg: 7 }); for (const y of [0.45, 0.85]) L.tube([[a[0], y, a[1]], [(a[0] + b[0]) / 2, y - 0.03, (a[1] + b[1]) / 2], [b[0], y, b[1]]], 0.028, m, { n: 4, seg: 6 }); } }
 function board(L, x, z, txt, col) { const wd = L.mat('Wood049', { tile: 0.8 }); L.box(x - 0.04, x + 0.04, 0, 0.95, z, z + 0.06, wd); L.box(x - 0.44, x + 0.44, 0.62, 1.02, z - 0.03, z, wd); const m = new L.THREE.Mesh(new L.THREE.PlaneGeometry(0.84, 0.36), L.plain({ roughness: 0.8, map: L.canvasTex(512, 220, (g, w, h) => { g.fillStyle = col; g.fillRect(0, 0, w, h); for (let i = 0; i < 60; i++) { g.fillStyle = `rgba(0,0,0,${0.08 * hash(i, 1)})`; g.fillRect(0, hash(i, 2) * h, w, 2); } g.font = '900 120px Liberation Sans, Arial'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(txt, w / 2, 152); }) })); m.position.set(x, 0.82, -(z - 0.034)); L.scene.add(m); }
@@ -33,7 +33,7 @@ function board(L, x, z, txt, col) { const wd = L.mat('Wood049', { tile: 0.8 }); 
 async function farm(L, THREE) {
   const F = EP.farm, V = await valley(L, THREE, {
     folk: [{ act: 'carry', x: -9, x1: 9, z: 0.82, ph: 0.2, speed: 1.15, shirt: '#b5533c' }, { act: 'carry', x: 10, x1: -10, z: 11.05, ph: 0.45, speed: 1.0, shirt: '#5a7fa8' }, { act: 'basket', x: -8, x1: 8, z: 8.75, ph: 0.6, speed: 0.9, shirt: '#8a6aa8' },
-      { act: 'hoe', x: -6.4, z: 3.6, ph: 0.1, shirt: '#c9b48a' }, { act: 'water', x: 5.75, z: 3.0, dir: -1, shirt: '#4e9a8c' }, { act: 'hoe', x: 3.0, z: 11.0, ph: 0.5, dir: -1, shirt: '#d08a3c' }], run: [{ x0: -8, x1: 8, z: 0.62, n: 4, ph: 0.1 }, { x0: 9, x1: -9, z: 10.95, n: 3, ph: 0.3 }] }), { MD, A, scene, sun } = V, wood = L.mat('Wood049', { tile: 1, tint: '#c8b090' });
+      { act: 'hoe', x: -6.4, z: 3.6, ph: 0.1, shirt: '#c9b48a' }, { act: 'water', x: 5.75, z: 3.0, dir: -1, shirt: '#4e9a8c' }, { act: 'hoe', x: 3.0, z: 11.0, ph: 0.5, dir: -1, shirt: '#d08a3c' }], run: [{ x0: -8, x1: 8, z: 0.62, n: 4, ph: 0.1 }, { x0: 9, x1: -9, z: 10.95, n: 3, ph: 0.3 }] }), { MD, A, scene, sun, rig } = V, wood = L.mat('Wood049', { tile: 1, tint: '#c8b090' });
   // trodden path, two beds, irrigation canal with a plank bridge
   const dirt = L.mat('Ground037', { tile: 2.4, tint: '#d0b294', only: 'cna', nscale: 0.8, envI: 0.7 }), soil = L.mat('Ground048', { tile: 1.5, tint: '#d8b090' });
   L.terrain(-30, 30, -2.6, 1.14, 160, 30, (x, z) => 0.004 + 0.012 * Math.sin(x * 2.1 + z) * Math.cos(z * 3) - 0.035 * Math.exp(-Math.pow((z + 1.75) / 0.12, 2)) - 0.035 * Math.exp(-Math.pow((z + 0.55) / 0.12, 2)), dirt);
@@ -60,25 +60,26 @@ async function farm(L, THREE) {
   for (const [bx, bz, n, src] of [[3.95, 0.35, 26, e0], [4.75, 0.55, 26, e0], [0.55, 0.75, 22, e0], [-3.9, 0.5, 5, b0]]) { L.place(MD.wicker_basket_01, bx, 0, bz, { fit: 0.27, ry: bx * 30, parent: harvest }); for (let i = 0; i < n; i++) { const c = src.clone(), a = i * 2.4, r = 0.17 * Math.sqrt((i % 13) / 13); c.position.set(bx + Math.cos(a) * r, 0.16 + 0.07 * Math.floor(i / 9), -bz + Math.sin(a) * r); c.rotation.set(0.9 * Math.cos(a), a, 0.9 * Math.sin(a)); harvest.add(c); } }
   const hero = { good: P3.ear(L, {}), bad: P3.ear(L, { bad: true }) }; for (const k in hero) { hero[k].visible = false; scene.add(hero[k]); }
   const cDay = new THREE.Color(0xffecd0), cEve = new THREE.Color(0xff9a50), cNight = new THREE.Color(0x7f9ad8), fDay = new THREE.Color(0xbfd0dc), fNight = new THREE.Color(0x121c34);
+  const shaft = LT.shafts(L, { x: 0.5, z: 3.5, n: 7, gap: 1.3, len: 10, w: 1.1, dir: [-0.75, 0.6, 0.2], opacity: 0.13 });
   let ks = -1, js = -1;
-  return { scene, exposure: 0.95, update(t, shot, cam3) {
+  return { scene, look: rig.look, update(t, shot, cam3) {
     const s = shot.s, g = s.g ?? 0; for (const a of A) { a.update && a.update(s.fast ? t * 1.6 : t, cam3); if (a.bird) a.g.visible = !s.noBirds; } K.set({ g: g < 0.03 ? 0 : g * 1.0, yellow: 0.95 * ramp(g, 0.5, 1) }); Jc.set({ g: g < 0.03 ? 0 : g, yellow: 0.12 * ramp(g, 0.8, 1) }); K.update(t); Jc.update(t); harvest.visible = !!s.harvest; SP[0].update(t, s.water || 0); SP[1].update(t, s.water || 0);
     const kn = s.kSeeds ?? 1, jn = s.jSeeds ?? 1; if (kn !== ks) { ks = kn; let n = 0; F.KH.forEach(([x, z], i) => { if (hash(i, 77) > kn) return; for (let k = 0; k < 7; k++) KS.set(n++, x + (hash(i, k, 1) - 0.5) * 0.17, 0.095 + 0.02 * hash(i, k), z + (hash(i, k, 2) - 0.5) * 0.17); }); KS.flush(n); } if (jn !== js) { js = jn; let n = 0; F.JP.forEach((p, i) => { if (p.r / 28 > jn) return; JS.set(n++, p.x, 0.152, p.z); }); JS.flush(n); } KS.m.visible = JS.m.visible = g < 0.06;
     let n = 0; if (s.fly) for (const q of s.fly) FS.set(n++, q[0], q[1], q[2], 1.25); FS.flush(n);
     for (const k of ['good', 'bad']) { const h = s.ear && s.ear.k === k ? s.ear : null; hero[k].visible = !!h; if (h) { hero[k].position.set(h.x, h.y, -h.z); hero[k].scale.setScalar(h.s); hero[k].rotation.set(0.15, t * 0.9, -h.rot); } }
     // days fly by: the sun swings, clouds race, nights fall
-    const cy = s.cyc; if (cy === undefined) { sun.intensity = 3.6; sun.color.copy(cDay); scene.backgroundIntensity = 0.85; scene.environmentIntensity = 0.75; scene.fog.color.copy(fDay); scene.backgroundRotation.y = 150 / 57.3; sun.position.set(-0.55 * 39, 0.75 * 39, 0.5 * 39 - 5); }
-    else { const nt = s.night, a = cy * Math.PI; scene.backgroundRotation.y = 150 / 57.3 + s.u * 2.2; sun.position.set(-Math.cos(a) * 34, 10 + 28 * Math.sin(a), 15); sun.intensity = lerp(3.8, 0.35, nt); sun.color.copy(cDay).lerp(cEve, clamp(Math.abs(cy - 0.5) * 2.6 - 0.5)).lerp(cNight, nt); scene.backgroundIntensity = lerp(0.85, 0.06, nt); scene.environmentIntensity = lerp(0.75, 0.16, nt); scene.fog.color.copy(fDay).lerp(fNight, nt); }
+    const cy = s.cyc, md = s.mood || ['morning']; rig.set(...md); scene.backgroundRotation.y = 150 / 57.3; shaft.update(t, cam3, s.shaft || 0);
+    if (cy !== undefined) { const nt = s.night, a = cy * Math.PI; scene.backgroundRotation.y = 150 / 57.3 + s.u * 2.2; sun.position.set(-Math.cos(a) * 34, 10 + 28 * Math.sin(a), 15); sun.intensity = lerp(3.8, 0.35, nt); sun.color.copy(cDay).lerp(cEve, clamp(Math.abs(cy - 0.5) * 2.6 - 0.5)).lerp(cNight, nt); scene.backgroundIntensity = lerp(0.85, 0.06, nt); scene.environmentIntensity = lerp(0.6, 0.16, nt); scene.fog.color.copy(fDay).lerp(fNight, nt); }
   } };
 }
 
 /* ------------------------------------------------------------------ 1. the cut-away: light above, roots below */
 async function science(L, THREE) {
-  const Q = EP.sci, V = await valley(L, THREE, { cut: true, z0: 0, sun: [-0.62, 0.72, -0.42], r: 6, cz: 1, seed: 23, ph2: 0.1, folk: [{ act: 'carry', x: -6, x1: 6, z: 4.2, ph: 0.3, speed: 1.0, shirt: '#b5533c' }, { act: 'hoe', x: -3.4, z: 6.2, ph: 0.2, shirt: '#5a7fa8' }, { act: 'water', x: 3.0, z: 5.2, dir: -1, shirt: '#d08a3c' }], run: [{ x0: -6, x1: 6, z: 2.6, n: 4 }] }), { MD, A, scene } = V;
+  const Q = EP.sci, V = await valley(L, THREE, { cut: true, z0: 0, mood: 'studio', r: 6, cz: 1, seed: 23, ph2: 0.1, folk: [{ act: 'carry', x: -6, x1: 6, z: 4.2, ph: 0.3, speed: 1.0, shirt: '#b5533c' }, { act: 'hoe', x: -3.4, z: 6.2, ph: 0.2, shirt: '#5a7fa8' }, { act: 'water', x: 3.0, z: 5.2, dir: -1, shirt: '#d08a3c' }], run: [{ x0: -6, x1: 6, z: 2.6, n: 4 }] }), { MD, A, scene, rig } = V;
   // strata: turf edge, dark topsoil, clay, stony subsoil, rock; an uneven face with stones, dead roots and worms
   const face = (y0, y1, id, tint, tile, seed) => { const g = new THREE.PlaneGeometry(26, y1 - y0, 340, Math.max(4, Math.round((y1 - y0) * 16))); g.translate(0, (y0 + y1) / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.022 * Math.sin(x * 9 + seed) * Math.sin(y * 13) + 0.03 * (hash(Math.round(x * 14), Math.round(y * 16), seed) - 0.5)); if (y < y1 - 1e-4 && y > y0 + 1e-4) continue; p.setY(i, y + 0.035 * Math.sin(x * 2.3 + Math.round(y * 10)) * (y1 === 0 && y > -0.01 ? 0 : 1)); } g.computeVertexNormals(); const u = g.attributes.uv; for (let i = 0; i < p.count; i++) u.setXY(i, p.getX(i) / tile, p.getY(i) / tile); const m = new THREE.Mesh(g, L.mat(id, { tile, tint, nscale: 1.4, side: THREE.DoubleSide })); m.receiveShadow = true; scene.add(m); };
   face(-0.42, 0, 'Ground048', '#e0b896', 1.2, 1); face(-1.55, -0.42, 'Ground054', '#d09a6c', 1.9, 2); face(-2.6, -1.55, 'Ground080', '#dcb084', 1.8, 3); face(-12, -2.6, 'Rock030', '#d8c4ac', 2.6, 4); L.box(-14, 14, -13, -0.12, 0.08, 0.3, L.plain({ color: 0x4a3020, roughness: 1 }));
-  const fill = new THREE.HemisphereLight(0xfff0dc, 0xd8b088, 0.9); scene.add(fill); const key = new THREE.DirectionalLight(0xffe8c8, 0.9); key.position.set(1.5, 0.3, 6); scene.add(key);
+  const key = new THREE.DirectionalLight(0xffe8c8, 1.5); key.position.set(1.5, 0.3, 6); scene.add(key);
   for (let k = 0; k < 60; k++) { const y = -0.7 - 2.6 * Math.pow(hash(k, 1), 0.7), x = -3.6 + 7.2 * hash(k, 2); L.place(MD.rock_07, x, y, 0.02, { fit: 0.05 + 0.13 * hash(k, 3) * (y < -1.5 ? 1.7 : 0.8), ry: k * 77, tint: '#d8c0a0' }); }
   A.push(P3.grass(L, 2600, r => { for (;;) { const x = -4 + 8 * r(), z = 0.02 + 5 * Math.pow(r(), 1.5); if (z < 0.75 && ((x > -2.2 && x < -0.5) || (x > 0.3 && x < 2.0)) && r() > 0.25) continue; return [x, -0.01, z]; } }, { s: 0.8 }), P3.butterflies(L, 5, [-1.8, 2, 1.0, 2.6, 0.5, 2]), P3.chicken(L, { x: 0.0, z: 1.6, r: 0.5, seed: 3 }), P3.chicken(L, { x: 2.5, z: 1.9, r: 0.5, seed: 8, col: 0xe0d4bc }));
   const D = P3.crop(L, Q.D, { thin: true, h: 1.65 }), S = P3.crop(L, Q.S, { h: 2.05 });
@@ -90,8 +91,8 @@ async function science(L, THREE) {
   const PH = P3.seeds(L, 400, { r: 0.02, col: 0xffe25a, mat: { emissive: 0xffc020, emissiveIntensity: 1.6 } }), W = P3.seeds(L, 120, { r: 0.036, col: 0x2f9cf0, up: 1, mat: { roughness: 0.04, clearcoat: 1, emissive: 0x0a3a70 } }), N = P3.seeds(L, 120, { r: 0.034, col: 0x6fd23a, up: 1, mat: { roughness: 0.25, emissive: 0x1c4a08 } });
   const SG = new THREE.InstancedMesh(new THREE.BoxGeometry(0.045, 0.045, 0.045), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.15, clearcoat: 1, emissive: 0x555048 }), 60), so = new THREE.Object3D(); SG.frustumCulled = false; scene.add(SG); PH.m.castShadow = false;
   const worms = [[-0.35, -0.95], [2.0, -0.6], [-1.9, -1.35]].map(([x, y]) => { const m = new THREE.Mesh(new THREE.BufferGeometry(), L.plain({ color: 0xc87a68, roughness: 0.35 })); scene.add(m); return { m, x, y }; });
-  return { scene, exposure: 1.0, update(t, shot, cam3) {
-    const s = shot.s; for (const a of A) a.update && a.update(t, cam3); D.set({ g: 1, yellow: 0.75, lean: s.lean || 0 }); S.set({ g: 1, yellow: 0 }); D.update(t); S.update(t);
+  return { scene, look: rig.look, update(t, shot, cam3) {
+    const s = shot.s; rig.set(...(s.mood || ['studio'])); for (const a of A) a.update && a.update(t, cam3); D.set({ g: 1, yellow: 0.75, lean: s.lean || 0 }); S.set({ g: 1, yellow: 0 }); D.update(t); S.update(t);
     const sun = s.sun || 0; bm.opacity = 0.17 + 0.03 * Math.sin(t * 3); let n = 0; beams.forEach((m, i) => { const [x, y, z] = Q.R[i], len = 4.2; m.visible = sun > 0.01; const e = new THREE.Vector3(x, y, -z), a = e.clone().addScaledVector(dir, len); m.position.copy(e).addScaledVector(dir, len * (1 - sun)); m.quaternion.setFromUnitVectors(up, dir); m.scale.set(1, len * sun, 1); if (sun > 0.3) for (let k = 0; k < 6; k++) { const u = (t * 0.55 + k / 6 + hash(i)) % 1; if (u > sun) continue; PH.set(n++, lerp(a.x, e.x, u), lerp(a.y, e.y, u), -lerp(a.z, e.z, u), 0.8); } }); PH.flush(n);
     let w = 0, q = 0; for (const p of s.nut || []) (p[3] ? N.set(q++, p[0], p[1], p[2], p[4]) : W.set(w++, p[0], p[1], p[2], p[4], 1.35)); W.flush(w); N.flush(q);
     let c = 0; for (const p of s.sugar || []) { so.position.set(p[0], p[1], -p[2]); so.rotation.set(t * 2 + c, t * 1.4 + c, 0); so.scale.setScalar(p[3]); so.updateMatrix(); SG.setMatrixAt(c++, so.matrix); } SG.count = c; SG.instanceMatrix.needsUpdate = true;
@@ -101,7 +102,7 @@ async function science(L, THREE) {
 
 /* ------------------------------------------------------------------ 2. trial plots and the balance table */
 async function trial(L, THREE) {
-  const Q = EP.tri, V = await valley(L, THREE, { r: 11, cz: 1, seed: 31, ph: 0.6, ph2: 0.75, folk: [{ act: 'carry', x: -8, x1: 8, z: 0.72, ph: 0.55, speed: 1.2, shirt: '#b5533c' }, { act: 'water', x: -2.15, z: 2.6, shirt: '#4e9a8c' }, { act: 'hoe', x: 2.15, z: 3.4, dir: -1, shirt: '#c9b48a' }, { act: 'basket', x: 9, x1: -9, z: 6.4, ph: 0.2, shirt: '#8a6aa8' }], run: [{ x0: -8, x1: 8, z: -1.1, n: 4, ph: 0.4 }] }), { MD, A, scene } = V, wood = L.mat('Wood049', { tile: 1, tint: '#c8b090' }), soil = L.mat('Ground048', { tile: 1.5, tint: '#d8b090' });
+  const Q = EP.tri, V = await valley(L, THREE, { r: 11, cz: 1, seed: 31, ph: 0.6, ph2: 0.75, folk: [{ act: 'carry', x: -8, x1: 8, z: 0.72, ph: 0.55, speed: 1.2, shirt: '#b5533c' }, { act: 'water', x: -2.15, z: 2.6, shirt: '#4e9a8c' }, { act: 'hoe', x: 2.15, z: 3.4, dir: -1, shirt: '#c9b48a' }, { act: 'basket', x: 9, x1: -9, z: 6.4, ph: 0.2, shirt: '#8a6aa8' }], run: [{ x0: -8, x1: 8, z: -1.1, n: 4, ph: 0.4 }] }), { MD, A, scene, rig } = V, wood = L.mat('Wood049', { tile: 1, tint: '#c8b090' }), soil = L.mat('Ground048', { tile: 1.5, tint: '#d8b090' });
   L.terrain(-30, 30, -9, 1.2, 100, 20, (x, z) => 0.015 * Math.sin(x * 2 + z), L.mat('Ground037', { tile: 2.4, tint: '#d0b294', only: 'cna', nscale: 0.8, envI: 0.7 }));
   for (let k = 0; k < 40; k++) { const x = -7 + 14 * hash(k, 41), z = -5 + 4 * hash(k, 42); L.place(k % 2 ? MD.rock_07 : MD.weed_plant_02, x, -0.01, z, { fit: k % 2 ? 0.04 + 0.08 * hash(k, 43) : 0.12 + 0.14 * hash(k, 44), ry: k * 70 }); }
   for (const [x, z] of [[-5.6, -1.6], [-2.6, -1.9], [2.9, -1.8], [5.7, -1.6], [1.25, -1.9], [-1.3, -1.8]]) L.place(MD.wooden_bucket_01, x, 0, z, { fit: 0.3, ry: x * 50 });
@@ -115,7 +116,7 @@ async function trial(L, THREE) {
   for (let i = 0; i < 4; i++) { const c = e0.clone(); c.position.set(0.5 + i * 0.075, TY + 0.03, 6.36); c.rotation.set(-Math.PI / 2, 0, 0.15 * (i - 1.5)); scene.add(c); }
   for (let i = 0; i < 3; i++) { const c = b0.clone(); c.position.set(-0.72 + i * 0.07, TY + 0.018, 6.34); c.rotation.set(-Math.PI / 2, 0, 0.2 * (i - 1)); scene.add(c); }
   L.place(MD.watering_can_metal_01, -1.5, 0, -5.0, { fit: 0.42 });
-  return { scene, exposure: 0.95, update(t, shot, cam3) { const s = shot.s; for (const a of A) a.update && a.update(t, cam3); C.forEach((c, i) => { c.set({ g: 1, yellow: Q.plots[i].thin ? 0.8 : 0.08 }); c.update(t); }); B.tip(s.tip || 0);
+  return { scene, look: rig.look, update(t, shot, cam3) { const s = shot.s; rig.set(...(s.mood || ['morning'])); for (const a of A) a.update && a.update(t, cam3); C.forEach((c, i) => { c.set({ g: 1, yellow: Q.plots[i].thin ? 0.8 : 0.08 }); c.update(t); }); B.tip(s.tip || 0);
     H.forEach((h, j) => h.forEach(({ c, y }, i) => { const u = clamp((t - Q.t[j] - i * Q.plots[j].dt) / 0.28); c.visible = u > 0; c.position.y = y + 0.9 * (1 - u) * (1 - u); })); } };
 }
 export default [farm, science, trial];

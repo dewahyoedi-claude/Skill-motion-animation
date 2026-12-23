@@ -69,7 +69,7 @@ function actor(C, who, x, z, t, o = {}) {
   const pool = `<ellipse cx="${n1(bb.sx)}" cy="${n1(bb.sy + 3 * sc)}" rx="${n1(95 * sc)}" ry="${n1(18 * sc)}" fill="url(#aoPool)"/>`;
   return { z: bb.z, svg, d, under: pool + D.charShadow(C, svg, x * U, z * U, 570, bb.sx, bb.sy, 500 * sc, { opacity: 0.3 }) };
 }
-const crew = L => { const a = L.filter(Boolean).sort((p, q) => q.z - p.z); return a.map(i => i.under).join('') + a.map(i => i.svg).join(''); };
+const crew = L => { const a = L.filter(Boolean).sort((p, q) => q.z - p.z); return a.map(i => i.under).join('') + `<g filter="url(#${RIM})">` + a.map(i => i.svg).join('') + '</g>'; }; let RIM = 'rimL';
 // world point on the plane z = wz (metres, camera yaw/pitch/roll included) under a screen point: puts a real 3D cob in a 2D hand
 function unproj(c, sx, sy, dist) { const r = (c.roll || 0) / 57.2958, p = c.pitch / 57.2958, y = c.yaw / 57.2958; let X = (sx - CX) / c.f, Y = -(sy - CY) / c.f; [X, Y] = [X * Math.cos(r) - Y * Math.sin(r), X * Math.sin(r) + Y * Math.cos(r)]; const Y2 = Y * Math.cos(p) - Math.sin(p), Z = Y * Math.sin(p) + Math.cos(p); return { x: c.x + dist * (X * Math.cos(y) + Z * Math.sin(y)), y: c.y + dist * Y2, z: c.z + dist * (Z * Math.cos(y) - X * Math.sin(y)) }; }
 function handEar(c, A, k, s, rot) { const w = R.where(k === 'bad' ? 'kwame' : 'jake', A.d, 'wrist_r'), sc = A.d.scale, dist = A.z / U - 0.05; return { k, s, rot, ...unproj(c, w[0] + 2 * sc, w[1] + 6 * sc, dist) }; }
@@ -110,7 +110,7 @@ function shotGrow(t) {   // orbiting time-lapse: suns and nights race by
 function shotLose(t) { const cam = W3.keyCam([LA(T.lo, -4.6, 2.4, -5.0, -2.6, 1.3, 0.2, 1000, -4), LA(T.lo + 0.5, -2.75, 1.55, -2.9, -2.45, 1.38, 0.1, 1080, 3), LA(T.win, -2.2, 1.5, -2.6, -2.4, 1.38, 0.1, 1080, 2)], t), C = camU(cam), A = actor(C, 'kwame', -2.6, 0.1, t, { mood: 'shocked', look: [-5, 3], pose: holdPose(t, false) });
   return { i: 0, cam, g: 1, harvest: 1, ear: handEar(cam, A, 'bad', 4.2, 0.17), svg: crew([A]) + tag(540, 330, 'KECIL, OMPONG', '#D9472F', t - wt('s4a', 'ompong'), { fs: 56 }) }; }
 function shotWin(t) { const cam = W3.keyCam([LA(T.win, 4.3, 0.6, -2.6, 2.75, 1.45, 0.1, 1000, 4), LA(T.win + 1.2, 2.9, 1.1, -2.95, 2.75, 1.45, 0.1, 1080, 0), LA(T.sci, 1.7, 1.6, -3.1, 2.7, 1.42, 0.1, 1050, -2)], t), C = camU(cam), A = actor(C, 'jake', 2.6, 0.1, t, { mood: 'excited', pose: holdPose(t, true) });
-  return { i: 0, cam, g: 1, harvest: 1, ear: handEar(cam, A, 'good', 3.4, 0.1), svg: crew([A]) + tag(540, 330, 'BIJI PENUH!', '#4E9136', t - wt('s4b', 'penuh'), { fs: 62 }) }; }
+  return { i: 0, cam, g: 1, harvest: 1, shaft: ramp(t, T.win, T.win + 0.7), ear: handEar(cam, A, 'good', 3.4, 0.1), svg: crew([A]) + tag(540, 330, 'BIJI PENUH!', '#4E9136', t - wt('s4b', 'penuh'), { fs: 62 }) }; }
 
 /* science */
 const vs = (C, y = 2.5) => { const a = at(C, -1.3, y, 0.1), b = at(C, 1.2, y, 0.1), yy = Math.max(372, Math.min(a[1], b[1])); return tag(clamp(a[0], 150, 930), yy, 'RAPAT', '#D9472F', 9, { fs: 46 }) + tag(clamp(b[0], 200, 870), yy, 'BERJARAK', '#4E9136', 9, { fs: 46 }); };
@@ -148,12 +148,14 @@ function shotEnd(t) {
   let g = D.birds(t, { x: 300, y: 260, n: 6, s: 1 }) + crew([actor(C, 'jake', 3.02, 0, t, { mood: 'excited', look: t < jb ? [-7, 0] : null, pose: ch ? M.cheer(t, 0.9) : t > tw && t < T.card ? front({ arms: { l: { sh: 84 + 4 * Math.sin(t * 8), el: 6, hand: 'open' }, r: { sh: 84 - 4 * Math.sin(t * 8), el: 6, hand: 'open' } }, breath: t * 2 }) : null }), actor(C, 'kwame', 1.75, 0.05, t, { mood: ch ? 'excited' : t < jb ? 'surprised' : 'warm', look: t > jb && !ch ? [7, 0] : null, pose: ch ? M.cheer(t + 0.4, 0.9) : null })]);
   if (t > jb && t < T.card) g += tag(540, 320, 'RUANG UNTUK TUMBUH', '#4E9136', t - tw, { fs: 58 });
   if (t > T.card) { const u = ramp(t, T.card, T.card + 0.4); g += `<rect width="${W}" height="${H}" fill="#0E0A08" opacity="${n1(u * 35) / 100}"/><g opacity="${n1(u * 100) / 100}" transform="translate(540,${n1(455 - 30 * (1 - u))})" text-anchor="middle" ${FONT} stroke="${INK}" stroke-width="16" paint-order="stroke"><text font-size="104" fill="#FFD23A">LIFETOON</text><text y="112" font-size="104" fill="#FFF">DAILY</text><text y="215" font-size="46" fill="#FFF" stroke-width="10">KAMU TIM JAKE ATAU KWAME?</text></g>`; }
-  return { i: 0, cam, g: 1, harvest: 1, svg: g };
+  return { i: 0, cam, g: 1, harvest: 1, shaft: 0.8, svg: g };
 }
+// light tells the story: fresh morning, a cold grey moment for the failed crop, golden light for the good harvest and the finale
+const MOODS = { shotOpen: t => ['dawn', 'morning', ramp(t, 0.4, 2.6)], shotDeal: () => ['morning'], shotKwame: () => ['morning'], shotJake: () => ['morning'], shotGrow: () => ['morning'], shotLose: t => ['morning', 'gloom', ramp(t, T.lo, T.lo + 0.7)], shotWin: t => ['morning', 'golden', ramp(t, T.win - 0.2, T.win + 0.6)], shotLight: t => ['studio'], shotRoot: () => ['studio'], shotStem: t => t < T.tb ? ['studio', 'gloom', 0.45 * ramp(t, T.stem, wt('s5b', 'rebah'))] : ['morning', 'golden', 0.5], shotChart: t => ['morning', 'golden', ramp(t, LN('s5c').c[2], LN('s5c').c[2] + 0.8)], shotEnd: () => ['golden'] };
 const SHOTS = [[0, shotOpen], [T.b1, shotDeal], [T.k, shotKwame], [T.j, shotJake], [T.grow, shotGrow], [T.lo, shotLose], [T.win, shotWin], [T.sci, shotLight], [T.root, shotRoot], [T.stem, shotStem], [T.ch, shotChart], [T.end, shotEnd]], CUTS = [T.b1, T.eq, T.k, T.j, T.dim, T.grow, T.lo, T.win, T.sci, T.stem, T.tb, T.ch, T.end];
 window.EXTRA_DEFS = `<radialGradient id="aoPool"><stop offset="0" stop-color="#000" stop-opacity=".5"/><stop offset=".6" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient><radialGradient id="vign" cx=".5" cy=".5" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".36"/></radialGradient>`;
 window.SHOT = function (t) {
-  D.begin(); let f = SHOTS[0][1]; for (const [a, fn] of SHOTS) if (t >= a) f = fn; const s = f(t);
+  D.begin(); RIM = t >= T.lo && t < T.win ? 'rimLc' : 'rimL'; let f = SHOTS[0][1]; for (const [a, fn] of SHOTS) if (t >= a) f = fn; const s = f(t); s.mood = MOODS[f.name] ? MOODS[f.name](t) : undefined;
   const hit = f === shotStem && s.i === 1 ? t - wt('s5b', 'rebah') - 0.25 : f === shotLose ? t - T.lo : -1; if (hit > 0 && hit < 0.6) { const k = 0.035 * Math.exp(-hit * 7); s.cam = { ...s.cam, x: s.cam.x + k * Math.sin(hit * 70), y: s.cam.y + k * Math.cos(hit * 83) }; }
   let svg = D.defs() + (s.i !== 2 && f !== shotRoot && !s.noBirds ? folk(null, t) : '') + s.svg + `<rect width="${W}" height="${H}" fill="url(#vign)" pointer-events="none"/>`;
   for (const c of CUTS) if (t >= c && t - c < 0.13) svg += `<rect width="${W}" height="${H}" fill="#FFF8E8" opacity="${n1(50 * (1 - (t - c) / 0.13)) / 100}"/>`;

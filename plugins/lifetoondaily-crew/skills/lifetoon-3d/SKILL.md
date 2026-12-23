@@ -3,7 +3,7 @@ name: lifetoon-3d
 description: Make LifeToon 3D videos, the realistic version of LifeToonDaily Shorts (9:16, 1080x1920). High-complexity 3D sets with real materials (scanned PBR textures, HDRI skies, soft sun shadows, scanned props) built in three.js and rendered on CPU, with the 2D crew (Jake, Kwame, Emma, Budi) acting on top, audio-driven lip-sync, energetic voices, a loud scene-matched score, Indonesian or other subtitles, an end card, a thumbnail and copy-ready title, description and tags. Every set is alive: background workers, animals, vehicles, water and leaves move in every shot. Use when the user asks for a "Lifetoon 3D" / realistic 3D / real-material / high-detail 3D documentary or explainer Short, or to remake a LifeToonDaily video with realistic sets.
 ---
 
-# Lifetoon 3D (v1.1)
+# Lifetoon 3D (v1.2)
 
 The approved look is `episodes/2026-12-07_buried_cities/buried_cities.mp4` ("Why are ancient civilizations always buried
 underground?"). Frames from it: `assets/look_reference.jpg`; thumbnail: `assets/thumbnail_reference.jpg`.
@@ -58,6 +58,34 @@ new living scene and write new movers the same way (a function that returns `{up
 - Long renders: add `--frames DIR`, then the same command resumes after an interruption (about 2.7 s a frame on 4 CPUs).
 - Check stills in 4 parallel groups, then a 12 fps draft with sound, before the full 30 fps render.
 
+## Cinematic lighting (user's standing rule, every video)
+The user asked: **"add lighting effects, and the lighting must be good"**. Flat, evenly lit pictures are not accepted.
+Use `import * as LT from 'lifetoon/light3d.js'`:
+1. **One rig per set**: `const rig = await LT.rig(L, THREE, {r: 13, cz: 5, sky})`. It gives a key light with soft shadows, sky fill, ground bounce,
+   a rim light from behind, and fog, exposure and grade that match. Return `look: rig.look` from the set: `lib3d.js` then adds
+   bloom on the highlights, a warm glow from the sun's side and the colour grade. The 2D crew, labels and subtitles are not touched.
+2. **Light tells the story**: choose a mood per shot and call `rig.set(a, b, u)` every frame to blend two moods. Moods: `dawn`, `morning`, `noon`,
+   `golden`, `gloom`, `storm`, `night`, `interior`, `studio` (cut-aways and diagrams). Failure = `gloom`, success and finale = `golden`.
+   At least 3 moods in a one-minute video, changing with the story, never at random.
+3. **Effects that fit the place**: `LT.shafts` (sun rays), `LT.dust` (lit dust), `LT.lamp` (lamps, torches and fires that flicker).
+4. **The crew belong to the light**: wrap them in `<g filter="url(#rimL)">` (warm edge from the left; `rimR` right, `rimLc`/`rimRc` cool).
+   The edge is on the side of the key light. Their colours and design do not change.
+5. **Check every still**: faces and labels readable, clouds and white objects not burnt out over large areas, shadows not black, distant hills
+   keep their colour (raise the mood's `far` when fog bleaches them), no banding in the sky at full size.
+
+## Music and background sound (user's standing rule, every video)
+The user asked: **"background sound must be realistic music that follows the topic"**. No synthesized beeps or sine-wave tunes.
+1. **Recorded instruments**: `scripts/realscore.py` plays the score on sampled real instruments (FluidR3, MIT licence, free, 0 credits).
+   Setup: `apt-get install -y fluidsynth fluid-soundfont-gm && pip install mido`.
+2. **Topic decides the band**: `farm`, `nusantara`, `city`, `sea`, `history`, `mystery`, `space`, `sport`, `food`, `tech`, `nature`, `health`. For any other
+   topic add an entry to `TOPICS` (instruments, tempo, key, chords that belong to that place or subject); do not reuse an unrelated one.
+3. **Scenes decide the mood**: `RS.score([(t0, t1, mood), ...], duration, topic)` with `theme`, `light`, `rise`, `sad`, `win`, `tension`, `explain`, `finale`,
+   `button`. Cue borders are the scene cuts, so music and lighting change together.
+4. **Recorded ambience of the place** under the music: birds, wind and crickets (CC0) are in `assets/sound`. Others: CC0 only, note the source.
+5. **Balance**: level the cues, then music about 10 dB under the voice and 4 to 5 dB up between lines, ambience about 22 dB under the voice. Transcribe the final
+   mix with faster-whisper to confirm that every line is still understood.
+Example: `templates/living_farm/mix3d.py`. ElevenLabs music is an option only after the cost count and the user's OK (see below).
+
 ## The look (required)
 - **Real 3D sets with real materials.** Every surface uses a scanned PBR material (colour, normal, roughness, AO) at its true
   scale: asphalt, paving, brick, plaster, marble, sandstone, thatch, sand, soil, rock, wood, brushed metal, gold, velvet.
@@ -100,8 +128,8 @@ new living scene and write new movers the same way (a function that returns `{up
 7. **Preview stills** after every change, and look at them:
    `node scripts/render3d.js <ep> --preview 1.0,4.5,9,12 [--outdir dir]` (about 5 s a still), then join them into a contact sheet.
    Check the QC list below before the full render.
-8. **Score** `mix.py`: a separate cue for each scene, matched to place and action, plus SFX. The music must be clearly audible:
-   about 7 dB under the voices while they speak and 4 dB under them between lines (light ducking 0.72), soft clip.
+8. **Score** `mix3d.py` with `realscore.py`: recorded instruments chosen by topic, one cue per scene, plus ambience and SFX (rules and levels
+   in "Music and background sound").
 9. **Render**: `node scripts/render3d.js <ep> video_noaudio.mp4 --workers 3` (run it in the background; about 1.2 to 2.5 s a frame
    on 4 CPUs, so roughly 30 to 60 min for a minute of video). Each worker renders a contiguous block of frames.
 10. **Mux** with loudness for Shorts:
@@ -144,7 +172,8 @@ new living scene and write new movers the same way (a function that returns `{up
 - Sprites far away need `material.fog = false` (otherwise the fog swallows them); a dark-sky event needs a tinted dome, not just
   a dimmer HDRI.
 - Every scene shows its fact physically and has foreground, midground and backdrop detail.
-- Music clearly audible over the whole video; integrated loudness about -14 LUFS.
+- Lighting: at least 3 moods that follow the story, rim light on the crew, readable faces, no large burnt areas.
+- Music on recorded instruments, right for the topic, clearly audible over the whole video; integrated loudness about -14 LUFS.
 
 ## Performance notes
 - Keep a set under about 1.5 M triangles: no scanned trees (`jacaranda_tree` is 3.9 M, use `P3.tree`), avoid models over 1 M.

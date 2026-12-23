@@ -223,14 +223,27 @@ export function boot(SETS, CFG) {
     camera.fov = 2 * Math.atan((H / 2) / c.f) / DEG; camera.near = c.near || 0.05; camera.far = c.far || 6000;
     camera.updateProjectionMatrix();
   }
+  /* post pass (set.look from light3d.js): grade on the 3D picture, bloom from its brightest parts, warm glow from the sun's side.
+   * It sits between the 3D canvas and the SVG overlay, so the crew's flat colours, labels and subtitles stay clean. */
+  let fx = null, small = null;
+  function post(k) {
+    if (!k) { canvas.style.filter = ''; if (fx) fx.canvas.style.display = 'none'; return; }
+    if (!fx) { const mk = () => Object.assign(document.createElement('canvas'), { width: W / 4, height: H / 4 }), c = mk(); Object.assign(c.style, { position: 'absolute', left: 0, top: 0, width: W + 'px', height: H + 'px', mixBlendMode: 'screen' }); canvas.after(c); fx = c.getContext('2d'); small = mk().getContext('2d'); }
+    const w = W / 4, h = H / 4; fx.canvas.style.display = 'block'; canvas.style.filter = `saturate(${k.sat}) contrast(${k.con})` + (k.warm > 0 ? ` sepia(${k.warm.toFixed(3)})` : k.warm < 0 ? ` hue-rotate(${(-k.warm * 40).toFixed(1)}deg)` : '');
+    small.globalCompositeOperation = 'copy'; small.filter = 'grayscale(0.25) brightness(0.92) contrast(3.4)'; small.drawImage(canvas, 0, 0, w, h);   // keep highlights only
+    fx.globalCompositeOperation = 'copy'; fx.filter = 'blur(5px)'; fx.globalAlpha = k.bloom * 0.45; fx.drawImage(small.canvas, 0, 0); fx.globalCompositeOperation = 'lighter'; fx.filter = 'blur(22px)'; fx.globalAlpha = k.bloom * 0.4; fx.drawImage(small.canvas, 0, 0); fx.filter = 'none'; fx.globalAlpha = 1;
+    if (k.glow > 0.01 && k.sun) { const v = new THREE.Vector3(k.sun[0], k.sun[1], -k.sun[2]).applyQuaternion(camera.quaternion.clone().invert()), f = (h / 2) / Math.tan(camera.fov * DEG / 2), z = Math.max(0.25, -v.z), front = clampN((-v.z + 0.55) / 0.9), x = Math.max(-w * 0.25, Math.min(w * 1.25, w / 2 + v.x / z * f)), y = Math.max(-h * 0.15, Math.min(h * 0.8, h / 2 - v.y / z * f)), R = h * 0.75, g = fx.createRadialGradient(x, y, 0, x, y, R), c = new THREE.Color(k.glowColor), q = a => `rgba(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0},${(a * k.glow * front).toFixed(3)})`; g.addColorStop(0, q(0.75)); g.addColorStop(0.25, q(0.32)); g.addColorStop(0.6, q(0.1)); g.addColorStop(1, q(0)); fx.fillStyle = g; fx.fillRect(0, 0, w, h); }
+  }
+  const clampN = v => Math.max(0, Math.min(1, v));
   window.frame = async t => {
     const shot = window.SHOT(t);
     const set = await getSet(shot.i);
     applyCam(shot.cam);
-    renderer.toneMappingExposure = set.exposure ?? 1;
     if (set.update) set.update(t, shot, camera);
+    renderer.toneMappingExposure = (set.look && set.look.exposure) ?? set.exposure ?? 1;
     renderer.render(set.scene, camera);
     window.LT3D = { renderer, scene: set.scene, camera };   // for profiling: LT3D.renderer.info.render.triangles
+    post(set.look);
     document.getElementById('root').innerHTML = shot.svg || '';
   };
   window.READY = true;

@@ -29,6 +29,8 @@ if (!fs.existsSync(path.join(scripts, 'toonrig.js'))) throw new Error('crew rig 
 if (!fs.existsSync(assets)) throw new Error(`asset cache missing: python3 ${path.join(here, 'fetch_assets.py')} <episode>/assets.json`);
 const rig = ['toonrig.js', 'props.js', 'world3d.js', 'depth.js', 'depth_sets.js', 'depth_props.js'].map(n => fs.readFileSync(path.join(scripts, n), 'utf8')).join('\n;\n');
 const R = require(path.join(scripts, 'toonrig.js'));
+// rim light for the flat crew: <g filter="url(#rimL)"> (key from the left) or rimR; colours rimL/rimR warm, rimLc/rimRc cool
+const RIM = [['rimL', 5, '#FFD898'], ['rimR', -5, '#FFD898'], ['rimLc', 5, '#CFE4FF'], ['rimRc', -5, '#CFE4FF']].map(([id, dx, c]) => `<filter id="${id}" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB"><feOffset in="SourceAlpha" dx="${dx}" dy="5" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/><feGaussianBlur in="e" stdDeviation="1.6" result="b"/><feFlood flood-color="${c}" flood-opacity=".95"/><feComposite in2="b" operator="in" result="r"/><feComposite in="r" in2="SourceAlpha" operator="in" result="ri"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ri"/></feMerge></filter>`).join('');
 const furl = p => 'file://' + p;
 const work = preview ? path.resolve(opt('outdir', path.join(ep, 'preview3d'))) : opt('frames', null) ? path.resolve(opt('frames')) : fs.mkdtempSync(path.join(require('os').tmpdir(), 'real3d-'));
 fs.mkdirSync(work, { recursive: true });
@@ -37,7 +39,7 @@ fs.writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;background:#000;overflow:hidden}#gl,#ov{position:absolute;left:0;top:0;display:block}</style>
 <script type="importmap">{"imports":{"three":"${furl(three)}/build/three.module.js","three/addons/":"${furl(three)}/examples/jsm/","lifetoon/":"${furl(here)}/"}}</script></head><body>
 <canvas id="gl" width="${Wd}" height="${Ht}" style="width:${Wd}px;height:${Ht}px"></canvas>
-<svg id="ov" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" xmlns="http://www.w3.org/2000/svg"><defs id="defs">${R.defs()}</defs><g id="root"></g></svg>
+<svg id="ov" width="${Wd}" height="${Ht}" viewBox="0 0 ${Wd} ${Ht}" xmlns="http://www.w3.org/2000/svg"><defs id="defs">${R.defs()}${RIM}</defs><g id="root"></g></svg>
 <script>${rig}</script>${args.includes('--nosubs') ? '<script>window.NO_SUBS=true</script>' : ''}
 <script src="${furl(path.join(ep, 'timeline.js'))}"></script>
 <script src="${furl(path.join(ep, 'shots.js'))}"></script>
