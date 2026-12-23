@@ -55,7 +55,7 @@ new living scene and write new movers the same way (a function that returns `{up
 - `hash(i)` with a missing argument gives NaN and the object silently disappears: use the wrapper with defaults.
 - Trees: use `P3.tree` (25k triangles, crown sways). The scanned `jacaranda_tree` really has 3.9 M triangles and doubles the render time.
   Profile a set with `LT3D.renderer.info.render.triangles` in the page; stay under about 1.7 M.
-- Long renders: add `--frames DIR`, then the same command resumes after an interruption (about 2.7 s a frame on 4 CPUs).
+- Long renders: add `--frames DIR`, then the same command resumes after an interruption (about 0.7 s a frame on 4 CPUs with `--workers 4`, one browser per worker).
 - Check stills in 4 parallel groups, then a 12 fps draft with sound, before the full 30 fps render.
 
 ## Cinematic lighting (user's standing rule, every video)
@@ -130,8 +130,8 @@ Example: `templates/living_farm/mix3d.py`. ElevenLabs music is an option only af
    Check the QC list below before the full render.
 8. **Score** `mix3d.py` with `realscore.py`: recorded instruments chosen by topic, one cue per scene, plus ambience and SFX (rules and levels
    in "Music and background sound").
-9. **Render**: `node scripts/render3d.js <ep> video_noaudio.mp4 --workers 3` (run it in the background; about 1.2 to 2.5 s a frame
-   on 4 CPUs, so roughly 30 to 60 min for a minute of video). Each worker renders a contiguous block of frames.
+9. **Render**: `node scripts/render3d.js <ep> video_noaudio.mp4 --workers 4` (run it in the background; about 0.7 s a frame
+   on 4 CPUs, so roughly 20 to 25 min for a minute of video). Each worker renders a contiguous block of frames.
 10. **Mux** with loudness for Shorts:
     `ffmpeg -i video_noaudio.mp4 -i mix.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-14:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 192k -shortest -movflags +faststart <name>.mp4`
 11. **Thumbnail**: render a strong frame with `--nosubs`, then `python3 make_thumb.py <still> thumbnail.jpg [tagY]`

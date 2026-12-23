@@ -18,7 +18,7 @@ const opt = (k, d) => { const i = args.indexOf('--' + k); return i >= 0 ? args[i
 const ep = path.resolve(args[0]);
 const preview = opt('preview', null);
 const out = preview ? null : path.resolve(args[1]);
-const FPS = +opt('fps', 30), WORKERS = +opt('workers', 3), Wd = 1080, Ht = 1920;
+const FPS = +opt('fps', 30), WORKERS = +opt('workers', 4), Wd = 1080, Ht = 1920;
 const audio = opt('audio', null);
 const here = __dirname, skill = path.resolve(here, '..');
 const scripts = process.env.TOONRIG_DIR || path.resolve(skill, '../jake-and-crew/scripts');
@@ -52,8 +52,10 @@ boot(SETS, { assets: '${furl(assets)}', width: ${Wd}, height: ${Ht} });
 
 (async () => {
   const { chromium } = require('playwright');
-  const b = await chromium.launch({ args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  // one browser per worker: pages of one browser share a single GPU process, which then uses only half of the CPU (measured 2.7 s vs 0.7 s a frame)
+  const launch = () => chromium.launch({ args: ['--allow-file-access-from-files', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
   async function open() {
+    const b = await launch();
     const p = await b.newPage({ viewport: { width: Wd, height: Ht } });
     p.on('pageerror', e => { errors++; console.error('page error:', e.message); });
     p.on('console', m => { if (m.type() === 'error' && !m.text().includes('ERR_FILE_NOT_FOUND')) console.error('console:', m.text()); });
@@ -61,7 +63,7 @@ boot(SETS, { assets: '${furl(assets)}', width: ${Wd}, height: ${Ht} });
     return p;
   }
   let errors = 0;
-  const probe = await open(); const DUR = await probe.evaluate(() => window.DURATION || window.TL.duration); await probe.close();
+  const probe = await open(); const DUR = await probe.evaluate(() => window.DURATION || window.TL.duration); await probe.context().browser().close();
   const times = preview ? preview.split(',').map(Number) : Array.from({ length: Math.round(DUR * FPS) }, (_, i) => i / FPS);
   const nW = preview ? 1 : WORKERS, chunk = Math.ceil(times.length / nW);
   let done = 0; const t0 = Date.now();
@@ -75,10 +77,9 @@ boot(SETS, { assets: '${furl(assets)}', width: ${Wd}, height: ${Ht} });
       await p.screenshot({ path: file + '.tmp', type: 'jpeg', quality: 93 }); fs.renameSync(file + '.tmp', file);
       if (++done % 30 === 0) { const el = (Date.now() - t0) / 1000; console.log(`${done}/${times.length} frames, ${(el / done).toFixed(2)} s/frame, eta ${((times.length - done) * el / done / 60).toFixed(1)} min`); }
     }
-    await p.close();
+    await p.context().browser().close();
   }
   await Promise.all(Array.from({ length: nW }, (_, w) => worker(w)));
-  await b.close();
   if (errors) { console.error(`${errors} page error(s)`); if (!preview) process.exit(1); }
   if (preview) { console.log('preview stills in', work); return; }
   const ff = ['-loglevel', 'error', '-y', '-framerate', String(FPS), '-i', path.join(work, 'f_%05d.jpg')];
