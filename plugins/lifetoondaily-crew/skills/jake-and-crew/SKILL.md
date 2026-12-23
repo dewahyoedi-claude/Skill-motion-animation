@@ -1,9 +1,9 @@
 ---
 name: jake-and-crew
-description: Make LifeToonDaily cartoon videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed crew, Jake (host), Emma, Kwame and Budi, drawn and animated entirely in code (SVG + Playwright + ffmpeg, synthesized sound, no AI image/video services or credits). Human actions (sit, lie down, push-ups, kicks, punches, flips, handshakes, high fives, throws, spins), every video set in a detailed, sun-lit 3D world (shaded buildings with real window depth, roofs, 3D props, consistent shadows), a 3D camera, and fast energetic cuts. Use when the user asks for a Jake / Jake & friends / LifeToonDaily video, episode, short, scene, character sheet, new outfit, new pose or move, a 3D or action scene, or a new crew member.
+description: Make LifeToonDaily videos (vertical YouTube Shorts / Reels / TikToks) and stills starring the fixed 2D crew, Jake (host), Emma, Kwame and Budi, by default in the Lifetoon 3D look (realistic 3D world full of moving objects, cinematic lighting and camera, topic music on recorded instruments), made entirely in code with no AI image/video credits. Human actions (sit, lie down, push-ups, kicks, punches, flips, handshakes, high fives, throws, spins), a 3D camera, fast energetic cuts, and a drawn cartoon look on request. Use when the user asks for a Jake / Jake & friends / LifeToonDaily video, episode, short, scene, character sheet, new outfit, new pose or move, a 3D or action scene, or a new crew member.
 ---
 
-# Jake & Crew (v1.8)
+# Jake & Crew (v1.9)
 
 Every video uses the same four characters, drawn by `scripts/toonrig.js`. Their faces, hair, skin, build and colour
 palette are **locked**: never redraw them by hand or describe them to an image model. Only the outfit, pose,
@@ -17,6 +17,11 @@ expression, scene and camera change per story.
 | **Budi** | warm tan skin, neat side-parted black hair | `budi_casual` |
 
 Reference picture: `assets/crew_wardrobe.png` (all four in every outfit, plus side views).
+
+## Default look: Lifetoon 3D (user's standing rule)
+The user wants this skill to match Lifetoon 3D exactly. **Every new Jake & crew video is made in the Lifetoon 3D look**: read
+`../lifetoon-3d/SKILL.md` and follow its workflow, sets, lighting, music and renderer, with the crew from this skill drawn on top in 2D.
+Use the drawn cartoon look (the SVG `Depth` world below) only when the user asks for a cartoon or a quick drawn draft.
 
 ## Living 3D scenes: realistic 3D world, 2D crew, everything moving (user's standing rule, every video)
 The user asked for this look and wants it kept: **"3D realistic visuals, full of relevant objects that are active, cinematic camera
@@ -37,6 +42,36 @@ water, chickens running, leaves falling, a tractor driving past).
 For the realistic 3D look use the sibling **lifetoon-3d** skill (`scripts/props3d.js`, `templates/living_farm`). In the drawn cartoon look
 the same rule holds: background people, animals and objects are always doing something.
 
+## Cinematic lighting (user's standing rule, every video)
+The user asked: **"add lighting effects, and the lighting must be good"**. Flat, evenly lit pictures are not accepted.
+Tools are in the sibling **lifetoon-3d** skill. Use `import * as LT from 'lifetoon/light3d.js'`:
+1. **One rig per set**: `const rig = await LT.rig(L, THREE, {r: 13, cz: 5, sky})`. It gives a key light with soft shadows, sky fill, ground bounce,
+   a rim light from behind, and fog, exposure and grade that match. Return `look: rig.look` from the set: `lib3d.js` then adds
+   bloom on the highlights, a warm glow from the sun's side and the colour grade. The 2D crew, labels and subtitles are not touched.
+2. **Light tells the story**: choose a mood per shot and call `rig.set(a, b, u)` every frame to blend two moods. Moods: `dawn`, `morning`, `noon`,
+   `golden`, `gloom`, `storm`, `night`, `interior`, `studio` (cut-aways and diagrams). Failure = `gloom`, success and finale = `golden`.
+   At least 3 moods in a one-minute video, changing with the story, never at random.
+3. **Effects that fit the place**: `LT.shafts` (sun rays), `LT.dust` (lit dust), `LT.lamp` (lamps, torches and fires that flicker).
+4. **The crew belong to the light**: wrap them in `<g filter="url(#rimL)">` (warm edge from the left; `rimR` right, `rimLc`/`rimRc` cool).
+   The edge is on the side of the key light. Their colours and design do not change.
+5. **Check every still**: faces and labels readable, clouds and white objects not burnt out over large areas, shadows not black, distant hills
+   keep their colour (raise the mood's `far` when fog bleaches them), no banding in the sky at full size.
+
+
+## Music and background sound (user's standing rule, every video)
+The user asked: **"background sound must be realistic music that follows the topic"**. No synthesized beeps or sine-wave tunes.
+1. **Recorded instruments**: `../lifetoon-3d/scripts/realscore.py` plays the score on sampled real instruments (FluidR3, MIT licence, free, 0 credits).
+   Setup: `apt-get install -y fluidsynth fluid-soundfont-gm && pip install mido`.
+2. **Topic decides the band**: `farm`, `nusantara`, `city`, `sea`, `history`, `mystery`, `space`, `sport`, `food`, `tech`, `nature`, `health`. For any other
+   topic add an entry to `TOPICS` (instruments, tempo, key, chords that belong to that place or subject); do not reuse an unrelated one.
+3. **Scenes decide the mood**: `RS.score([(t0, t1, mood), ...], duration, topic)` with `theme`, `light`, `rise`, `sad`, `win`, `tension`, `explain`, `finale`,
+   `button`. Cue borders are the scene cuts, so music and lighting change together.
+4. **Recorded ambience of the place** under the music: birds, wind and crickets (CC0) are in `../lifetoon-3d/assets/sound`. Others: CC0 only, note the source.
+5. **Balance**: level the cues, then music about 10 dB under the voice and 4 to 5 dB up between lines, ambience about 22 dB under the voice. Transcribe the final
+   mix with faster-whisper to confirm that every line is still understood.
+Example: `../lifetoon-3d/templates/living_farm/mix3d.py`. ElevenLabs music is an option only after the cost count and the user's OK (see below).
+
+
 ## Show the plan first (user's standing rule, every video)
 **Before any production step (voice generation, sound mix, full render), always show the user, in chat and in their language:**
 1. **Narration**: the narrator's full text, line by line.
@@ -48,14 +83,9 @@ Stills need no voices: build the scene on estimated line times (about 2.5 words 
 Then wait for the user's OK before generating voices or rendering. If the script or a scene changes afterwards, show the changed
 parts and the new cost again before going on.
 
-## Realistic sets: use the Lifetoon 3D skill
-For realistic, real-material 3D (documentaries, "high detail" or "realistic" briefs) use the **lifetoon-3d** skill
-(`../lifetoon-3d/SKILL.md`): three.js PBR sets, HDRI skies, scanned props, with this skill's crew drawn on top.
-The SVG `Depth` world below stays for stylised cartoons and quick drafts.
-
-## Visual standard: detailed 3D world (REQUIRED for every video)
-Every video, still and thumbnail must look like `templates/town_square_depth_scene.js` (the approved reference look).
-The user approved this look and asked for it on **all** videos from now on:
+## Drawn cartoon look: detailed 3D world (only when the user asks for the cartoon look)
+In the drawn look, every video, still and thumbnail must look like `templates/town_square_depth_scene.js` (the approved reference look).
+The user approved this look and asked for it on all drawn videos:
 - **The crew stay flat 2D, outlined characters**; **the world is real 3D geometry** built with `window.Depth` (`scripts/depth.js`),
   seen through a `World3D` camera. No flat painted backdrops, no 2D `Props.*` drawings as the main set dressing.
 - **Detail on everything big**: buildings with shaded faces, facade bricks or texture, recessed windows (reveals, sills, lintels),
@@ -87,7 +117,7 @@ Check they exist before starting; install only what is missing.
    rules below. Never two identical camera moves in a row; keep every character doing something (idle breathing
    counts); no frozen poses over ~1.5 s.
 3. **Write the scene** as a scene file (contract in `references/scenes.md`). Build the set in the required detailed 3D look
-   (see "Visual standard" above), starting from `templates/town_square_depth_scene.js`. The other templates show moves and camera work:
+   (drawn look: see "Drawn cartoon look" above; Lifetoon 3D look: follow `../lifetoon-3d/SKILL.md`), starting from `templates/town_square_depth_scene.js`. The other templates show moves and camera work:
    - `templates/starter_scene.js`: simple stage plus a list of beats. Best for most stories.
    - `templates/cinematic_drone_scene.js`: **cinematic story** (v1.2): drone descent, low-angle tracking, Dutch tilt, dolly zoom (Vertigo), orbit, close-up, drone pull-up. Its sound follows the story (see below).
    - `templates/action_montage_scene.js`: **3D action template**: a moving perspective camera, a tiled floor, depth-sorted
@@ -125,7 +155,7 @@ Check they exist before starting; install only what is missing.
 
 ## 3D world look (v1.4, `window.Depth`, `scripts/depth.js`)
 The crew stay flat, outlined 2D characters; the *world* is real 3D geometry lit by one sun, everything sharp (no focus blur).
-Required on every video (see "Visual standard"). Template: `templates/town_square_depth_scene.js`.
+Required on every drawn-look video (see "Drawn cartoon look"). Template: `templates/town_square_depth_scene.js`.
 - Call `D.begin()` first in `frame(t)` and set `innerHTML = D.defs() + g` (filters and gradients are made on demand).
 - **Buildings**: `D.building(cam, {x, z, w, h, d, brick, trim, roof:'gable'|'flat', roofCol, chimneys, shutters, door, portico, tower})`:
   shaded faces, facade bricks, quoins, recessed windows with reveals, sills, lintels and keystones, cornices, tile roofs,
