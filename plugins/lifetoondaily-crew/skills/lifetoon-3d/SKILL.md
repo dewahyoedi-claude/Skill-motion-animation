@@ -114,14 +114,16 @@ parts and the new cost again before going on.
 - Shadow maps: one 2048 sun, plus at most one shadowed spot or point light.
 - Asset cache is about 600 MB for a full episode; models are 1K textures, HDRIs 2K.
 
-## ElevenLabs voices: allowed, but always count the cost first (user's standing rule)
-The user allows ElevenLabs for voices in this and later videos. **Before any ElevenLabs generation runs:**
+## ElevenLabs voices: always allowed, but count the cost and get the user's OK every time (standing rule)
+The user always allows ElevenLabs (voices, music, sound effects, images, video) as a tool for these videos. **Every single use that
+spends credits still needs a cost count and the user's explicit OK first. No OK, no generation:**
 1. Finish the script first, so nothing is generated twice.
 2. Work out the cost of the whole batch: call the generation tool with `estimate_only: true` for every line (one take each,
    `generations_count: 1`) and add up the credits. This costs nothing.
 3. Read the balance with `account_get_usage` (`character_limit - character_count`).
 4. Tell the user, before executing: number of lines, voices, total credits, balance now and balance after.
-5. Then generate. If the balance does not cover it, or it is a video or a batch of images, stop and wait for the user's OK.
-6. Count again before any retake or extra line, and report the credits really used at delivery.
+5. **Stop and wait for the user's OK**, also for one short line or a small cost. An earlier OK covers only the batch it was given for.
+   Free calls (listing voices, estimates, balance) need no OK. If the balance does not cover the batch, say so.
+6. Count again and ask again before any retake or extra line, and report the credits really used at delivery.
 Indonesian voices used so far: Jake `v06ZpJruknpt3roPZg4p` (Daiyan), Kwame `RWiGLY9uXI70QL540WNd` (Putra), narrator
 `Vlt4jqnoS3W7eyQdofEJ` (Kalila), model `eleven_v4`. Example: `../../episodes/2026-12-23_lomba_jagung/`.
