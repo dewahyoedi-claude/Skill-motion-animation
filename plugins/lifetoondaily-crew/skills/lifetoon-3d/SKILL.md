@@ -53,6 +53,9 @@ new living scene and write new movers the same way (a function that returns `{up
 - A 3D object in a 2D hand: `handEar()` / `unproj()` in `shots.js` places it at the wrist's 3D position, under the hand drawing.
 - Grass, soil and distant terrain: use `only: 'cna'` (no roughness map), otherwise they sparkle white in the sun.
 - `hash(i)` with a missing argument gives NaN and the object silently disappears: use the wrapper with defaults.
+- Trees: use `P3.tree` (25k triangles, crown sways). The scanned `jacaranda_tree` really has 3.9 M triangles and doubles the render time.
+  Profile a set with `LT3D.renderer.info.render.triangles` in the page; stay under about 1.7 M.
+- Long renders: add `--frames DIR`, then the same command resumes after an interruption (about 2.7 s a frame on 4 CPUs).
 - Check stills in 4 parallel groups, then a 12 fps draft with sound, before the full 30 fps render.
 
 ## The look (required)
@@ -144,7 +147,7 @@ new living scene and write new movers the same way (a function that returns `{up
 - Music clearly audible over the whole video; integrated loudness about -14 LUFS.
 
 ## Performance notes
-- Keep a set under about 1.5 M triangles: heavy scanned trees (`jacaranda_tree` 312k) a few at a time, avoid models over 1 M.
+- Keep a set under about 1.5 M triangles: no scanned trees (`jacaranda_tree` is 3.9 M, use `P3.tree`), avoid models over 1 M.
 - `update()` may rebuild a terrain each frame (fine for about 25k vertices); skip the rebuild when the value did not change.
 - Shadow maps: one 2048 sun, plus at most one shadowed spot or point light.
 - Asset cache is about 600 MB for a full episode; models are 1K textures, HDRIs 2K.

@@ -16,8 +16,8 @@ async function valley(L, THREE, o = {}) {
   // green mountains, ridge noise
   const mt = L.mat('Ground037', { tile: 60, tint: '#5f8048', only: 'cn', nscale: 0.6, envI: 0.5 });
   L.terrain(-1500, 1500, 300, 1500, 200, 80, (x, z) => { let h = 0; for (const [cx, cz, r, hh] of [[-420, 900, 420, 330], [300, 1050, 520, 420], [900, 850, 420, 260], [-1050, 950, 480, 300]]) h = Math.max(h, hh * Math.exp(-Math.pow(Math.hypot(x - cx, z - cz) / r, 1.6) * 2.2)); return h * (1 + 0.10 * Math.sin(x * 0.012 + z * 0.009) + 0.07 * Math.sin(x * 0.027 - z * 0.017) + 0.03 * Math.sin(x * 0.061 + z * 0.04)) - 6; }, mt);
-  const MD = await load(L, ['jacaranda_tree', 'shrub_02', 'shrub_04', 'rock_07', 'weed_plant_02', 'flower_gazania', 'wooden_bucket_01', 'wicker_basket_01', 'wooden_crate_01', 'compost_bags', 'rusted_spade_01', 'wooden_barrels_01', 'watering_can_metal_01', 'WoodenTable_02', 'seeding_tray_01', 'rubber_boots', 'wooden_stool_01']);
-  for (const [x, z, s] of o.trees || [[-19, 25, 8], [18, 31, 9], [30, 20, 8]]) L.place(MD.jacaranda_tree, x, hill(x, z) - 0.1, z, { fit: s, ry: x * 23, tint: '#b9d08a' });
+  const MD = await load(L, ['shrub_02', 'shrub_04', 'rock_07', 'weed_plant_02', 'flower_gazania', 'wooden_bucket_01', 'wicker_basket_01', 'wooden_crate_01', 'compost_bags', 'rusted_spade_01', 'wooden_barrels_01', 'watering_can_metal_01', 'WoodenTable_02', 'seeding_tray_01', 'rubber_boots', 'wooden_stool_01']);
+  for (const [x, z, s] of o.trees || [[-19, 28, 8], [18, 31, 9], [30, 20, 8], [-3.5, 30, 7], [9.8, 15.2, 5.5]]) A.push(P3.tree(L, x, hill(x, z) - 0.1, z, s));
   for (let k = 0; k < 34; k++) { const x = -34 + rnd() * 68, z = 13 + rnd() * 34; if (z > 18.5 && z < 27 || Math.abs(x + 9) < 7 && z < 24) continue; L.place(rnd() < 0.5 ? MD.shrub_02 : MD.shrub_04, x, hill(x, z) - 0.05, z, { fit: 0.7 + rnd() * 1.3, ry: rnd() * 360 }); }
   A.push(P3.house(L, -9.5, 0, 15.5, { w: 7, d: 5 }), P3.windpump(L, 7.2, 0, 16.5, 7.5));
   for (const [x, z, h] of [[-14.6, 14.5, 3.2], [-4.6, 17.5, 3.5], [11.5, 14.5, 3.0], [13, 16, 3.6], [-15.8, 16.5, 3.8]]) A.push(P3.banana(L, x, 0, z, h));

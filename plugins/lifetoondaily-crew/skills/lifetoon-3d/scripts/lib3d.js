@@ -230,6 +230,7 @@ export function boot(SETS, CFG) {
     renderer.toneMappingExposure = set.exposure ?? 1;
     if (set.update) set.update(t, shot, camera);
     renderer.render(set.scene, camera);
+    window.LT3D = { renderer, scene: set.scene, camera };   // for profiling: LT3D.renderer.info.render.triangles
     document.getElementById('root').innerHTML = shot.svg || '';
   };
   window.READY = true;

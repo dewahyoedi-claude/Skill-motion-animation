@@ -2,6 +2,7 @@
 /* Render a realistic (three.js PBR) LifeToonDaily episode: 3D sets in WebGL, the 2D crew + subtitles as an SVG overlay.
  *
  *   node render3d.js <episode_dir> <out.mp4> [--fps 30] [--workers 3] [--audio mix.wav]
+ *        [--frames DIR]   keep the frames in DIR; run the same command again to resume after an interruption
  *   node render3d.js <episode_dir> --preview 1.5,4,9.2 [--outdir preview3d] [--nosubs]   (stills; --nosubs for thumbnails)
  *
  * The episode dir holds: timeline.js (window.TL), shots.js (classic script: window.SHOT(t) -> {i, cam, svg}),
@@ -29,7 +30,7 @@ if (!fs.existsSync(assets)) throw new Error(`asset cache missing: python3 ${path
 const rig = ['toonrig.js', 'props.js', 'world3d.js', 'depth.js', 'depth_sets.js', 'depth_props.js'].map(n => fs.readFileSync(path.join(scripts, n), 'utf8')).join('\n;\n');
 const R = require(path.join(scripts, 'toonrig.js'));
 const furl = p => 'file://' + p;
-const work = preview ? path.resolve(opt('outdir', path.join(ep, 'preview3d'))) : fs.mkdtempSync(path.join(require('os').tmpdir(), 'real3d-'));
+const work = preview ? path.resolve(opt('outdir', path.join(ep, 'preview3d'))) : opt('frames', null) ? path.resolve(opt('frames')) : fs.mkdtempSync(path.join(require('os').tmpdir(), 'real3d-'));
 fs.mkdirSync(work, { recursive: true });
 const html = path.join(work, 'scene.html');
 fs.writeFileSync(html, `<!doctype html><html><head><meta charset="utf-8">
@@ -67,8 +68,9 @@ boot(SETS, { assets: '${furl(assets)}', width: ${Wd}, height: ${Ht} });
     for (let k = w * chunk; k < Math.min(times.length, (w + 1) * chunk); k++) {
       const t = times[k];
       const file = preview ? path.join(work, `t_${t.toFixed(2)}.jpg`) : path.join(work, `f_${String(k).padStart(5, '0')}.jpg`);
+      if (!preview && fs.existsSync(file)) { done++; continue; }   // --frames DIR: resume an interrupted render
       await p.evaluate(t => window.frame(t), t);
-      await p.screenshot({ path: file, type: 'jpeg', quality: 93 });
+      await p.screenshot({ path: file + '.tmp', type: 'jpeg', quality: 93 }); fs.renameSync(file + '.tmp', file);
       if (++done % 30 === 0) { const el = (Date.now() - t0) / 1000; console.log(`${done}/${times.length} frames, ${(el / done).toFixed(2)} s/frame, eta ${((times.length - done) * el / done / 60).toFixed(1)} min`); }
     }
     await p.close();
@@ -81,6 +83,6 @@ boot(SETS, { assets: '${furl(assets)}', width: ${Wd}, height: ${Ht} });
   if (audio) ff.push('-i', path.resolve(audio)); else ff.push('-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo');
   ff.push('-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '192k', '-t', String(DUR), '-movflags', '+faststart', out);
   execFileSync('ffmpeg', ff, { stdio: 'inherit' });
-  fs.rmSync(work, { recursive: true, force: true });
+  if (!opt('frames', null)) fs.rmSync(work, { recursive: true, force: true });
   console.log('wrote', out);
 })().catch(e => { console.error(e); process.exit(1); });

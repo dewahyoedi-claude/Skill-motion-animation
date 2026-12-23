@@ -33,7 +33,7 @@ More: qwantani_sunset_puresky, belfast_sunset_puresky, qwantani_night_puresky, s
 ## Models (Poly Haven glTF, real-world metres; polycount)
 | Group | Models |
 |---|---|
-| Nature | jacaranda_tree (312k, use few), shrub_02 / shrub_04, fern_02, tree_stump_01, dead_tree_trunk, rock_07, rock_09, stone_01, boulder_01 |
+| Nature | jacaranda_tree (3.9 M triangles: avoid, use P3.tree), shrub_02 / shrub_04, fern_02, tree_stump_01, dead_tree_trunk, rock_07, rock_09, stone_01, boulder_01 |
 | Street | street_lamp_01, fire_hydrant, modular_street_seating, utility_box_01, planter_pot_clay, potted_plant_04 |
 | History props | antique_ceramic_vase_01, ceramic_vase_01/02/03, brass_vase_03, brass_pot_01, treasure_chest, gothic_statue (tint or gold for colossi / idols), wooden_candlestick, wooden_barrels_01 |
 | Dig / work | wooden_ladder, picke_dirty_01, rusted_spade_01, trowel_01, wicker_basket_01, wooden_bucket_01, wooden_crate_01/02, wooden_table_02, portable_searchlight, Lantern_01, wooden_lantern_01 |
