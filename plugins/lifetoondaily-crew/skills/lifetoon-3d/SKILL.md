@@ -3,11 +3,52 @@ name: lifetoon-3d
 description: Make LifeToon 3D videos, the realistic version of LifeToonDaily Shorts (9:16, 1080x1920). High-complexity 3D sets with real materials (scanned PBR textures, HDRI skies, soft sun shadows, scanned props) built in three.js and rendered on CPU, with the 2D crew (Jake, Kwame, Emma, Budi) acting on top, audio-driven lip-sync, energetic voices, cinematic mood lighting, topic music on recorded instruments, Indonesian or other subtitles, an end card, a thumbnail and copy-ready title, description and tags. Every set is alive, with background workers, animals, vehicles, water and leaves moving in every shot. Use when the user asks for a "Lifetoon 3D" / realistic 3D / real-material / high-detail 3D documentary or explainer Short, or to remake a LifeToonDaily video with realistic sets.
 ---
 
-# Lifetoon 3D (v1.2)
+# Lifetoon 3D (v1.3)
 
 The approved look is `episodes/2026-12-07_buried_cities/buried_cities.mp4` ("Why are ancient civilizations always buried
 underground?"). Frames from it: `assets/look_reference.jpg`; thumbnail: `assets/thumbnail_reference.jpg`.
 The user called it "very good graphical and 3d video" and asked for it as this skill. Every Lifetoon 3D video matches that standard.
+
+## Drama dialogue: two methods, mockery, proof, science (user's standing rule, every story video)
+The user asked for this conversation technique in every character video: **a narrator explains; one person does it the right way; another does
+the same thing with a different method and honestly believes that one is right; the right one is contradicted and mocked, but in the end
+proves it with a better result, and science explains why.**
+
+**Roles**
+- **Narrator**: a separate voice. Sets up the question, comments briefly on turns, gives the science. Never takes a side before the result.
+- **The right one**: calm and specific, answers mockery with one short line and keeps working. Never lectures, never insults back.
+- **The challenger**: same task, other method, with a reason that sounds sensible ("more seeds, more corn"). Confident, never stupid.
+- **Optional onlookers**: laugh or side with the challenger, then change their minds when the result shows.
+
+**Beats** (60 s; scale for other lengths; about 130 to 150 spoken words in all)
+| Time | Beat | What happens |
+|---|---|---|
+| 0-4 s | Hook | The challenger's bold claim or a mocking line, already in action |
+| 4-10 s | Clash | The right one disagrees. Same task, same tools, same conditions: a fair test. The narrator names the question |
+| 10-20 s | Two methods | Each works their own way and says why, shown side by side |
+| 20-28 s | Mockery | The challenger (and onlookers) laugh, object, doubt. **At least 2 objections or taunts**, each with a short, calm reply. An early sign seems to favour the challenger |
+| 28-36 s | Turn | The result. Silence, the challenger's face drops, the right one's better result is seen, with a number or a clear comparison |
+| 36-52 s | Science | The narrator explains why in 2 or 3 causes, each shown physically in the picture |
+| 52-60 s | Payoff | The challenger admits it, often with a joke at their own expense; the right one shares the method, no gloating. Last line: a question for the viewers |
+
+**Dialogue rules**
+1. Lines are short (3 to 10 words), spoken language, and react to the line before: claim, objection, comeback. No speeches.
+2. Tension rises line by line. Every line changes something: a new claim, doubt, laugh, sign or result.
+3. Give each line an emotion (proud, laughing, doubtful, calm, shocked, embarrassed) that drives face, gesture, voice, camera, light and music:
+   mockery = close-ups and a cheeky cue; doubt = quieter, cooler light; proof = golden light and the win cue.
+4. **Mockery is about the method or the idea only** ("Is that a farm or a cemetery? So empty!"). Never about body, skin, origin, religion, gender,
+   disability or poverty; no slurs, threats or violence. The story never rewards it: the mocker is proven wrong and makes peace.
+5. **The science must be true.** Check the facts and numbers before writing; say when a figure is an illustration, and name the limits (the best
+   method can depend on conditions). If the "right" method is not really better, choose another topic.
+6. Follow the user's casting. Otherwise vary who is right from video to video, so no character is always the fool.
+7. In the plan shown to the user, label every line with speaker, role and emotion, and mark the beats, so the drama can be approved first.
+
+**Example (Indonesian, planting corn)**
+> KWAME (bangga): "Makin rapat, makin banyak panennya!" / JAKE (tenang): "Jagung juga butuh ruang."
+> KWAME (tertawa): "Itu kebun atau kuburan? Kosong begitu!" / JAKE (tersenyum): "Kita lihat waktu panen."
+> KWAME (mengejek): "Lihat, punyaku sudah hijau penuh!" / JAKE (santai): "Hijau belum tentu berisi."
+> NARATOR: "Tiga bulan kemudian..." / KWAME (kaget): "Lho... kok ompong semua?" / JAKE: "Punyaku penuh. Mau kuajari?"
+> NARATOR: "Tanaman yang terlalu rapat berebut cahaya, air, dan nitrogen." / KWAME (malu): "Jadi... yang kosong itu otakku."
 
 ## Show the plan first (user's standing rule, every video)
 **Before any production step (voice generation, sound mix, full render), always show the user, in chat and in their language:**
