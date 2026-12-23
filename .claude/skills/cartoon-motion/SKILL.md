@@ -81,7 +81,7 @@ proves it with a better result, and science explains why.**
 **Roles**
 - **Narrator**: a separate voice. Sets up the question, comments briefly on turns, gives the science. Never takes a side before the result.
 - **The right one**: calm and specific, answers mockery with one short line and keeps working. Never lectures, never insults back.
-- **The challenger**: same task, other method, with a reason that sounds sensible ("more seeds, more corn"). Confident, never stupid.
+- **The challenger**: same task, other method, with a reason that sounds sensible. Confident, never stupid.
 - **Optional onlookers**: laugh or side with the challenger, then change their minds when the result shows.
 
 **Beats** (60 s; scale for other lengths; about 130 to 150 spoken words in all)
@@ -100,19 +100,12 @@ proves it with a better result, and science explains why.**
 2. Tension rises line by line. Every line changes something: a new claim, doubt, laugh, sign or result.
 3. Give each line an emotion (proud, laughing, doubtful, calm, shocked, embarrassed) that drives face, gesture, voice, camera, light and music:
    mockery = close-ups and a cheeky cue; doubt = quieter, cooler light; proof = golden light and the win cue.
-4. **Mockery is about the method or the idea only** ("Is that a farm or a cemetery? So empty!"). Never about body, skin, origin, religion, gender,
+4. **Mockery is about the method or the idea only**. Never about body, skin, origin, religion, gender,
    disability or poverty; no slurs, threats or violence. The story never rewards it: the mocker is proven wrong and makes peace.
 5. **The science must be true.** Check the facts and numbers before writing; say when a figure is an illustration, and name the limits (the best
    method can depend on conditions). If the "right" method is not really better, choose another topic.
 6. Follow the user's casting. Otherwise vary who is right from video to video, so no character is always the fool.
 7. In the plan shown to the user, label every line with speaker, role and emotion, and mark the beats, so the drama can be approved first.
-
-**Example (Indonesian, planting corn)**
-> KWAME (bangga): "Makin rapat, makin banyak panennya!" / JAKE (tenang): "Jagung juga butuh ruang."
-> KWAME (tertawa): "Itu kebun atau kuburan? Kosong begitu!" / JAKE (tersenyum): "Kita lihat waktu panen."
-> KWAME (mengejek): "Lihat, punyaku sudah hijau penuh!" / JAKE (santai): "Hijau belum tentu berisi."
-> NARATOR: "Tiga bulan kemudian..." / KWAME (kaget): "Lho... kok ompong semua?" / JAKE: "Punyaku penuh. Mau kuajari?"
-> NARATOR: "Tanaman yang terlalu rapat berebut cahaya, air, dan nitrogen." / KWAME (malu): "Jadi... yang kosong itu otakku."
 
 ## Deliver with evidence
 
