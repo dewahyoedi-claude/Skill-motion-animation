@@ -9,6 +9,17 @@ The approved look is `episodes/2026-12-07_buried_cities/buried_cities.mp4` ("Why
 underground?"). Frames from it: `assets/look_reference.jpg`; thumbnail: `assets/thumbnail_reference.jpg`.
 The user called it "very good graphical and 3d video" and asked for it as this skill. Every Lifetoon 3D video matches that standard.
 
+## Show the plan first (user's standing rule, every video)
+**Before any production step (voice generation, sound mix, full render), always show the user, in chat and in their language:**
+1. **Narration**: the narrator's full text, line by line.
+2. **Visual scenes**: a table with time, setting, action, camera, on-screen text.
+3. **Dialogue**: every character's lines, with who speaks and the emotion.
+4. **ElevenLabs cost**: credits for the whole batch from `estimate_only: true`, the balance now and after (see "ElevenLabs voices").
+5. **Scene screenshots**: a preview still of every scene (`--preview`, checked by you first), sent with SendUserFile.
+Stills need no voices: build the scene on estimated line times (about 2.5 words a second) and swap in the real times later.
+Then wait for the user's OK before generating voices or rendering. If the script or a scene changes afterwards, show the changed
+parts and the new cost again before going on.
+
 ## The look (required)
 - **Real 3D sets with real materials.** Every surface uses a scanned PBR material (colour, normal, roughness, AO) at its true
   scale: asphalt, paving, brick, plaster, marble, sandstone, thatch, sand, soil, rock, wood, brushed metal, gold, velvet.

@@ -18,6 +18,17 @@ expression, scene and camera change per story.
 
 Reference picture: `assets/crew_wardrobe.png` (all four in every outfit, plus side views).
 
+## Show the plan first (user's standing rule, every video)
+**Before any production step (voice generation, sound mix, full render), always show the user, in chat and in their language:**
+1. **Narration**: the narrator's full text, line by line.
+2. **Visual scenes**: a table with time, setting, action, camera, on-screen text.
+3. **Dialogue**: every character's lines, with who speaks and the emotion.
+4. **ElevenLabs cost**: credits for the whole batch from `estimate_only: true`, the balance now and after (see "ElevenLabs voices").
+5. **Scene screenshots**: a preview still of every scene (`--preview`, checked by you first), sent with SendUserFile.
+Stills need no voices: build the scene on estimated line times (about 2.5 words a second) and swap in the real times later.
+Then wait for the user's OK before generating voices or rendering. If the script or a scene changes afterwards, show the changed
+parts and the new cost again before going on.
+
 ## Realistic sets: use the Lifetoon 3D skill
 For realistic, real-material 3D (documentaries, "high detail" or "realistic" briefs) use the **lifetoon-3d** skill
 (`../lifetoon-3d/SKILL.md`): three.js PBR sets, HDRI skies, scanned props, with this skill's crew drawn on top.
